@@ -1,0 +1,33 @@
+# Controlli delle animazioni 3D
+
+[Confronta quattro istanti di nove esercizi](movimenti.png) · [Vedi la scheda completa](pose-3d.png)
+
+Il modello usa le lunghezze dei segmenti dello scheletro per calcolare la flessione di ginocchia e gomiti a partire dai punti di appoggio. La durata del ciclo segue il ritmo impostato durante la seduta. Nell’anteprima di riferimento un ciclo dura 7,2 secondi. Le colonne della tavola mostrano 0, 1,58, 3,55 e 5,75 secondi.
+
+## Cosa controllare nella tavola
+
+- Nel goblet squat e nello stacco rumeno le caviglie mantengono l’appoggio. Nella pressa si sposta la pedana.
+- Nell’[hip thrust](https://pmc.ncbi.nlm.nih.gov/articles/PMC8006986/) il centro delle spalle resta in posizione durante la salita del bacino.
+- Nel rematore e nelle spinte inclinate il tronco resta in appoggio. Nel leg curl si muove la parte inferiore della gamba.
+- Nelle spinte sopra la testa e nelle alzate laterali i manubri seguono le mani.
+
+## Prova ripetibile
+
+Con Node e `three@0.169.0` installato, eseguire dalla cartella del progetto
+
+```sh
+node tests/biomeccanica.cjs
+MUSCLES_GLB=/percorso/muscles.glb node tests/biomeccanica.cjs
+```
+
+- Lo [script](../tests/biomeccanica.cjs) campiona due cicli in anteprima per 44 voci della scheda, incluse le ripetizioni tra giornate. Sono 401 pose per voce, 17.644 in totale. Segnala salti di almeno 55 mm o 25° fra campioni distanti 36 ms.
+- Per gli appoggi selezionati la deriva deve restare sotto 1 mm. Per pressa e curl il tracciato segue il piede in movimento.
+- Con il file GLB si controllano il pavimento e i cuscini delle panche piane e inclinate. Per questi ultimi il test trasforma i vertici animati nello spazio del cuscino e verifica un punto ogni sette in 17 istanti con tolleranza di 5 mm. Il controllo riguarda rematore in appoggio, hip thrust, leg curl sdraiato e spinte inclinate.
+
+I test verificano la continuità del modello e alcuni vincoli geometrici. Non coprono ogni collisione fra corpo e attrezzi. Dita, movimento scapolare e macchinari rimangono semplificati. Le pose non derivano da acquisizioni del movimento dell’utente. Mancano una validazione biomeccanica indipendente e misure di forze, carichi articolari e attivazione muscolare. Per modello e licenze consultare il [README](../README.md).
+
+## Volto e presa
+
+[Dettagli delle prese e del volto dal catalogo precedente](prese.png). La superficie del volto segue il collo. I dettagli muscolari facciali sono nascosti nelle viste Movimento e Muscoli.
+
+Per gli attrezzi impugnati la mano distesa viene sostituita da una presa modellata con quattro dita curve e pollice opposto. Il polso collega la presa all’avambraccio. Nei goblet squat le mani appoggiano sul disco superiore. Il test confronta asse e posizione della presa con manubri e bilancieri e verifica il raccordo con l’avambraccio. Per le impugnature cilindriche si campionano le quattro dita della presa rigida. Su ciascun dito il test cerca punti entro 1 mm dalla superficie nominale in almeno tre quadranti. Controlla anche la rotazione della mano durante il ciclo e il cambio di lato nel suitcase carry. Le dita hanno una posa fissa per tipo di presa. Non vengono calcolate pressione delle dita, attrito o deformazioni della pelle.

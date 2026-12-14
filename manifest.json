@@ -1,0 +1,17 @@
+{
+  "id": "./",
+  "name": "Postura & Forza 6D",
+  "short_name": "Forza 6D",
+  "description": "Allenamento Upper/Lower con voce, timer e animazioni 3D.",
+  "lang": "it",
+  "scope": "./",
+  "start_url": "./",
+  "display": "standalone",
+  "theme_color": "#111415",
+  "background_color": "#111415",
+  "icons": [
+    {"src":"icon-192.png","sizes":"192x192","type":"image/png"},
+    {"src":"icon-512.png","sizes":"512x512","type":"image/png"},
+    {"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}
+  ]
+}
