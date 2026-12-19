@@ -1,6 +1,6 @@
 // Scope cache cleanup to this Pages project. Activating never reloads a workout.
 const prefix = 'forza6d:' + self.registration.scope + ':';
-const version = prefix + '15';
+const version = prefix + '16';
 const intro = new URL('./tyger-bite.webm', self.registration.scope).href;
 const shell = ['./','./index.html','./manifest.json','./tyger-192.png','./tyger-512.png','./apple-touch-icon.png','./tyger-mask.png']
   .map(path => new URL(path, self.registration.scope).href);
@@ -46,5 +46,16 @@ self.addEventListener('fetch', event => {
       if (stored) return stored;
       throw error;
     }
+  })());
+});
+
+self.addEventListener('notificationclick', event => {
+  if (event.notification.tag !== 'tyger-live') return;
+  event.notification.close();
+  event.waitUntil((async () => {
+    const windows = await self.clients.matchAll({type:'window', includeUncontrolled:true});
+    const app = windows.find(client => client.url.startsWith(self.registration.scope));
+    if (app) return app.focus();
+    return self.clients.openWindow(self.registration.scope);
   })());
 });

@@ -92,6 +92,12 @@ In entrambe le modalità continuano automaticamente le tenute a tempo, i recuper
 | Risultati | Alla fine dell’esercizio si apre il riquadro di registrazione. Il timer prosegue. Fra due serie dello stesso esercizio il riquadro resta chiuso. |
 | Cardio | Il programma guida gli intervalli e salva la seduta alla fine. Per salvare prima usa **Termina cardio e salva**. **Ferma** interrompe senza salvare il riepilogo. |
 
+Durante la seduta puoi passare da **Solo tempi** a **Guida 3D** senza azzerare la serie. Solo tempi mostra il quadrante e scandisce gli ultimi secondi. Guida 3D mostra il movimento al ritmo previsto. L’altoparlante attiva o silenzia voce e segnali acustici. Il quadrato rosso apre la conferma di interruzione.
+
+Durante il cambio esercizio, chiudi i risultati con **Più tardi** oppure confermali per vedere le varianti disponibili. Se cambi variante nei 12 secondi di preparazione, il conto alla rovescia riparte.
+
+Ricaricando la stessa scheda del browser riprendi dall’ultimo istante salvato, comprese le bozze. Chiudere la scheda può cancellare la seduta in corso. Se autorizzi le notifiche, quando passi a un’altra app puoi tornare alla seduta toccando l’avviso. La sua permanenza e il funzionamento in secondo piano dipendono dal dispositivo e dal browser.
+
 **Tempo attivo** esclude la pausa manuale. **Fine prevista** indica l’ora locale di conclusione, cardio incluso. La stima utilizza il limite superiore delle ripetizioni, i ritmi salvati, i cambi lato e i recuperi. Si aggiorna quando anticipi una fase, modifichi il recupero con **−15** o **+15** oppure avvii o interrompi una pausa.
 
 ### Riscaldamento dei giorni di forza

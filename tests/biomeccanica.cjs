@@ -44,7 +44,7 @@ function check(x) {
       const r = v.propRefs,
         db = j ? r.dbR : r.dbL;
       const closed =
-        db.visible || r.bb.visible || r.grips.visible || r.goblet.visible;
+        db.visible || r.bb.visible || r.grips.visible || r.goblet.visible || r.cableCol.visible;
       assert.equal(hand.visible, closed, name + " presa");
       if (!closed) continue;
       if (i)

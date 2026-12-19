@@ -742,6 +742,17 @@ body:has(#builder[open]){overflow:hidden}
 #weekRows input::placeholder{color:#b4bdc0;opacity:1;font-weight:500}
 #weekRows input:focus{outline:2px solid var(--lime)}
 #weekRows input:invalid{border-color:#ff907e}
+.live.simple #clockRow,.live.simple #meter,.live.simple #cue:empty{display:none}
+.live.simple #dial #lap{font-size:62px}
+.live.simple #move{margin-top:14px}
+#transport .row #stop{display:grid;place-items:center;width:50px;height:50px;padding:0;border-radius:10px;background:#d73240}
+#stop span{background:white;width:18px;height:18px;border-radius:2px}
+#quick{display:flex;align-items:center;justify-content:space-between;gap:4px;margin-bottom:6px}
+#quick>button{display:grid;place-items:center;background:#28312d;color:var(--lime);font:700 12px system-ui;border:none;border-radius:12px;padding:0 9px;min-height:44px;min-width:44px}
+#quick #tools{margin:0;gap:6px;min-width:0;text-align:center}
+#quick #tools span{font-size:12px}
+#cue select{max-width:100%;padding:7px 10px;border:1px solid #546055;border-radius:10px;background:#202923;color:var(--lime);font:inherit}
+@media(max-width:370px){#quick #tools span{display:none}}
 </style>
 </head>
 <body>
@@ -787,6 +798,7 @@ body:has(#builder[open]){overflow:hidden}
   <script>
     (()=>{
       const intro=document.getElementById("tygerIntro"),video=intro.querySelector("video");
+      try{if(sessionStorage.getItem("tyger.live")){intro.remove();return}}catch{}
       if(matchMedia("(prefers-reduced-motion: reduce)").matches){intro.remove();return}
       const controller=new AbortController();
       const start=performance.now(), elapsed=()=>performance.now()-start;
@@ -1359,10 +1371,18 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </header>
 <section id="transport" hidden>
   <div id="cue"></div>
-  <div id="tools"></div>
+  <div id="quick">
+    <button id="sound" onclick="appActions.sound()" aria-label="Audio">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 9h4l5-4v14l-5-4H3z"/><path id="waves" d="M16 8q4 4 0 8m3-11q7 7 0 14"/><path id="mute" d="m16 10 5 5m0-5-5 5"/>
+      </svg>
+    </button>
+    <div id="tools"></div>
+    <button id="screen" onclick="appActions.screen()"></button>
+  </div>
   <div class="row"><button id="pause" onclick="appActions.pause60()">Pausa</button>
   <button id="next" onclick="appActions.skip()">Salta</button>
-  <button id="stop" onclick="appActions.stop()">Ferma</button></div>
+  <button id="stop" aria-label="Ferma" title="Ferma" onclick="appActions.stop()"><span></span></button></div>
 </section>
 <form id="result" hidden>
   <div class="topline"><b>Risultati</b><button type="button" id="later">Più tardi</button></div>
@@ -2121,15 +2141,27 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
         // 6. Cable Column + Dynamic Ropes
         const cableCol = new THREE.Group();
-        const tower = new THREE.Mesh(new THREE.BoxGeometry(0.16, 2.1, 0.16), darkMetal);
-        tower.position.set(0, 1.05, 1.25);
-        const pulley = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.05, 12), accentMat);
-        pulley.rotation.z = Math.PI / 2; pulley.position.set(0, 1.48, 1.15);
-        cableCol.add(tower, pulley);
-        const ropeMat = new THREE.LineBasicMaterial({ color: 0x06b6d4 });
-        const ropeL = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]), ropeMat);
-        const ropeR = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]), ropeMat);
-        cableCol.add(ropeL, ropeR);
+        const cord=new THREE.MeshStandardMaterial({color:0xb8ceca,roughness:.48});
+        const trim=new THREE.MeshStandardMaterial({color:0xb5dc70});
+        const rod=(radius,material)=>{
+          const mesh=new THREE.Mesh(new THREE.CylinderGeometry(radius,radius,1,12),material);
+          cableCol.add(mesh);
+          return mesh;
+        };
+        const stations=[1,-1].map(sign=>{
+          const column=new THREE.Group();
+          const rail=new THREE.Mesh(new THREE.BoxGeometry(.09,2.24,.095),darkMetal);
+          rail.position.set(0,1.12,.1);
+          const base=new THREE.Mesh(new THREE.BoxGeometry(.25,.05,.43),padMat);
+          base.position.set(0,.025,.08);
+          const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.065,.065,.052,24),accentMat);
+          wheel.rotation.z=Math.PI/2;
+          const hub=new THREE.Mesh(new THREE.CylinderGeometry(.024,.024,.062,16),trim);
+          wheel.add(hub);
+          column.add(rail,base,wheel);cableCol.add(column);
+          return {sign,column,wheel,line:rod(.007,cord),handle:rod(.018,padMat)};
+        });
+        this.cables={stations,boom:rod(.045,darkMetal),main:rod(.007,cord),bar:rod(.016,darkMetal)};
         this.propsGroup.add(cableCol);
 
         // 7. Matrix Rear Delt Machine
@@ -2146,7 +2178,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         const footplate=new THREE.Mesh(new THREE.BoxGeometry(.48,.05,.22),padMat);
         footplate.position.set(0,.032,-.51);roman.add(footplate);
         const seat=new THREE.Group();
-        seat.add(mSeat.clone(),leg1.clone());this.propsGroup.add(seat);
+        const post=new THREE.Mesh(new THREE.BoxGeometry(.08,.46,.08),darkMetal);
+        post.position.y=.23;
+        const foot=new THREE.Mesh(new THREE.BoxGeometry(.36,.04,.36),accentMat);
+        foot.position.y=.02;
+        seat.add(mSeat.clone(),post,foot);this.propsGroup.add(seat);
         const goblet=makeDB();goblet.rotation.z=Math.PI/2;this.propsGroup.add(goblet);
         const legPad=new THREE.Mesh(new THREE.CylinderGeometry(.062,.062,.43,20),padMat);
         legPad.rotation.z=Math.PI/2;
@@ -2172,11 +2208,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         this.sled=sled;this.plate=plate;
         const hack=new THREE.Mesh(new THREE.BoxGeometry(.41,.085,1.56),padMat);
         hack.position.set(0,.728,-.466);hack.rotation.x=Math.PI/4;
-        const band=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3()]),ropeMat);
+        const band=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3()]),new THREE.LineBasicMaterial({color:0x06b6d4}));
         this.propsGroup.add(hack,band);
         const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.11,.11,.064,32),accentMat);
         wheel.rotation.z=Math.PI/2;bb.add(wheel);
-        this.propRefs = { wheel,legPad,hack,band,grips,goblet,seat,dbL, dbR, bb, bench, incBench, roman, cableCol, ropeL, ropeR, matrix };
+        this.propRefs = { wheel,legPad,hack,band,grips,goblet,seat,dbL, dbR, bb, bench, incBench, roman, cableCol, matrix };
       },
 
       activeRight(){return p.active && (p.phase==="WORK"||p.phase==="SIDE") && !p.side},
@@ -2209,6 +2245,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         if(anim==="leg_curl")r.bench.position.y=-.046;
         if(name.includes("Step-Up"))r.bench.position.set(.42,-.24,.29);
         r.bench.visible=(p==="hip_bench" && !/Bridge|Nordic/.test(name)) || p==="lunge_bench";
+        r.incBench.children[0].rotation.x=THREE.MathUtils.degToRad(name.includes("Spinte Manubri")?-30:-40);
         r.incBench.children[0].scale.x=name.includes("Y-Raise")?.69:1;
         r.incBench.visible=/Appoggio|Y-Raise|Spinte Manubri|T-Bar|90° su Panca/.test(name);
         r.roman.visible=p==="roman_chair" && !/Bird|Superman/.test(name);
@@ -2226,7 +2263,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         r.grips.visible=name.includes("Push-Up");
         r.goblet.visible=name.includes("Goblet");
         r.matrix.visible = (p === "matrix");
-        const both=r.bb.visible||r.grips.visible||r.goblet.visible;
+        const both=r.cableCol.visible||r.bb.visible||r.grips.visible||r.goblet.visible;
         const closed=[both||r.dbL.visible,both||r.dbR.visible];
         this.setClosedHands(...closed);
         this.grasp.forEach(({hand,wrist},i)=>hand.visible=wrist.visible=closed[i]);
@@ -2237,9 +2274,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       evalTempo(tSec) {
         const {name="",cue="",anim}=this.curVariant||{};
         const cyc=(tSec/7.2)%1;
-        const period=p.active && p.phase==="WORK" ? p.period : 7.2/this.animSpeed;
+        const period=p.active ? (p.phase==="WORK"?p.period:tempo(this.curEx||current())) : 7.2/this.animSpeed;
         if(["jump","pogo","approach"].includes(anim)){
-          const t=Math.min(1,cyc*(p.active&&p.phase==="WORK"?period/(anim==="approach"?3:anim==="pogo"?.5:2):1));
+          const t=Math.min(1,cyc*(p.active?period/(anim==="approach"?3:anim==="pogo"?.5:2):1));
           this.jumpTime=t;
           return {v:t,cyc,label:t<.38?"PREPARA":t<.64?"STACCO":t<.83?"ATTERRA":"RECUPERA"};
         }
@@ -2634,7 +2671,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       animateRig(dt) {
         if (!this.rig || !this.curVariant || this.mocapOverrideGroup) return;
         if(p.active && p.phase==="WORK")this.animTime=(this.curVariant.anim==="carry"&&!this.curVariant.name.includes("Scrollate")?p.period:7.2)*(p.time+(p.inManualPause?0:Math.min(.1,(performance.now()-p.prev)/1000)))/p.period;
-        else if (this.animPlaying) this.animTime += dt * this.animSpeed;
+        else if (this.animPlaying) {
+          const preview=p.active&&["REST_SET","REST_EX","READY","SIDE"].includes(p.phase);
+          this.animTime+=dt*(preview?7.2/tempo(this.curEx||current()):this.animSpeed);
+        }
 
         const { v, label, cyc } = this.evalTempo(this.animTime);
         if (label !== this.lastPhaseLabel) {
@@ -2726,7 +2766,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
               grip.hand.children[0].scale.set(1,.93,.93);
             }else{
               grip.hand.children[0].scale.setScalar(1);
-              if(refs.grips.visible||refs.goblet.visible)axis.set(0,0,1);
+              if(refs.cableCol.visible)axis.set(...(/Presa Neutra|Cavo Basso/.test(this.curVariant.name)?[0,0,1]:[1,0,0]));
+              else if(refs.grips.visible||refs.goblet.visible)axis.set(0,0,1);
               else axis.applyQuaternion((i?refs.dbR:refs.dbL).quaternion);
               if(refs.goblet.visible){
                 center.x=sign*.066;
@@ -2736,13 +2777,40 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             this.alignGrip(grip,center,axis,i?"Right":"Left");
           }
           if (this.propRefs.cableCol.visible) {
-            const low=/Pulley|Laterali|Curl/.test(this.curVariant.name)&&!this.subPhase;
-            const y=this.curVariant.name.includes("Superserie")? .13+1.95*this.subPhase*this.transition:
-              anim==="lat_pull"||/Pushdown/.test(this.curVariant.name)?2.08:low? .13:1.48;
-            const pPos=new THREE.Vector3(0,y,1.15);
-            this.propRefs.cableCol.children[1].position.y=y;
-            this.propRefs.ropeL.geometry.setFromPoints([pPos, _vA]);
-            this.propRefs.ropeR.geometry.setFromPoints([pPos, _vB]);
+            const {name,prop}=this.curVariant;
+            const dual=/Incrociati|Laterali|Extrarotazioni/.test(name);
+            const straight=/Lat Machine|Pullover|Presa Ampia/.test(name);
+            const lat=name.includes("Lat Machine");
+            const y=lat?2.16:/Incrociati|Pushdown|Pullover/.test(name)?2.04:
+              /Laterali/.test(name)?.1:/Pulley/.test(name)?.48:/Extrarotazioni/.test(name)?1.06:1.55;
+            const {main,bar,stations,boom}=this.cables;
+            const up=new THREE.Vector3(0,1,0);
+            const span=(mesh,a,b)=>{
+              mesh.position.lerpVectors(a,b,.5);
+              mesh.scale.y=a.distanceTo(b);
+              mesh.quaternion.setFromUnitVectors(up,b.clone().sub(a).normalize());
+            };
+            const origin=new THREE.Vector3(0,y,lat?.28:1.15);
+            const mid=_vA.clone().lerp(_vB,.5);
+            const joint=straight?mid:mid.clone().lerp(origin,.32);
+            boom.visible=lat;
+            if(lat)span(boom,origin,new THREE.Vector3(0,y,.93));
+            main.visible=!dual;bar.visible=straight;
+            if(main.visible)span(main,origin,joint);
+            if(straight)span(bar,_vA,_vB);
+            for(const {sign,column,wheel,line,handle} of stations){
+              const hand=sign===1?_vA:_vB;
+              column.visible=prop==="cable"&&(dual||sign===1);
+              column.position.set(dual?-.96*sign:0,0,lat?.83:origin.z);
+              wheel.position.z=origin.z-column.position.z;
+              wheel.position.y=y;
+              line.visible=!straight;
+              if(line.visible)span(line,dual?wheel.position.clone().add(column.position):joint,hand);
+              const neutral=/Presa Neutra|Cavo Basso/.test(name);
+              handle.rotation.set(neutral?Math.PI/2:0,0,neutral?0:Math.PI/2);
+              handle.scale.y=.148;
+              handle.position.copy(hand);
+            }
           }
         }
 
@@ -2954,6 +3022,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           if(/Y-Raise|90°/.test(variant.name))this.camera.position.set(1.86,1.65,-1.92);
           if(/Step-Up|Trazioni|Salto|Pogo/.test(variant.name)){
             this.controls.target.y=1.16;this.camera.position.set(2.96,1.41,1.52);
+          }
+          if(variant.prop==="cable"&&!variant.name.includes("Trazioni")){
+            this.controls.target.set(0,1.04,.28);
+            this.camera.position.set(2.84,1.56,-2.36);
           }
           this.controls.update();
         }
@@ -3328,7 +3400,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     const fmt = s => `${String(Math.floor(Math.max(0, s) / 60)).padStart(2, "0")}:${String(Math.floor(Math.max(0, s) % 60)).padStart(2, "0")}`;
 
     function beep(freq = 880, dur = 0.13, n = 1) {
-      if (state.audio) {
+      if (state.audio&&(!p.active||!p.muted)) {
         try {
           const Ctx = window.AudioContext || window.webkitAudioContext;
           const ctx = audioContext ??= new Ctx(), now = ctx.currentTime;
@@ -3362,6 +3434,49 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     const icon=name=>`<svg class="lucide" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><use href="#ic-${name}"/></svg>`;
     const el = id => document.getElementById(id);
     const p = {active:false,phase:"IDLE"};
+    // A tab owns its session. A reload must never advance a set in the background.
+    let storageWarning=false;
+    function checkpoint(){
+      try{
+        if(!p.active||p.phase==="DONE"){sessionStorage.removeItem("tyger.live");return}
+        if(entry)draft();
+        const {ticker,prev,dayObj,...player}=p;
+        sessionStorage.setItem("tyger.live",JSON.stringify({player,day:state.day,editing:p.results.indexOf(entry)}));
+      }catch{
+        if(!storageWarning)toast("Salvataggio della seduta non disponibile");
+        storageWarning=true;
+      }
+    }
+    function resumeSession(){
+      try{
+        const data=JSON.parse(sessionStorage.getItem("tyger.live"));
+        if(!data)return;
+        const {player,day,editing}=data;
+        const dayObj=scheduledDay(day);
+        if(!player.active||dayObj.isRest||!Array.isArray(player.results))throw Error();
+        state.day=day;state.tab="oggi";
+        Object.assign(p,player,{dayObj,prev:performance.now()});
+        VizEngine.animPlaying=!p.inManualPause;
+        if(p.results[editing])openEntry(p.results[editing],"",true);
+        p.ticker=setInterval(tickPlayer,100);
+        stayAwake();
+      }catch{p.active=false;p.phase="IDLE";toast("Ripristino della seduta non riuscito")}
+    }
+    window.addEventListener("pagehide",checkpoint);
+    const noticeTag="tyger-live";
+    async function syncNotice(){
+      if(window.Notification?.permission!=="granted"||!navigator.serviceWorker)return;
+      try{
+        const reg=await navigator.serviceWorker.ready;
+        if(document.hidden&&p.active&&p.phase!=="DONE"){
+          await reg.showNotification("TygerGym · "+el("mode").textContent,{
+            body:el("move").textContent+" · Tocca per tornare alla seduta",
+            icon:"./tyger-192.png",tag:noticeTag,silent:true,requireInteraction:true
+          });
+        }else for(const n of await reg.getNotifications({tag:noticeTag}))n.close();
+      }catch{}
+    }
+    document.addEventListener("visibilitychange",()=>{checkpoint();syncNotice()});
     const exercises = () => p.dayObj.exercises;
     const current = () => exercises()[p.exIdx];
     const spec = (ex=current()) => getExSpec(ex,p.week);
@@ -3390,9 +3505,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     }
     function speakIT(text,after) {
       silent();
-      if(!state.voice || !window.speechSynthesis) return;
+      if((p.active&&p.muted)||!state.voice || !window.speechSynthesis) return;
       const token=spoken;
-      const u=new SpeechSynthesisUtterance(text);
+      const u=new SpeechSynthesisUtterance(text.replaceAll("°"," gradi"));
       u.lang="it-IT"; u.rate=1.08;
       u.onend=()=>{if(token===spoken) after?.()};
       u.onerror=()=>{if(token===spoken && entry) status("Voce indisponibile. Inserisci i dati a mano.")};
@@ -3437,8 +3552,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     function announceWarm(){
       p.warmIdx=warmIndex();
       const step=p.warm[p.warmIdx];
-      speakIT((p.warmIdx===0?"Riscaldamento. ":p.warmIdx===2?"Prova tecnica. ":"")+step.name+
-        (p.warmIdx===0?", cinque minuti. ":", un minuto. ")+step.cue);
+      const first=spec().variant;
+      speakIT((p.warmIdx===0?"Riscaldamento. ":p.warmIdx===2?"Prova tecnica. ":"")+step.name.replace(first.name,moveName(first))+
+        (p.warmIdx===0?", cinque minuti. ":", un minuto. ")+step.cue.replace(first.name,moveName(first)));
     }
     function plannedMinutes(day,week){
       if(day.isRest)return 0;
@@ -3475,7 +3591,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     }
     function startWorkout(day,week,cardioOnly=false){
       if(p.active || scheduledDay(day).isRest) return;
-      Object.assign(p,{active:true,dayObj:scheduledDay(day),week,exIdx:0,setIdx:0,side:0,results:[],totalElapsed:0,
+      if(window.Notification?.permission==="default"&&navigator.serviceWorker)
+        Notification.requestPermission().then(syncNotice).catch(()=>{});
+      Object.assign(p,{active:true,muted:false,dayObj:scheduledDay(day),week,exIdx:0,setIdx:0,side:0,results:[],totalElapsed:0,
         inManualPause:false,cIdx:0,setsDone:0,prev:performance.now(),time:0});
       p.cardio=cardioPlan(p.dayObj,week);
       p.cIntervals=p.cardio.intervals;
@@ -3495,11 +3613,14 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       if(voice) speakIT(voice);
       render();
     }
+    function moveName(v){
+      return v.name+(/Appoggio|Y-Raise|90° su Panca/.test(v.name)?" · panca 40°":"");
+    }
     function prepare(){
       closeEntry();
       const s=spec(), r=prescription();
       p.side=0;
-      phase("READY",12,`Prepara ${s.variant.name}. ${s.sets} serie, ${r.label}.`+(current().mode==="plyo"?" Fermati se senti dolore o perdi controllo.":""));
+      phase("READY",12,`Prepara ${moveName(s.variant)}. ${s.sets} serie, ${r.label}.`+(current().mode==="plyo"?" Fermati se senti dolore o perdi controllo.":""));
     }
     const sPogo=()=>current()?.id==="ul5_pogo";
     // The nominal duration estimates the finish time. Only the user's
@@ -3513,6 +3634,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         const side=r.sides?(p.side?"Sinistra. ":"Destra. "):"";
         const action=r.sides&&!p.side?"Cambia lato":"Fine serie";
         phase("WORK",r.max*p.period,side+r.label+". Al termine premi "+action+".");
+        return;
+      }
+      if(p.simple){
+        const seconds=r.hold?r.max:r.max*p.period;
+        phase("WORK",seconds,(r.sides?(p.side?"Sinistra. ":"Destra. "):"Via. ")+seconds+" secondi");
         return;
       }
       const jump=current().mode==="plyo";
@@ -3541,7 +3667,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         const r=prescription();
         const n=Math.floor(p.time/p.period)+1;
         if(sPogo()&&n!==p.last)paint(true);
-        if(!r.hold && n!==p.last){
+        if(p.simple){
+          if(left!==p.last){p.last=left;if(left<=5||left===10)speakIT(String(left))}
+        }else if(!r.hold && n!==p.last){
           p.last=n;
           if(current().mode==="plyo"){
             if(sPogo())beep(720,.04);else speakIT("Salto "+n+", via");
@@ -3563,7 +3691,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           p.warned=true;
           closeEntry();
           const msg=p.phase==="REST_SET" ? `Serie ${p.setIdx+2} di ${spec().sets}, ${prescription().label}`:
-            p.phase==="REST_EX" ? "prepara "+spec(exercises()[p.exIdx+1]).variant.name:
+            p.phase==="REST_EX" ? "prepara "+moveName(spec(exercises()[p.exIdx+1]).variant):
             p.phase==="WARM"?"fine riscaldamento":p.cIntervals[p.cIdx+1]?.l||"fine allenamento";
           speakIT("Tra "+left+" secondi, "+msg);
         }
@@ -3605,6 +3733,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       p.inManualPause=!p.inManualPause;p.pauseLeft=60;p.prev=performance.now();
       VizEngine.animPlaying=!p.inManualPause;
       if(p.inManualPause) speakIT("Pausa");else speakIT("Riprendi");
+      syncNotice();
       paint(true);
     }
     function totals(h){
@@ -3625,7 +3754,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       const free=manualWork()&&!pause;
       const key=pause?Math.ceil(p.pauseLeft):free?Math.floor(p.time):left;
       if(!force && p.lastPaint===key)return;
-      p.lastPaint=key;
+      p.lastPaint=key;checkpoint();
       const mode=p.phase, warm=mode==="WARM",card=mode==="CARDIO",working=mode==="WORK";
       const idx=p.exIdx+(mode==="REST_EX"?1:0),ex=exercises()[idx],s=ex&&spec(ex),i=p.cIntervals[p.cIdx];
       const r=working?prescription():null;
@@ -3633,7 +3762,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       el("finishAt").textContent=(state.freePace?"≈ ":"")+new Date(Date.now()+secondsToFinish()*1000).toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"});
       el("elapsed").textContent=fmt(p.totalElapsed);
       const label={WARM:"Riscaldamento",READY:"Preparati",WORK:"In movimento",SIDE:"Cambia lato",REST_SET:"Recupero",REST_EX:"Cambio esercizio",CARDIO:"Cardio"};
-      if(useDial()){
+      if(useDial()&&!warm&&!card){
+        el("arc").style.strokeDashoffset=free?0:100*Math.min(1,p.time/p.duration);
+        el("lapLabel").textContent=pause?"PAUSA":free?"TEMPO TRASCORSO":label[mode].toUpperCase();
+        el("lap").textContent=fmt(key);
+        el("lapOf").textContent="SERIE "+(mode==="REST_EX"?1:p.setIdx+(mode==="REST_SET"?2:1))+" DI "+s.sets;
+      }else if(useDial()){
         el("arc").style.strokeDashoffset=warm?100*(p.time-step.start)/(step.end-step.start):100*p.time/p.duration;
         el("lapLabel").textContent=warm?"FASE":"ZONA";
         el("lap").textContent=warm?String(n+1).padStart(2,"0"):i.z;
@@ -3645,20 +3779,29 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       el("digits").classList.toggle("longTarget",free&&s.reps.split("/")[0].length>5);
       el("digits").textContent=free?s.reps.split("/")[0].replace("-","–"):fmt(warm&&!pause?Math.ceil(step.end-p.time):key);
       el("counter").innerHTML=free?"<small>"+(r.sides?"Rip. per lato":"Ripetizioni")+"</small>":working && !r.hold && !pause ? Math.min(r.max,Math.floor(p.time/p.period)+1)+(current().mode==="plyo"?"<small>Salto</small>":"<small>Ripetizione</small>"):card&&!useDial()?i.z:"";
-      el("move").textContent=warm?step.name:card?i.l:s.variant.name;
+      el("move").textContent=warm?step.name:card?i.l:moveName(s.variant);
       const series=mode==="REST_EX"?1:p.setIdx+(mode==="REST_SET"?2:1);
       el("details").textContent=warm?(n===3?"Poi · prima serie":"Poi · "+p.warm[n+1].name):card?getZoneBPM(i.z,state.age):`Serie ${series} di ${s.sets}  ·  ${s.reps}${s.reps.includes("s")?"":" rip."}${r?.sides?(p.side?" · Sinistra":" · Destra"):""}`;
       el("meter").hidden=free;
       el("meter").firstElementChild.style.width=Math.max(0,100-100*p.time/p.duration)+"%";
-      el("cue").textContent=pause?"Ripresa automatica alla fine della pausa":warm?step.cue:card?(p.cIntervals[p.cIdx+1]?"Poi · "+p.cIntervals[p.cIdx+1].l+" · "+p.cIntervals[p.cIdx+1].z:p.cardio.cue):
+      const choose=!pause&&(mode==="READY"||mode==="REST_EX")&&ex.variants.length>1;
+      if(choose){
+        if(force)el("cue").innerHTML=`<select aria-label="Variante esercizio" onchange="appActions.liveVariant(this.value)">${ex.variants.map(v=>`<option value="${v.id}" ${v.id===s.variant.id?"selected":""}>Variante · ${escapeText(moveName(v))}</option>`).join("")}</select>`;
+      }else el("cue").textContent=p.simple&&working&&!pause?"":pause?"Ripresa automatica alla fine della pausa":warm?step.cue:card?(p.cIntervals[p.cIdx+1]?"Poi · "+p.cIntervals[p.cIdx+1].l+" · "+p.cIntervals[p.cIdx+1].z:p.cardio.cue):
         mode==="SIDE"?"Passa al lato sinistro":mode==="REST_EX"?"Preparazione fra "+left+" s":mode==="REST_SET"?"Prossima serie fra "+left+" s":s.variant.cue;
       el("pause").innerHTML=icon(pause?"play":"pause")+(pause?"Riprendi":"Pausa");
       el("next").disabled=pause;
       el("next").classList.toggle("freeAction",free);
       el("next").textContent=free?(r.sides&&!p.side?"Cambia lato":"Fine serie"):warm?"Salta":working?(r.sides&&!p.side?"Fine lato":"Fine serie"):mode==="READY"?"Inizia ora":"Salta";
       if(force){
+        const audible=!p.muted&&(state.audio||state.voice);
+        el("sound").setAttribute("aria-label",audible?"Disattiva audio":"Attiva audio");
+        el("waves").style.display=audible?"":"none";
+        el("mute").style.display=audible?"none":"";
+        el("screen").textContent=p.simple?"Guida 3D":"Solo tempi";
+        el("screen").style.display=warm||card?"none":"";
         el("tools").innerHTML=pause?"":mode.startsWith("REST")?
-          '<button class="adjust" aria-label="Riduci recupero di 15 secondi" onclick="appActions.adjRest(-15)">−15</button><span>Secondi di recupero</span><button class="adjust" aria-label="Estendi recupero di 15 secondi" onclick="appActions.adjRest(15)">+15</button>':
+          '<button class="adjust" aria-label="Riduci recupero di 15 secondi" onclick="appActions.adjRest(-15)">−15</button><span>Recupero (s)</span><button class="adjust" aria-label="Estendi recupero di 15 secondi" onclick="appActions.adjRest(15)">+15</button>':
           card?'<button onclick="appActions.finishNow()">Termina cardio e salva</button>':
           (mode==="READY"||working)?'<button onclick="appActions.skipExercise()">Salta esercizio</button>':"";
       }
@@ -3693,7 +3836,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     }
     function ask(question,confirm=false){
       status(question);
-      if(!Recognition || !state.dictate || !state.voice || !window.speechSynthesis){
+      if((p.active&&p.muted)||!Recognition || !state.dictate || !state.voice || !window.speechSynthesis){
         speakIT(question);
         status("Inserisci i dati a mano. "+(!Recognition?"Dettatura non disponibile.":"Attiva la dettatura in Impostazioni."));
         return;
@@ -3751,7 +3894,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         return `<div class="row"><label>Serie ${i+1} · kg<input name="w" type="number" step="any" min="0" placeholder="Come sopra" value="${escapeText(row.w)}"></label><label>${entry.targetReps?(entry.targetReps.includes("s")?"Sec.":"Rip.")+(entry.targetReps.includes("/lato")?" / lato":""):"Rip. / sec"}<input name="r" placeholder="${escapeText(entry.targetReps?.split("/")[0].replace("s","")||"")}" type="number" min="0" value="${escapeText(row.r)}"></label><label>RPE<input name="rpe" type="number" min="0" max="10" step=".1" value="${escapeText(row.rpe)}"></label></div>`;
       }).join("");
     }
-    function openEntry(result,intro=""){
+    function openEntry(result,intro="",restored=false){
       entry=result;attempts=0;
       entry.heardW=entry.heardSets=false;
       el("resultTitle").textContent=result.name;
@@ -3761,8 +3904,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       const prev=state.lastLogs[result.id+":"+result.variant]?.[0]?.w;
       el("weight").placeholder=prev?"Prima "+prev+" kg":"Corpo libero";
       el("more").open=false;showRows();
-      el("mic").disabled=!Recognition||!state.dictate||!state.voice;
+      el("mic").disabled=(p.active&&p.muted)||!Recognition||!state.dictate||!state.voice;
       el("result").hidden=false;
+      if(restored){status("Completa i risultati");return}
       ask(intro+"Che peso hai usato e quante serie hai fatto?");
     }
     new ResizeObserver(()=>{
@@ -3812,7 +3956,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       }catch{toast("Accesso al microfono non consentito")}
     }
     function useDial(){
-      return p.phase==="WARM" || p.phase==="CARDIO";
+      return p.phase==="WARM" || p.phase==="CARDIO" || (p.active&&p.phase!=="DONE"&&p.simple);
     }
     function syncViz() {
       const sec=el("stageSection"),d=scheduledDay(state.day);
@@ -3842,6 +3986,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       const live=p.active&&p.phase!=="DONE",home=state.tab==="oggi"&&!p.active;
       document.body.classList.toggle("live",live);
       document.body.classList.toggle("warm",useDial());
+      const simple=live&&p.simple&&p.phase!=="WARM"&&p.phase!=="CARDIO";
+      document.body.classList.toggle("simple",!!simple);
+      el("dial").setAttribute("aria-hidden",String(!simple));
       el("transport").hidden=!live;
       el("timerDock").hidden=!home&&!live;
       el("launch").hidden=el("audioSetup").hidden=!home;
@@ -3871,6 +4018,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       paint(true);
       syncViz();
       syncTimerHeight();
+      if(!live)checkpoint();
+      syncNotice();
     }
 
     function viewOggiIdle(){
@@ -4086,7 +4235,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     /* =========================================================================
        7. EXPOSE ACTIONS
     ========================================================================= */
-    const release=15;
+    const release=16;
     let available=0,deferred=0,checking=false,releaseStatus="";
     function showRelease(){
       el("updateNotice").hidden=p.active||available<=release||available===deferred;
@@ -4124,6 +4273,26 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         if(p.active||available<=release)return;
         if(!navigator.onLine)return toast("Connettiti per aggiornare TygerGym.");
         location.replace("./?update="+available+"-"+Date.now());
+      },
+      screen(){
+        p.simple=!p.simple;
+        if(p.phase==="WORK"){silent();p.last=-1}
+        if(!p.simple&&VizEngine.vizTab!=="anim")VizEngine.setVizTab("anim");
+        render();
+      },
+      sound(){
+        if(!state.audio&&!state.voice){state.audio=state.voice=true;save();p.muted=false}
+        else p.muted=!p.muted;
+        if(p.muted)silent();else if(state.voice)speakIT("Audio attivo");else beep();
+        paint(true);
+      },
+      liveVariant(id){
+        if(!["READY","REST_EX"].includes(p.phase))return;
+        const ex=exercises()[p.exIdx+Number(p.phase==="REST_EX")];
+        if(!ex.variants.some(v=>v.id===id))return;
+        state.variants[ex.id]=id;save();
+        if(p.phase==="READY")prepare();
+        else{render();speakIT("Prossimo esercizio. "+moveName(spec(ex).variant))}
       },
       play(){startWorkout(state.day,state.week)},
       pause60:togglePause,skip:advance,tempo:setTempo,microphone:enableMic,
@@ -4215,6 +4384,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       el("result").style.maxHeight=Math.max(160,viewport.height-(p.active&&p.phase!=="DONE"?108:10))+"px";
     });
     window.addEventListener("load", () => {
+      resumeSession();
       render();
       initThree().catch(err=>{
         console.warn(err);
