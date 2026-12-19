@@ -1853,7 +1853,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       m4:["K","Estensione dell’anca con appoggio dorsale e bilanciere. La freccia segue il bacino.",33780488],
       m55:["P","Ponte da terra con bilanciere, confrontato con hip thrust tramite elettromiografia.",35586943],
       m69:["P","Rodrigues include il sollevamento dei talloni in piedi con manubri. Kinoshita descrive il lavoro a ginocchio esteso. Il modello mostra entrambi i lati.",38535412,38156065],
-      m106:["D","Ferri-Caruana, sezione 2.3.1. Salita bilaterale da posizione neutra con ginocchia estese. Nello studio le mani poggiano leggermente su una barra, nel modello sono libere.","10.3390/app15158731"],
+      m106:["P","Ferri-Caruana, sezione 2.3.1. Piedi paralleli alla larghezza delle spalle, ginocchia estese e mani appoggiate leggermente alla barra. Solleva entrambi i talloni dalla posizione neutra e torna a terra. Il ritmo segue la scheda.","10.3390/app15158731"],
       m82:["D","Partenza in ginocchio con braccia verticali. Il modello arriva a circa 150° tra braccio e tronco. La figura 1 documenta posizioni statiche. Il passaggio continuo e la scelta dell’escursione sono illustrativi.","https://highfit.com.br/wp-content/uploads/2017/03/MARCHETTI2015-ABwheel.pdf#page=3",16649890],
       m83:["D","Partenza in ginocchio con braccia verticali. Il modello arriva a circa 90° tra braccio e tronco. La figura 1 documenta posizioni statiche. Il passaggio continuo e la scelta dell’escursione sono illustrativi.","https://highfit.com.br/wp-content/uploads/2017/03/MARCHETTI2015-ABwheel.pdf#page=3",16649890],
       m23:["P","Trazione assistita alla macchina con mani fisse. Il secondo studio misura la scapola nella versione senza assistenza. La pedana segue le ginocchia.","10.19080/JPFMTS.2018.05.555669",26383875],
@@ -1862,7 +1862,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       m11:["K","Remata seduta a busto verticale con gomiti inizialmente estesi. Il triangolo si avvicina all’addome, come nella figura 1 del secondo studio.",18076253,43081124],
       m43:["K","Busto verticale, gomiti inizialmente estesi. La barra si avvicina al margine inferiore del petto, come nella figura 1 del secondo studio.",18076253,43081124],
       m84:["D","Alzata laterale fino alla linea delle spalle. La puleggia è all’altezza iniziale della mano. Lo studio muove un braccio, il modello mostra due lati insieme.",40692697],
-      m19:["D","Abduzione della spalla con manubrio. Lo studio muove un braccio alla volta, il modello mostra due lati insieme.",40692697],
+      m19:["D","Coratella, figura 1. Alzata laterale fino a 90° con gomito quasi esteso. Larsen studia un lato alla volta. Il modello mostra entrambe le braccia e segue il ritmo della scheda.","10.3390/ijerph17176015",40692697],
       m21:["P","Alzata laterale da seduti con manubri. Il primo studio include questa variante. Il secondo descrive l’arco di abduzione in piedi.",42245754,40692697],
       m16:["P","Apertura orizzontale alla macchina. Lo studio confronta le impugnature, senza vincolare il modello di macchina.",23302754],
       m18:["P","I primi due protocolli includono aperture inverse ai cavi. Per la cinematica si usa come confronto l’apertura con manubri. Altezza e incrocio dei cavi sono illustrativi.",35052334,37887399,41964926],
@@ -1951,6 +1951,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     "Gavanda et al. (2025)",
     "Optimizing Resistance Training Outcomes: Comparing In-Person Supervision, Online Coaching, and Self-Guided Approaches: A Randomized Controlled Trial."
   ],
+  "10.3390/ijerph17176015":["Coratella et al. (2020)","An Electromyographic Analysis of Lateral Raise Variations and Frontal Raise in Competitive Bodybuilders"],
   "40692697": [
     "Larsen et al. (2025)",
     "Dumbbell versus cable lateral raises for lateral deltoid hypertrophy: an experimental study."
@@ -2730,7 +2731,19 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         const edge=new THREE.Mesh(new THREE.BoxGeometry(.78,.008,.38),accentMat);
         edge.position.set(0,.1515,.30);
         step.add(deck,riser,edge);this.propsGroup.add(step);
-        this.propRefs = { step,wheel,legPad,hack,band,grips,goblet,seat,dbL, dbR, bb, bench, incBench, roman, cableCol, matrix };
+        const balanceRail=new THREE.Group();
+        const railTop=new THREE.Mesh(new THREE.CylinderGeometry(.017,.017,.84,20),accentMat);
+        railTop.rotation.z=Math.PI/2;railTop.position.set(0,1.04,.205);
+        balanceRail.add(railTop);
+        for(const side of [-1,1]){
+          const support=new THREE.Mesh(new THREE.CylinderGeometry(.016,.016,1.04,16),darkMetal);
+          support.position.set(side*.39,.52,.205);
+          const base=new THREE.Mesh(new THREE.BoxGeometry(.08,.025,.44),darkMetal);
+          base.position.set(side*.39,.0125,.205);
+          balanceRail.add(support,base);
+        }
+        this.propsGroup.add(balanceRail);
+        this.propRefs = { balanceRail,step,wheel,legPad,hack,band,grips,goblet,seat,dbL, dbR, bb, bench, incBench, roman, cableCol, matrix };
       },
 
       activeRight(){
@@ -2748,6 +2761,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         if (!show) return;
 
         const {name,anim}=this.curVariant;
+        r.balanceRail.visible=this.curVariant.id==="m106";
         r.dbL.visible=(["dumbbells","incline_bench","lunge_bench","prone_bench"].includes(p) && !/Chest Press|Pulley|Goblet|Push-Up|Bird|Superman/.test(name)) || /Y-Raise/.test(name);
         r.dbR.visible=r.dbL.visible;
         if(name.includes("Suitcase")){
@@ -2966,8 +2980,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           hip(standing,0);legs();
           both((s,k)=>arm(s,k*(.145-.14*v),.072+.455*v,.126-.048*v,vec(k,-1,-.22)));
         }else if(anim==="calf"){
-          hip(standing+.060*v,0);legs(ankle+.060*v,.019*v);
-          both(s=>pitch(s+"Foot",24*v));hang();
+          hip(standing+.060*v,0);
+          const supported=this.curVariant.id==="m106";
+          legs(ankle+.060*v,.019*v,supported?point("LeftArm").distanceTo(point("RightArm"))/2:.126);
+          both(s=>pitch(s+"Foot",24*v));
+          if(supported)both((s,k)=>this.reach(s,false,vec(k*.22,1.04,.205),vec(k*.28,-1,-1)));
+          else hang();
         }else if(anim==="leg_curl"){
           if(name.includes("Nordic")){
             const lean=5+53*v;
@@ -3814,6 +3832,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           if(variant.anim==="overhead")this.controls.target.y=1.04;
           if(variant.anim==="roll"){this.controls.target.set(0,.45,.60);this.camera.position.set(2.67,.95,1.03)}
           if(variant.id==="m37"){this.controls.target.set(0,.58,-.16);this.camera.position.set(2.78,1.22,-1.02)}
+          if(variant.anim==="calf"){this.controls.target.set(0,.91,.06);this.camera.position.set(2.42,1.35,2.38)}
           if(variant.anim==="calfseat"){this.controls.target.set(0,.64,.19);this.camera.position.set(2.18,1.02,1.21)}
           if(variant.anim==="lunge")this.camera.position.set(2.53,1.25,1.06);
           if(/Y-Raise|90°/.test(variant.name))this.camera.position.set(1.86,1.65,-1.92);
@@ -5169,7 +5188,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     /* =========================================================================
        7. EXPOSE ACTIONS
     ========================================================================= */
-    const release=26;
+    const release=27;
     let available=0,deferred=0,checking=false,releaseStatus="";
     function showRelease(){
       el("updateNotice").hidden=p.active||available<=release||available===deferred;

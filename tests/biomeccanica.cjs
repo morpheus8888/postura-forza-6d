@@ -93,6 +93,28 @@ function check(x) {
         }
       }
     }
+    if(x.id==="m19"||x.id==="m84"){
+      for(const side of ["Left","Right"]){
+        const arm=pos(side+"Hand").sub(pos(side+"Arm"));
+        const elbow=pos(side+"ForeArm");
+        assert(Math.abs(arm.z)<.001&&arm.y<.001,name+" piano frontale");
+        assert(pos(side+"Arm").sub(elbow).angleTo(pos(side+"Hand").sub(elbow))>3.13,name+" gomito");
+        if(i===(x.id==="m19"?108:90))assert(Math.abs(arm.y)<.002,name+" 90°");
+        if(!i)assert(Math.abs(arm.x)<.002,name+" partenza");
+      }
+    }
+    if(anim==="calf"){
+      assert.equal(v.propRefs.balanceRail.visible,x.id==="m106");
+      if(x.id==="m106"){
+        const rail=v.propRefs.balanceRail.children[0].position;
+        for(const side of ["Left","Right"]){
+          const hand=pos(side+"Hand"),knee=pos(side+"Leg");
+          assert(Math.hypot(hand.y-rail.y,hand.z-rail.z)<.001&&Math.abs(hand.x)<.39,name+" appoggio "+hand.toArray());
+          assert(pos(side+"UpLeg").sub(knee).angleTo(pos(side+"Foot").sub(knee))>3.1,name+" estensione");
+        }
+        assert(Math.abs(pos("LeftFoot").distanceTo(pos("RightFoot"))-pos("LeftArm").distanceTo(pos("RightArm")))<.01,name+" larghezza");
+      }
+    }
     if(anim==="calfseat"){
       pin("Hips");pin("Neck");
       const knee=pos("LeftLeg"),foot=pos("LeftFoot");
@@ -115,7 +137,7 @@ function check(x) {
         assert(Math.abs(arm.length()-shoulder.distanceTo(elbow)-elbow.distanceTo(hand))<.001);
         assert(Math.abs(hand.x)-.065>bounds.max.x&&hand.y>.065,name+" spazio manubri");
         if(!i)assert(arm.y<-.53&&Math.abs(arm.x)<.001,name+" verticale iniziale");
-        if(i===90)assert(Math.abs(arm.y)<.001&&Math.abs(arm.x)>.53,name+" orizzontale finale");
+        if(i===(x.id==="m19"?108:90))assert(Math.abs(arm.y)<.001&&Math.abs(arm.x)>.53,name+" orizzontale finale");
       }
     }
     if(["m10","m105"].includes(x.id)){
