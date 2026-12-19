@@ -816,6 +816,28 @@ body:has(#builder[open]){overflow:hidden}
 .motionSource{margin:8px 0;color:#c5cfca;font-size:13px;line-height:1.55}
 .motionSource summary{padding:9px 0;cursor:pointer;font-weight:650}
 .motionSource a{display:inline-block;color:var(--lime);padding:10px 12px 10px 0}
+#traceKey{position:absolute;top:8px;left:50%;transform:translateX(-50%);white-space:nowrap;display:flex;gap:14px;align-items:center;font-size:11px;font-weight:650;line-height:1.6;color:#edf4ee;background:#111719d9;border-radius:12px;padding:3px 11px;pointer-events:none}
+#traceKey span{display:flex;align-items:center;gap:5px}
+#traceKey span:before{content:"";width:17px;border-top:3px solid #caff5d}
+#traceKey span+span:before{border-top:2px dashed #7ee8ff}
+@media(max-height:705px) and (orientation:portrait){.live #traceKey{display:none}}
+#doseLine{display:flex;align-items:center;justify-content:space-between;gap:7px}
+#citeMove,.citeLink{display:inline-flex;align-items:center;gap:5px;border:none;background:none;color:#b8c7c0;cursor:pointer;font:650 12px Manrope,system-ui;padding:4px 1px;flex-shrink:0;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#75867e}
+#citeMove{position:relative}
+#citeMove:before{content:"";position:absolute;inset:-8px -4px}
+#citeMove:hover,.citeLink:hover{color:var(--lime)}
+#research{margin:auto;padding:21px;border-radius:20px;border:1px solid #48524f;background:#181f20;color:var(--ink);width:min(440px,93vw);max-height:80dvh;overflow:auto}
+#research::backdrop{background:#050a0ac9}
+#research form{float:right;margin-left:10px}
+#research form button{width:42px;height:42px;border:0;border-radius:50%;background:#303838;color:var(--ink);font:500 24px system-ui;cursor:pointer}
+#research h2{font-size:20px;line-height:1.22;margin:4px 0 16px}
+#research .motionSource a,.motionSource a.study{display:block;color:var(--lime);padding:11px 0;border-top:1px solid #3d4846;line-height:1.45;text-decoration:none}
+.motionSource .study small{display:block;color:#cad5d1;font-size:12px;margin-top:3px;white-space:normal}
+#research p{margin:10px 0}
+#research .studyType{font-weight:750;color:#8bd5e6}
+#research .studyLimit{font-size:12px;color:#a6b5b2}
+@media(max-width:350px){#doseLine #details{font-size:12px}#citeMove{font-size:11px}}
+#trajectory[visibility="hidden"]{display:none}
 </style>
 </head>
 <body>
@@ -1416,6 +1438,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <circle cx="12" cy="4" r="1" fill="currentColor" />
 </symbol></svg>
 
+<dialog id="research" aria-labelledby="studyTitle">
+  <form method="dialog"><button aria-label="Chiudi fonti">×</button></form>
+  <div id="studyContent"></div>
+</dialog>
 <header id="timerDock">
   <div id="brand"><div class="brandName"><img src="./tyger-192.png" width="32" height="32" alt="" style="border-radius:50%">TygerGym</div>
     <div class="shortcuts">
@@ -1434,7 +1460,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <div class="topline"><b id="mode"></b><span id="position"></span></div>
   <div id="clockRow"><strong id="digits"></strong><div id="counter"></div></div>
   <h1 id="move"></h1>
-  <div id="details"></div>
+  <div id="doseLine"><div id="details"></div><button id="citeMove" hidden type="button" aria-haspopup="dialog" onclick="appActions.references(this.dataset.move)"></button></div>
   <div id="viewChoice" role="group" aria-label="Vista degli esercizi">
     <button id="screen" aria-pressed="false" onclick="appActions.screen(true)">
       <svg class="lucide" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round"><use href="#ic-timer"/></svg>
@@ -1502,14 +1528,22 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
               <stop offset="1" stop-color="#f2ffd7"/>
             </linearGradient>
           </defs>
-          <path id="trailShadow" stroke="#0a1613" stroke-opacity=".58" stroke-width="6"/>
-          <path id="trail" stroke="url(#tailFade)" stroke-width="3.3"/>
+          <g id="posture">
+            <path id="axisBorder" stroke="#061820" stroke-width="4.6" opacity=".8"/>
+            <path id="axisGuide" stroke="#7ee8ff" stroke-width="2.1" stroke-dasharray="5 4"/>
+            <path id="jointMarks" stroke="#bcefff" stroke-width="5"/>
+          </g>
+          <path id="arcBorder" stroke="#0c170c" stroke-opacity=".89" stroke-width="7.5"/>
+          <path id="fullArc" stroke="#b6f34b" stroke-opacity=".88" stroke-width="4.2"/>
+          <path id="trailShadow" stroke="#314615" stroke-opacity=".8" stroke-width="6.3"/>
+          <path id="trail" stroke="url(#tailFade)" stroke-width="4.7"/>
           <g id="tip">
-            <path d="M-13 -6L0 0 -13 6" stroke="#0e1e16" stroke-width="7"/>
-            <path d="M-13 -6L0 0 -13 6" stroke="#deff8b" stroke-width="4"/>
+            <path d="M2 0 -18 -9 -14 0 -18 9Z" fill="#e2ff88" stroke="#0d1d0c" stroke-width="3.5"/>
+            <path d="M-13 -4 -4 0 -13 4" stroke="#faffde" stroke-width="2.1"/>
           </g>
         </svg>
 
+        <div id="traceKey" hidden><span>Traiettoria</span><span>Postura</span></div>
         <!-- Tab 3: FreeExerciseDB Photo Stage -->
         <div class="photo-stage" id="photoStage">
           <img id="photoImg0" alt="Posizione iniziale" style="opacity:1;" />
@@ -1673,15 +1707,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       {"day":2,"short":"Mar","focus":"Upper A · Dorso e spalle","title":"Martedì — Upper A · Dorso e spalle","isRest":false,exercises:[
         {"id":"ul2_lat","main":true,"primary":true,"spinal":false,"pp":"pull","mode":"strength","baseSets":3,"intra":105,"inter":90,"reps":{"high":"10-12","mid":"8-10","low":"6-8"},"musclesP":["latissimus_dorsi"],"musclesS":["biceps_brachii","trapezius"],variants:[
           {"id":"m23","name":"Trazioni Assistite","anim":"lat_pull","prop":"cable","photo":"Pullups","cue":"Apertura toracica in cima, evita di chiudere le spalle."},
-          {"id":"m22","name":"Lat Machine Presa Neutra","anim":"lat_pull","prop":"cable","photo":"Close-Grip_Front_Lat_Pulldown","cue":"Deprimi le scapole prima di tirare."}
+          {"id":"m22","name":"Lat Machine Presa Neutra","anim":"lat_pull","prop":"cable","photo":"Close-Grip_Front_Lat_Pulldown","cue":"Busto verticale. Tira davanti al petto con le mani alla larghezza delle spalle."}
         ]},
         {"id":"ul2_row","main":true,"primary":false,"spinal":false,"pp":"pull","mode":"strength","baseSets":3,"intra":105,"inter":90,"reps":{"high":"10-12","mid":"8-10","low":"6-8"},"musclesP":["latissimus_dorsi","rhomboids","trapezius"],"musclesS":["deltoid","biceps_brachii"],variants:[
           {"id":"m10","name":"Rematore Petto in Appoggio","anim":"row","prop":"incline_bench","photo":"Dumbbell_Incline_Row","cue":"Petto fermo sulla panca, fermo 1,5s in chiusura scapolare."},
-          {"id":"m11","name":"Pulley Cavo Basso","anim":"row","prop":"cable","photo":"Seated_Cable_Rows","cue":"Torace aperto."},
-          {"id":"m43","name":"Pulley Presa Ampia","anim":"row","prop":"cable","photo":"Seated_Cable_Rows","cue":"Gomiti larghi, adduci le scapole senza slanci."}
+          {"id":"m11","name":"Pulley Cavo Basso","anim":"row","prop":"cable","photo":"Seated_Cable_Rows","cue":"Busto verticale. Porta la presa stretta verso l’addome."},
+          {"id":"m43","name":"Pulley Presa Ampia","anim":"row","prop":"cable","photo":"Seated_Cable_Rows","cue":"Busto verticale. Tira la barra verso la parte bassa del petto."}
         ]},
         {"id":"ul2_lateral","main":false,"primary":false,"spinal":false,"pp":"shoulder","mode":"accessory","baseSets":3,"intra":75,"inter":90,"reps":{"high":"12-15","mid":"10-12","low":"10-12"},"musclesP":["deltoid"],"musclesS":["trapezius"],variants:[
-          {"id":"m84","name":"Alzate Laterali al cavo","anim":"lateral_raise","prop":"cable","cue":"Polso neutro e salita controllata.","photo":null},
+          {"id":"m84","name":"Alzate Laterali al cavo","anim":"lateral_raise","prop":"cable","cue":"Solleva lateralmente fino a 90°, poi torna con controllo.","photo":null},
           {"id":"m19","name":"Alzate Laterali Manubri","anim":"lateral_raise","prop":"dumbbells","photo":"Side_Lateral_Raise","cue":"Discesa lenta di 3 secondi."},
           {"id":"m21","name":"Alzate Laterali Seduto","anim":"lateral_raise","prop":"dumbbells","photo":"Seated_Side_Lateral_Raise","cue":"Zero slanci di gambe, discesa controllata."}
         ]},
@@ -1729,7 +1763,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           {"id":"m100","name":"Alzate laterali alla macchina","anim":"lateral_raise","prop":"latmachine","cue":"Regola il sedile e spingi sui cuscinetti con i gomiti.","photo":null},
           {"id":"m19","name":"Alzate Laterali Manubri","anim":"lateral_raise","prop":"dumbbells","photo":"Side_Lateral_Raise","cue":"Discesa lenta di 3 secondi."},
           {"id":"m21","name":"Alzate Laterali Seduto","anim":"lateral_raise","prop":"dumbbells","photo":"Seated_Side_Lateral_Raise","cue":"Zero slanci di gambe, discesa controllata."},
-          {"id":"m84","name":"Alzate Laterali al cavo","anim":"lateral_raise","prop":"cable","cue":"Polso neutro e salita controllata.","photo":null}
+          {"id":"m84","name":"Alzate Laterali al cavo","anim":"lateral_raise","prop":"cable","cue":"Solleva lateralmente fino a 90°, poi torna con controllo.","photo":null}
         ]},
         {"id":"ul4_chest","main":true,"primary":false,"spinal":false,"pp":"push","mode":"strength","baseSets":3,"intra":105,"inter":90,"reps":{"high":"10-12","mid":"8-10","low":"6-8"},"musclesP":["pectoralis_major"],"musclesS":["deltoid","triceps_brachii"],variants:[
           {"id":"m46","name":"Spinte Manubri Panca 30° Leggere","anim":"push_minor","prop":"incline_bench","photo":"Incline_Dumbbell_Press","cue":"Volume minoritario: scapole addotte e depresse, non anteporre le spalle."}
@@ -1773,19 +1807,19 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         {"id":"ul6_lateral","main":false,"primary":true,"spinal":false,"pp":"shoulder","mode":"accessory","baseSets":3,"intra":75,"inter":90,"reps":{"high":"12-15","mid":"10-12","low":"10-12"},"musclesP":["deltoid"],"musclesS":["trapezius"],variants:[
           {"id":"m19","name":"Alzate Laterali Manubri","anim":"lateral_raise","prop":"dumbbells","photo":"Side_Lateral_Raise","cue":"Discesa lenta di 3 secondi."},
           {"id":"m21","name":"Alzate Laterali Seduto","anim":"lateral_raise","prop":"dumbbells","photo":"Seated_Side_Lateral_Raise","cue":"Zero slanci di gambe, discesa controllata."},
-          {"id":"m84","name":"Alzate Laterali al cavo","anim":"lateral_raise","prop":"cable","cue":"Polso neutro e salita controllata.","photo":null}
+          {"id":"m84","name":"Alzate Laterali al cavo","anim":"lateral_raise","prop":"cable","cue":"Solleva lateralmente fino a 90°, poi torna con controllo.","photo":null}
         ]},
         {"id":"ul6_pull","main":true,"primary":false,"spinal":false,"pp":"pull","mode":"strength","baseSets":3,"intra":105,"inter":90,"reps":{"high":"10-12","mid":"8-10","low":"6-8"},"musclesP":["latissimus_dorsi"],"musclesS":["biceps_brachii","trapezius"],variants:[
-          {"id":"m104","name":"Lat Machine presa prona","anim":"lat_pull","prop":"cable","cue":"Porta la barra davanti al petto, senza oscillare.","photo":null},
-          {"id":"m22","name":"Lat Machine Presa Neutra","anim":"lat_pull","prop":"cable","photo":"Close-Grip_Front_Lat_Pulldown","cue":"Deprimi le scapole prima di tirare."},
+          {"id":"m104","name":"Lat Machine presa prona","anim":"lat_pull","prop":"cable","cue":"Presa larga e busto verticale. Porta la barra davanti al petto.","photo":null},
+          {"id":"m22","name":"Lat Machine Presa Neutra","anim":"lat_pull","prop":"cable","photo":"Close-Grip_Front_Lat_Pulldown","cue":"Busto verticale. Tira davanti al petto con le mani alla larghezza delle spalle."},
           {"id":"m23","name":"Trazioni Assistite","anim":"lat_pull","prop":"cable","photo":"Pullups","cue":"Apertura toracica in cima, evita di chiudere le spalle."}
         ]},
         {"id":"ul6_highrow","main":true,"primary":false,"spinal":false,"pp":"pull","mode":"strength","baseSets":3,"intra":105,"inter":90,"reps":{"high":"10","mid":"10","low":"10"},"musclesP":["rhomboids","trapezius","deltoid"],"musclesS":[],variants:[
           {"id":"m105","name":"Rematore alto in Appoggio","anim":"row","prop":"incline_bench","cue":"Petto in appoggio, tira verso la parte alta del torace.","photo":null},
-          {"id":"m43","name":"Pulley Presa Ampia","anim":"row","prop":"cable","photo":"Seated_Cable_Rows","cue":"Gomiti larghi, adduci le scapole senza slanci."}
+          {"id":"m43","name":"Pulley Presa Ampia","anim":"row","prop":"cable","photo":"Seated_Cable_Rows","cue":"Busto verticale. Tira la barra verso la parte bassa del petto."}
         ]},
         {"id":"ul6_pullover","main":false,"primary":false,"spinal":false,"pp":"pull","mode":"accessory","baseSets":3,"intra":75,"inter":90,"reps":{"high":"12-15","mid":"10-12","low":"10-12"},"musclesP":["latissimus_dorsi"],"musclesS":[],variants:[
-          {"id":"m97","name":"Pullover al cavo","anim":"lat_pull","prop":"cable","cue":"Porta le mani verso le cosce mantenendo i gomiti appena flessi.","photo":null}
+          {"id":"m97","name":"Pullover al cavo","anim":"lat_pull","prop":"cable","cue":"Busto verticale, braccia tese. Dalle orecchie scendi fino all’ombelico.","photo":null}
         ]},
         {"id":"ul6_rear","main":false,"primary":false,"spinal":false,"pp":"pull","mode":"accessory","baseSets":3,"intra":75,"inter":90,"reps":{"high":"12-15","mid":"10-12","low":"10-12"},"musclesP":["deltoid"],"musclesS":["trapezius","rhomboids"],variants:[
           {"id":"m99","name":"Alzate a 90° su Panca","anim":"row","prop":"incline_bench","cue":"Petto in appoggio. Apri le braccia ai lati senza slancio.","photo":null},
@@ -1815,23 +1849,23 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       m106:["P","Flessione plantare a ginocchio esteso. Il protocollo studiato usa un carico.",38156065],
       m82:["P","Rotolamento in avanti con ruota da appoggio sulle ginocchia. Lo studio misura l’attività muscolare.",16649890],
       m83:["A","Stesso gesto con ruota, con escursione ridotta per la dimostrazione.",16649890],
-      m23:["A","Trazione a mani fisse. Lo studio analizza la scapola nelle trazioni senza assistenza.",26383875],
-      m22:["P","Tirata verticale davanti al busto con impugnature parallele. Il confronto tra prese riguarda l’attività muscolare.",40981044,24245055],
-      m10:["A","Remata con torace sostenuto. L’inclinazione di 40° è quella del modello, non una soglia sperimentale.",23900903,41964926],
-      m11:["K","Remata seduta al cavo. La mano si avvicina al tronco con presa stretta e gomiti bassi.",18076253,43081124],
-      m43:["K","Remata seduta con mani distanti e gomiti più aperti. Il confronto tra prese è elettromiografico.",18076253,43081124],
+      m23:["P","Trazione assistita alla macchina con mani fisse. Il secondo studio misura la scapola nella versione senza assistenza. La pedana segue le ginocchia.","10.19080/JPFMTS.2018.05.555669",26383875],
+      m22:["P","Presa neutra stretta e busto verticale. La figura 2e usa la distanza tra gli acromion. Il modello la stima dai centri delle spalle.",40981044,24245055],
+      m10:["P","Remata con manubri e torace sostenuto su panca inclinata. I 40° sono una scelta del modello. Il terzo studio descrive il gesto di tirata su panca.",38689579,40728831,23900903],
+      m11:["K","Remata seduta a busto verticale con gomiti inizialmente estesi. Il triangolo si avvicina all’addome, come nella figura 1 del secondo studio.",18076253,43081124],
+      m43:["K","Busto verticale, gomiti inizialmente estesi. La barra si avvicina al margine inferiore del petto, come nella figura 1 del secondo studio.",18076253,43081124],
       m84:["P","Alzata laterale fino alla linea delle spalle. La puleggia è all’altezza iniziale della mano. Il modello mostra due lati insieme.",40692697],
       m19:["P","Abduzione della spalla con manubrio. Il confronto sperimentale include anche il cavo.",40692697],
-      m21:["A","Alzata con manubri. L’esecuzione da seduti è un adattamento del modello.",40692697],
+      m21:["P","Alzata laterale da seduti con manubri. Il primo studio include questa variante. Il secondo descrive l’arco di abduzione in piedi.",42245754,40692697],
       m16:["P","Apertura orizzontale alla macchina. Lo studio confronta le impugnature, senza vincolare il modello di macchina.",23302754],
-      m18:["A","Apertura posteriore con partenza alta e mani che si separano. I riferimenti riguardano aperture a macchina e con manubri, non l’incrocio dei cavi.",23302754,41964926],
+      m18:["P","I primi due protocolli includono aperture inverse ai cavi. Per la cinematica si usa come confronto l’apertura con manubri. Altezza e incrocio dei cavi sono illustrativi.",35052334,37887399,41964926],
       m50:["K","Apertura delle braccia a busto flesso con manubri. Il riferimento analizza la cinematica del gesto.",41964926],
       m85:["K","Tirata verso il viso in piedi con mani che si separano. La curva è calcolata sul modello, non importata dallo studio.",41964926],
-      m86:["A","Tirata al viso con elastico. La resistenza varia con l’allungamento e non è simulata.",41964926],
+      m86:["P","Il protocollo AGUEDA colloca l’ancoraggio dell’elastico all’altezza della testa. Il secondo studio analizza la tirata in piedi. La tensione non è simulata.",37960912,41964926],
       m52:["P","Flessione del gomito con avambraccio in presa neutra. Lo studio confronta tre prese.",36976950],
-      m0:["A","Cerniera d’anca nello stacco rumeno. Il modello sostituisce il bilanciere con manubri.",30662500],
+      m0:["P","Stacco rumeno bilaterale con manubri nel primo protocollo. La cerniera d’anca è confrontata con lo studio cinetico sul bilanciere. La presa neutra è illustrativa.",22992430,30662500],
       m1:["K","Stacco rumeno con bilanciere. Il confronto riguarda le forze e i momenti articolari.",30662500],
-      m58:["A","Passo indietro e ritorno in appoggio. I manubri sono una variante di carico.",26418958],
+      m58:["P","Il primo protocollo include l’affondo inverso con manubri. Il secondo misura l’affondo inverso senza questo carico.",32599716,26418958],
       m107:["K","Affondo inverso con il piede anteriore fermo. Lo studio comprende analisi tridimensionale.",26418958],
       m71:["P","Flessione del ginocchio da seduti con anca flessa. Confronto con la posizione prona.",33009197],
       m37:["P","Flessione del ginocchio in posizione prona. Confronto con la posizione seduta.",33009197],
@@ -1839,33 +1873,311 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       m88:["P","Sollevamento del tallone con ginocchio flesso da seduti.",38156065],
       m29:["K","Cammino con carico da un lato. La traccia mostra il passo, non la forza sul tronco.",34051700,38665162],
       m68:["P","Spinta sopra la testa con manubri. Lo studio confronta attrezzi e attivazione muscolare.",29997723],
-      m100:["A","Abduzione della spalla. La macchina è illustrativa, il riferimento riguarda carichi esterni durante l’elevazione.",38501436],
+      m100:["P","Alzata laterale alla macchina inclusa nella revisione sulle modalità di carico. La geometria del macchinario è illustrativa. Il secondo studio esamina la scapola durante l’elevazione.",37582807,38501436],
       m46:["P","Spinta su panca a 30°. Lo studio confronta cinque inclinazioni, senza determinare la traiettoria individuale dei manubri.",33049982],
       m89:["K","Rotazione esterna contro resistenza con gomito vicino al fianco. La vista bilaterale è una semplificazione.",4059885,30534381],
       m28:["P","Cammino con pesi su entrambi i lati. Il modello mostra il ciclo del passo sul posto.",38665162,31820223],
-      m90:["P","Estensione del gomito con braccio vicino al busto. La separazione dei capi della corda è illustrativa.",35819335,26694502],
+      m90:["P","Estensione del gomito con braccio vicino al busto. La revisione include la corda. L’apertura dei due capi è illustrativa.",35819335,37582807,26694502],
       m91:["K","Rincorsa e stacco bipodalico. Il modello abbrevia la rincorsa.",30429900],
       m102:["K","Rincorsa e stacco monopodalico. La traccia segue il bacino durante il salto.",30429900],
       m92:["K","Saltelli ripetuti. Lo studio esamina la meccanica articolare a diverse frequenze, non prescrive il ritmo della scheda.",33975280],
-      m93:["A","Salita sul rialzo. La velocità rapida e l’altezza del modello sono illustrative.",20178285],
+      m93:["A","Salita sul rialzo. Il secondo protocollo distingue velocità normale e lavoro pliometrico. Qui la salita rapida è senza salto. Altezza e velocità sono illustrative.",20178285,32841300],
       m103:["K","Salita su un singolo gradino. La cinematica dipende anche dall’altezza del rialzo.",16146326],
-      m94:["A","Squat con carico frontale. La velocità di risalita è una scelta della scheda.",34341315],
+      m94:["A","Squat con carico frontale. La velocità di risalita è una scelta della scheda. Il secondo studio misura i profili forza-velocità nello squat.",34341315,35038023],
       m101:["A","Squat a corpo libero. I riferimenti non definiscono la velocità di risalita della scheda.",22158095,32874102],
-      m95:["K","Stacco su una gamba. Il riferimento esamina forze muscolari e comportamento dei fascicoli.",35307884],
+      m95:["K","Stacco su una gamba. I riferimenti descrivono l’appoggio monopodalico con manubri, gli effetti del carico e le forze muscolari.",40843842,38093908,35307884],
       m96:["A","Stacco rumeno con appoggio sfalsato. Il riferimento riguarda il gesto bilaterale, non la ripartizione del peso.",30662500],
-      m104:["K","Tirata verticale anteriore con presa prona. Le fonti distinguono cinematica del gesto e attività con prese diverse.",24245055,20543740],
-      m105:["A","Remata alta con torace sostenuto. Il modello combina appoggio e gomiti più aperti rispetto alla remata stretta.",23900903,32940548],
-      m97:["P","Estensione della spalla al cavo alto con gomito quasi esteso. Il riferimento confronta pulldown a braccia tese e pullover.", "10.3390/app122111138"],
-      m99:["A","Apertura posteriore con torace sostenuto. L’appoggio su panca è una variante del gesto a busto flesso.",41964926],
+      m104:["K","Tirata davanti al petto a busto verticale. La presa prona ampia è pari a 1,5 volte la distanza tra le spalle nel modello, come nella figura 2a del primo studio.",40981044,24245055,20543740],
+      m105:["A","Remata alta con torace sostenuto. Il modello combina appoggio e gomiti più aperti rispetto alla remata stretta.",40728831,23900903,32940548],
+      m97:["P","Pulldown a braccia tese, figura 1b. Busto verticale, presa alla larghezza delle spalle. La barra passa dal livello del lobo dell’orecchio a quello dell’ombelico. Il modello stima questi punti dal collo e dal tronco.", "10.3390/app122111138"],
+      m99:["A","Apertura orizzontale prona. I riferimenti descrivono l’appoggio con rotazione esterna e il gesto a busto flesso. L’inclinazione della panca è illustrativa.",40671042,41964926],
       m98:["P","Elevazione delle braccia a Y. Lo studio analizza i segnali di movimento scapolare, senza fissare l’angolo della panca.",37458020]
     };
-    function sourceNote(variant){
-      const [type,note,...ids]=motionRefs[variant.id];
+    const aerobicRefs={
+      cyclette:["K","Pedalata su cicloergometro. Il riferimento analizza l’escursione di anca, ginocchio e caviglia.",18796995],
+      stepper:["K","Il riferimento misura il movimento del ginocchio sullo stepper nel piano sagittale.",32058284],
+      tapis:["K","Corsa su tapis roulant. La revisione confronta la biomeccanica della corsa su nastro e a terra.",31802395],
+      warm:["P","Il riferimento confronta riscaldamento aerobico, specifico e combinato. La sequenza e i minuti della scheda sono scelte di programmazione.",25153744]
+    };
+    const cardioId=plan=>plan.title.startsWith("Cyclette")?"cyclette":plan.title.startsWith("Stepper")?"stepper":"tapis";
+    const sourceData=id=>motionRefs[id]||aerobicRefs[id];
+    const bibliography={
+  "10.19080/JPFMTS.2018.05.555669": [
+    "Hewit et al. (2018)",
+    "A Comparison of Muscle Activation during the Pull-up and Three Alternative Pulling Exercises"
+  ],
+  "10.3390/app122111138": [
+    "Muyor et al. (2022)",
+    "Comparison of Electromyographic Activity during Barbell Pullover and Straight Arm Pulldown Exercises"
+  ],
+  "42245754": [
+    "Owens et al. (2026)",
+    "Whole Body Kinetic Chain Muscle Activity during selected Rehabilitation Exercises in Healthy and Injured Overhead Throwing Athletes."
+  ],
+  "41964926": [
+    "Zhu et al. (2025)",
+    "Biomechanical evaluation of posterior deltoid exercises and kinematic trajectory modeling."
+  ],
+  "43081124": [
+    "Padovan et al. (2026)",
+    "High-Density Surface Electromyography Excitation of Prime Movers in the Narrow vs. Wide Grip Seated Row Exercise."
+  ],
+  "40981044": [
+    "Buonsenso et al. (2025)",
+    "Electromyographic Analysis of Back Muscle Activation During Lat Pulldown Exercise: Effects of Grip Variations and Forearm Orientation."
+  ],
+  "40843842": [
+    "Saavedra et al. (2025)",
+    "A Fully Replicable Exercise Program for Individuals with Sleep-Disordered Breathing: Protocol Design and Training Load Monitoring."
+  ],
+  "40728831": [
+    "Gavanda et al. (2025)",
+    "Optimizing Resistance Training Outcomes: Comparing In-Person Supervision, Online Coaching, and Self-Guided Approaches: A Randomized Controlled Trial."
+  ],
+  "40671042": [
+    "Wen et al. (2025)",
+    "Scapular dyskinesis-based exercise therapy versus multimodal physical therapy for subacromial impingement syndrome in young overhead athletes with scapular dyskinesis: a randomized controlled trial."
+  ],
+  "40692697": [
+    "Larsen et al. (2025)",
+    "Dumbbell versus cable lateral raises for lateral deltoid hypertrophy: an experimental study."
+  ],
+  "38665162": [
+    "Ellestad et al. (2024)",
+    "The Quantification of Muscle Activation During the Loaded Carry Movement Pattern."
+  ],
+  "38501436": [
+    "Eldridge et al. (2024)",
+    "External handheld loads affect scapular elevation and upward rotation during shoulder elevation tasks."
+  ],
+  "38689579": [
+    "Viramontes et al. (2024)",
+    "Strength Training Frequency and Athletic Performance in High School Girls Basketball Players."
+  ],
+  "38093908": [
+    "Mo et al. (2023)",
+    "Effects of loading positions on the activation of trunk and hip muscles during flywheel and dumbbell single-leg Romanian deadlift exercises."
+  ],
+  "37887399": [
+    "Voudouris et al. (2023)",
+    "The Effects of a Short-Term Combined Exercise Program on Liver Steatosis Indices and the Lipidemic and Glycemic Profile in NAFLD Individuals: A Pilot Study."
+  ],
+  "38156065": [
+    "Kinoshita et al. (2023)",
+    "Triceps surae muscle hypertrophy is greater after standing versus seated calf-raise training."
+  ],
+  "37582807": [
+    "Haugen et al. (2023)",
+    "Effect of free-weight vs. machine-based strength training on maximal strength, hypertrophy and jump performance - a systematic review and meta-analysis."
+  ],
+  "36976950": [
+    "Coratella et al. (2023)",
+    "Biceps Brachii and Brachioradialis Excitation in Biceps Curl Exercise: Different Handgrips, Different Synergy."
+  ],
+  "37458020": [
+    "Yu et al. (2023)",
+    "Influence of scapular motion cues on trapezius muscle activity during Y exercise."
+  ],
+  "37960912": [
+    "Fernandez-Gamez et al. (2023)",
+    "Resistance Exercise Program in Cognitively Normal Older Adults: CERT-Based Exercise Protocol of the AGUEDA Randomized Controlled Trial."
+  ],
+  "35819335": [
+    "Maeo et al. (2023)",
+    "Triceps brachii hypertrophy is substantially greater after elbow extension training performed in the overhead versus neutral arm position."
+  ],
+  "35586943": [
+    "Kennedy et al. (2024)",
+    "Electromyographic differences of the gluteus maximus, gluteus medius, biceps femoris, and vastus lateralis between the barbell hip thrust and barbell glute bridge."
+  ],
+  "35307884": [
+    "Van Hooren et al. (2022)",
+    "Muscle forces and fascicle behavior during three hamstring exercises."
+  ],
+  "35038023": [
+    "Armstrong et al. (2022)",
+    "Determining concentric and eccentric force-velocity profiles during squatting."
+  ],
+  "35052334": [
+    "Liao et al. (2022)",
+    "Twelve-Week Lower Trapezius-Centred Muscular Training Regimen in University Archers."
+  ],
+  "34341315": [
+    "Collins et al. (2021)",
+    "Differences in Muscle Activity and Kinetics Between the Goblet Squat and Landmine Squat in Men and Women."
+  ],
+  "34051700": [
+    "Graber et al. (2021)",
+    "Hip and Trunk Muscle Activity and Mechanics During Walking With and Without Unilateral Weight."
+  ],
+  "33975280": [
+    "Qiao (2021)",
+    "Leg Joint Mechanics When Hopping at Different Frequencies."
+  ],
+  "33009197": [
+    "Maeo et al. (2021)",
+    "Greater Hamstrings Muscle Hypertrophy but Similar Damage Protection after Training at Long versus Short Muscle Lengths."
+  ],
+  "33780488": [
+    "Brazil et al. (2021)",
+    "A comprehensive biomechanical analysis of the barbell hip thrust."
+  ],
+  "33049982": [
+    "Rodríguez-Ridao et al. (2020)",
+    "Effect of Five Bench Inclinations on the Electromyographic Activity of the Pectoralis Major, Anterior Deltoid, and Triceps Brachii during the Bench Press Exercise."
+  ],
+  "32940548": [
+    "Youdas et al. (2021)",
+    "Recruitment of Shoulder Complex and Torso Stabilizer Muscles With Rowing Exercises Using a Suspension Strap Training System."
+  ],
+  "32841300": [
+    "Van Roie et al. (2020)",
+    "An age-adapted plyometric exercise program improves dynamic strength, jump performance and functional capacity in older men either similarly or more than traditional resistance training."
+  ],
+  "32874102": [
+    "Zawadka et al. (2020)",
+    "How Are Squat Timing and Kinematics in The Sagittal Plane Related to Squat Depth?"
+  ],
+  "32599716": [
+    "Mills et al. (2020)",
+    "Effects of Creatine Supplementation during Resistance Training Sessions in Physically Active Young Adults."
+  ],
+  "31802395": [
+    "Van Hooren et al. (2020)",
+    "Is Motorized Treadmill Running Biomechanically Comparable to Overground Running? A Systematic Review and Meta-Analysis of Cross-Over Studies."
+  ],
+  "32058284": [
+    "You et al. (2020)",
+    "Comparison of knee biomechanical characteristics during exercise between pinnacle and step trainers."
+  ],
+  "31820223": [
+    "Hindle et al. (2019)",
+    "The Biomechanics and Applications of Strongman Exercises: a Systematic Review."
+  ],
+  "30534381": [
+    "Häberle et al. (2018)",
+    "Comparison of the kinematics and kinetics of shoulder exercises performed with constant and elastic resistance."
+  ],
+  "30429900": [
+    "Tai et al. (2018)",
+    "Biomechanical Comparisons of One-Legged and Two-Legged Running Vertical Jumps."
+  ],
+  "29997723": [
+    "Dicus et al. (2018)",
+    "Stability of Resistance Training Implement alters EMG Activity during the Overhead Press."
+  ],
+  "30662500": [
+    "Lee et al. (2018)",
+    "An electromyographic and kinetic comparison of conventional and Romanian deadlifts."
+  ],
+  "26694502": [
+    "Rendos et al. (2016)",
+    "Differences in Muscle Activity During Cable Resistance Training Are Influenced by Variations in Handle Types."
+  ],
+  "26418958": [
+    "Comfort et al. (2015)",
+    "Joint Kinetics and Kinematics During Common Lower Limb Rehabilitation Exercises."
+  ],
+  "26383875": [
+    "Prinold et al. (2016)",
+    "Scapula kinematics of pull-up techniques: Avoiding impingement risk with training changes."
+  ],
+  "25153744": [
+    "Ribeiro et al. (2014)",
+    "Effect of different warm-up procedures on the performance of resistance training exercises."
+  ],
+  "23302754": [
+    "Schoenfeld et al. (2013)",
+    "Effect of hand position on EMG activity of the posterior shoulder musculature during a horizontal abduction exercise."
+  ],
+  "24245055": [
+    "Doma et al. (2013)",
+    "Kinematic and electromyographic comparisons between chin-ups and lat-pull down exercises."
+  ],
+  "23900903": [
+    "Sánchez-Medina et al. (2014)",
+    "Velocity- and power-load relationships of the bench pull vs. bench press exercises."
+  ],
+  "22158095": [
+    "Glave et al. (2012)",
+    "The effects of two different arm positions and weight status on select kinematic variables during the bodyweight squat."
+  ],
+  "22992430": [
+    "Lafata et al. (2012)",
+    "The effect of a cold beverage during an exercise session combining both strength and energy systems development training on core temperature and markers of performance."
+  ],
+  "20543740": [
+    "Lusk et al. (2010)",
+    "Grip width and forearm orientation effects on muscle activity during the lat pull-down."
+  ],
+  "20178285": [
+    "Santos-Rocha et al. (2009)",
+    "Analysis of kinematics of the lower limb during step exercise."
+  ],
+  "19229445": [
+    "da Silva et al. (2009)",
+    "Effect of pelvic stabilization and hip position on trunk extensor activity during back extension exercises on a Roman chair."
+  ],
+  "18674837": [
+    "Hara et al. (2008)",
+    "A comparison of the mechanical effect of arm swing and countermovement on the lower extremities in vertical jumping."
+  ],
+  "18076253": [
+    "Cronin et al. (2007)",
+    "Kinematics and kinetics of the seated row and implications for conditioning."
+  ],
+  "16649890": [
+    "Escamilla et al. (2006)",
+    "Electromyographic analysis of traditional and nontraditional abdominal exercises: implications for rehabilitation and training."
+  ],
+  "16146326": [
+    "Collen et al. (2005)",
+    "Stepping onto a single step: a kinematic study."
+  ],
+  "15487286": [
+    "Feltner et al. (2004)",
+    "Segmental and kinetic contributions in vertical jumps performed with and without an arm swing."
+  ],
+  "12195070": [
+    "Verna et al. (2002)",
+    "Back extension endurance and strength: the effect of variable-angle roman chair exercise training."
+  ],
+  "11528346": [
+    "Escamilla et al. (2001)",
+    "Effects of technique variations on knee biomechanics during the squat and leg press."
+  ],
+  "18796995": [
+    "Ercison et al. (1988)",
+    "Joint Motions of the Lower Limb during Ergometer Cycling."
+  ],
+  "4059885": [
+    "Harms-Ringdahl et al. (1985)",
+    "Shoulder externally rotating exercises with pulley apparatus. Joint load and EMG."
+  ]
+};
+    function studyLinks(variant){
+      const [type,note,...ids]=sourceData(variant.id);
       const label={K:"Biomeccanica",P:"Protocollo di esercizio",A:"Movimento affine"}[type];
-      return `<details class="motionSource"><summary>Postura e traiettoria · Fonti</summary>
-        <p><b>${label}.</b> ${note}</p>
-        <p>La freccia segue il modello 3D. Gli studi non certificano la singola animazione.</p>
-        ${ids.map(id=>`<a target="_blank" rel="noopener noreferrer" href="${typeof id==="number"?"https://pubmed.ncbi.nlm.nih.gov/"+id+"/":"https://doi.org/"+id}">${typeof id==="number"?"PubMed":"DOI"} ${id} ↗</a>`).join(" ")}</details>`;
+      const links=ids.map(id=>{
+        const [author,title]=bibliography[id];
+        const url=typeof id==="number"?"https://pubmed.ncbi.nlm.nih.gov/"+id+"/":"https://doi.org/"+id;
+        return `<a class="study" target="_blank" rel="noopener noreferrer" href="${url}">${escapeText(author)} ↗<small>${escapeText(title)}</small></a>`;
+      });
+      return `<p><b class="studyType">${label}.</b> ${note}</p>${links.join("")}
+        <p class="studyLimit">${aerobicRefs[variant.id]?"Intervalli e zone sono scelte della scheda.":"La freccia segue il modello. Gli studi non certificano la singola animazione o il ritmo personalizzato."}</p>`;
+    }
+    function sourceNote(variant){
+      return `<details class="motionSource"><summary>Postura e traiettoria · Fonti</summary>${studyLinks(variant)}</details>`;
+    }
+    function bindCitation(variant){
+      const button=el("citeMove");
+      if(button.dataset.move!==(variant?.id||"")&&el("research").open)el("research").close();
+      button.hidden=!variant;
+      button.dataset.move=variant?.id||"";
+      if(!variant)return;
+      const n=sourceData(variant.id).length-2;
+      button.textContent=n===1?"Fonte":"Fonti ("+n+")";
+      button.setAttribute("aria-label","Fonti per "+variant.name);
     }
     function movementTiming({name="",anim="",cue=""},period){
         const lowerFirst=["rdl","squat","lunge","pressa"].includes(anim)&&!name.includes("Step-Up")||
@@ -2341,7 +2653,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         bracket.position.set(0,1.88,.27);
         this.assist=new THREE.Group();
         this.assist.add(support,tower,bracket);this.propsGroup.add(this.assist);
-        this.cables={stations,boom:rod(.045,darkMetal),main:rod(.007,cord),bar:rod(.016,darkMetal)};
+        const footrests=[1,-1].map(sign=>{
+          const plate=new THREE.Mesh(new THREE.BoxGeometry(.196,.32,.045),padMat);
+          plate.position.set(sign*.128,.251,.769);plate.rotation.x=-.35;
+          cableCol.add(plate);return plate;
+        });
+        this.cables={stations,footrests,boom:rod(.045,darkMetal),main:rod(.007,cord),bar:rod(.016,darkMetal)};
         this.propsGroup.add(cableCol);
 
         // 7. Matrix Rear Delt Machine
@@ -2737,7 +3054,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           if(combo){
             hip(standing-.055*this.transition,-.16*this.transition,44*this.transition);
             legs();
-          }else if(seated){hip(.54,0,-6);legs(ankle,.619)}
+          }else if(seated){hip(.54,0);legs(ankle+.19,.693)}
           else if(inclined){
             hip(.723,-.13,49);
             legs(.07,-.60);
@@ -2754,8 +3071,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             }
             else if(seated){
               const wide=name.includes("Ampia");
-              arm(s,(wide?.16:-.085)*k,wide?-.075-.06*v:-.14-.11*v,.49-.29*v,
-                wide?vec(k,-.36,-1):vec(.05*k,-1,-1));
+              // Padovan et al., Fig. 1. Start near elbow extension, end at
+              // the abdomen (triangle) or inferior chest (wide bar).
+              const x=wide?.16:-.085;
+              const y=wide?-.115:-.28;
+              const start=Math.sqrt((upper+fore-.0002)**2-x*x-y*y);
+              arm(s,x*k,y,start+(.17-start)*v,wide?vec(k,-.36,-1):vec(.05*k,-1,-1));
             }
             else if(this.curVariant.id==="m105")arm(s,k*(.09+.18*v),-.524+.278*v,.015-.104*v,vec(k,0,-.55));
             else arm(s,k*(name.includes("T-Bar")?.086:.07+.045*v),-.529+.225*v,.012-.204*v,vec(.28*k,0,-1));
@@ -2779,7 +3100,17 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         }else if(anim==="lateral_raise"){
           if(name.includes("Seduto")||this.curVariant.prop==="latmachine"){hip(.58,0);legs(.07,.39)}
           else{hip(standing,0);legs()}
-          const a=.14+v*(this.curVariant.prop==="cable"?Math.PI/2-.14:1.37);
+          if(["m84","m19"].includes(this.curVariant.id)){
+            // Frontal plane, elbows extended, shoulder abduction to 90°.
+            const a=v*Math.PI/2;
+            both((s,k)=>{
+              const direction=vec(k*Math.sin(a),-Math.cos(a),0);
+              aimAt(s+"Arm",s+"ForeArm",direction.clone());
+              aimAt(s+"ForeArm",s+"Hand",direction);
+            });
+            return;
+          }
+          const a=.14+v*1.37;
           both((s,k)=>arm(s,k*.499*Math.sin(a),-.531*Math.cos(a),.182*Math.sin(a),vec(k,.18,-1)));
         }else if(anim==="lat_pull"){
           if(name.includes("Trazioni")){
@@ -2791,16 +3122,27 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             return;
           }
           const pullover=name.includes("Pullover");
-          if(pullover){hip(standing,-.04,15);legs()}
-          else{hip(.57,0,-9);legs(.07,.42)}
-          both((s,k)=>{
-            if(pullover)arm(s,.01*k,.538*Math.cos(.74+2.23*v),.538*Math.sin(.74+2.23*v));
-            else{
-              const neutral=name.includes("Neutra");
-              arm(s,k*(neutral?.018:.175),.456-.488*v,.21+.026*Math.sin(Math.PI*v),
-                neutral?vec(.26*k,-1,-1):vec(k,-1,-.72));
-            }
-          });
+          if(pullover){
+            hip(standing,0);legs();
+            // Muyor et al., Fig. 1b. Approximate the ear and navel heights
+            // from the neck and lumbar landmarks of this particular mesh.
+            const shoulder=shoulderMid().y;
+            const angle=y=>Math.asin((y-shoulder)/(upper+fore));
+            const high=angle(point("Neck").y+.104),low=angle(point("Spine1").y);
+            const a=high+(low-high)*v;
+            both(s=>{
+              const direction=vec(0,Math.sin(a),Math.cos(a));
+              aimAt(s+"Arm",s+"ForeArm",direction.clone());
+              aimAt(s+"ForeArm",s+"Hand",direction);
+            });
+          }else{
+            hip(.57,0);legs(.07,.42);
+            const neutral=name.includes("Neutra");
+            const width=point("LeftArm").distanceTo(point("RightArm"));
+            const offset=neutral?0:width*.25;
+            both((s,k)=>arm(s,k*offset,.456-.488*v,.21+.026*Math.sin(Math.PI*v),
+              neutral?vec(.26*k,-1,-1):vec(k,-1,-.72)));
+          }
         }else if(anim==="push_minor"){
           if(/Curl|Pushdown/.test(name)){
             hip(standing,0);legs();
@@ -2860,16 +3202,55 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         return this.bones.mixamorigRightHand;
       },
 
+      // Sample one complete movement in world coordinates with the same pose
+      // solver used during playback. Restore time before rendering the live pose.
+      sampleTrace(anim){
+        const clock=this.animTime;
+        const span=anim==="carry"?1.2:7.2;
+        const joint=this.traceJoint();
+        this.fullPath=[];
+        for(let i=0;i<=64;i++){
+          this.animTime=span*i/64;
+          const {v,cyc}=this.evalTempo(this.animTime);
+          this.transition=THREE.MathUtils.smoothstep(Math.min(cyc,1-cyc),0,.16);
+          this.resetPose();this.pose(anim,v);
+          this.fullPath.push(joint.getWorldPosition(new THREE.Vector3()));
+        }
+        this.animTime=clock;
+      },
+
       // Project the actual joint samples after camera updates. The head follows
       // the most recent tangent and the tail stops at direction reversals.
       drawTrace(){
         const svg=el("trajectory"),pts=this.pathPoints;
         svg.setAttribute("visibility","hidden");
-        if(this.vizTab!=="anim"||this.mocapOverrideGroup||!pts||pts.length<2)return;
+        if(this.vizTab!=="anim"||this.mocapOverrideGroup||!this.fullPath?.length)return;
         const w=this.renderer.domElement.clientWidth,h=this.renderer.domElement.clientHeight;
+        const project=point=>{
+          const v=point.clone().project(this.camera);
+          return [(1+v.x)*w/2,(1-v.y)*h/2].map(n=>n.toFixed(1)).join(",");
+        };
+        const pathOf=points=>"M"+points.map(project).join(" L");
+        const arc=pathOf(this.fullPath);
+        for(const id of ["arcBorder","fullArc"])el(id).setAttribute("d",arc);
+        const point=key=>this.bones["mixamorig"+key].getWorldPosition(new THREE.Vector3());
+        const shoulder=point("LeftArm").lerp(point("RightArm"),.5);
+        const hips=point("Hips");
+        const lines=[[hips,shoulder,point("Neck")],[point("LeftArm"),point("RightArm")]];
+        const lower=["jump","approach","pogo","pressa","squat","lunge","calf","calfseat","rdl","leg_curl","seatedcurl","hip_thrust","carry","back_ext"].includes(this.curVariant.anim);
+        const side=this.traceJoint().name.includes("Right")?"Right":"Left";
+        const limb=(lower?["UpLeg","Leg","Foot"]:["Arm","ForeArm","Hand"]).map(key=>point(side+key));
+        lines.push(limb);
+        const axes=lines.map(pathOf).join(" ");
+        for(const id of ["axisBorder","axisGuide"])el(id).setAttribute("d",axes);
+        el("jointMarks").setAttribute("d",[hips,shoulder,...limb].map(v=>"M"+project(v)+"h.01").join(" "));
+        svg.setAttribute("visibility","visible");
+        el("tip").setAttribute("visibility","hidden");
+        for(const id of ["trail","trailShadow"])el(id).setAttribute("d","");
+        if(!pts||pts.length<2)return;
         let length=0,previous,axis;
         const path=[];
-        for(let i=pts.length-1;i>=0&&length<116;i--){
+        for(let i=pts.length-1;i>=0&&length<Math.max(240,h*.8);i--){
           const q=pts[i].clone().project(this.camera);
           const xy=new THREE.Vector2((1+q.x)*w/2,(1-q.y)*h/2);
           if(previous){
@@ -2888,7 +3269,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         for(const id of ["trail","trailShadow"])el(id).setAttribute("d",d);
         const fade=el("tailFade");
         for(const [key,value] of Object.entries({x1:start.x,y1:start.y,x2:end.x,y2:end.y}))fade.setAttribute(key,value);
-        el("tip").setAttribute("transform",`translate(${end.x} ${end.y}) rotate(${dir.angle()*180/Math.PI}) scale(${Math.min(1,.58+length/44)})`);
+        el("tip").setAttribute("visibility","visible");
+        el("tip").setAttribute("transform",`translate(${end.x} ${end.y}) rotate(${dir.angle()*180/Math.PI}) scale(${Math.min(1.14,.62+length/48)})`);
         svg.setAttribute("visibility","visible");
       },
 
@@ -2900,6 +3282,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           this.animTime+=dt*(preview?7.2/tempo(this.curEx||current()):this.animSpeed);
         }
 
+        const pathKey=[this.curVariant.id,this.activeRight(),this.curVariant.anim==="carry"?"walk":p.active&&p.phase==="WORK"?p.period:0].join("/");
+        if(this.pathKey!==pathKey){
+          this.pathKey=pathKey;this.pathPoints=[];
+          this.sampleTrace(this.curVariant.anim);
+        }
         const { v, label, cyc } = this.evalTempo(this.animTime);
         if (label !== this.lastPhaseLabel) {
           this.lastPhaseLabel = label;
@@ -2927,7 +3314,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             const pts=this.pathPoints;
             if(!pts.length||pos.distanceTo(pts.at(-1))>.003){
               pts.push(pos);
-              if(pts.length>100)pts.shift();
+              if(pts.length>360)pts.shift();
             }
           }
           if(this.propRefs.legPad.visible){
@@ -2983,7 +3370,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
               grip.hand.children[0].scale.set(1,.93,.93);
             }else{
               grip.hand.children[0].scale.setScalar(1);
-              if(refs.cableCol.visible)axis.set(...(/Presa Neutra|Cavo Basso/.test(this.curVariant.name)?[0,0,1]:[1,0,0]));
+              if(refs.cableCol.visible)axis.set(...(/Presa Neutra|Cavo Basso|Laterali/.test(this.curVariant.name)?[0,0,1]:[1,0,0]));
               else if(refs.grips.visible||refs.goblet.visible)axis.set(0,0,1);
               else axis.applyQuaternion((i?refs.dbR:refs.dbL).quaternion);
               if(refs.goblet.visible){
@@ -2997,11 +3384,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             const {name,prop}=this.curVariant;
             const lateral=name.includes("Laterali"),rotation=name.includes("Extrarotazioni");
             const dual=lateral||rotation||name.includes("Incrociati");
+            const triangle=name.includes("Cavo Basso");
             const straight=/Lat Machine|Pullover|Presa Ampia/.test(name);
             const lat=name.includes("Lat Machine");
             const y=lat?2.16:/Incrociati|Pushdown|Pullover/.test(name)?2.04:
-              lateral?.88:/Pulley/.test(name)?.68:rotation?1.14:1.55;
-            const {main,bar,stations,boom}=this.cables;
+              lateral?this.bones.mixamorigLeftArm.getWorldPosition(new THREE.Vector3()).y-this.bones.mixamorigLeftForeArm.position.length()-this.bones.mixamorigLeftHand.position.length():/Pulley/.test(name)?.68:rotation?1.14:1.55;
+            const {main,bar,stations,boom,footrests}=this.cables;
+            for(const plate of footrests)plate.visible=name.includes("Pulley");
             const up=new THREE.Vector3(0,1,0);
             const span=(mesh,a,b)=>{
               mesh.position.lerpVectors(a,b,.5);
@@ -3011,9 +3400,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             const origin=new THREE.Vector3(0,y,lat?.16:lateral?.39:rotation?.34:name.includes("Pushdown")?.6:1.15);
             const mid=_vA.clone().lerp(_vB,.5);
             // Keep both rope branches at a fixed length as the hands separate.
-            const branch=name.includes("Face Pull")?.36:.315;
+            const branch=triangle?.18:name.includes("Face Pull")?.36:.315;
             const distance=Math.sqrt(Math.max(0,branch**2-_vA.distanceToSquared(_vB)/4));
             const joint=straight?mid:mid.clone().addScaledVector(origin.clone().sub(mid).normalize(),distance);
+            for(const {line} of stations)line.scale.x=line.scale.z=triangle?2.3:1;
             boom.visible=lat;
             if(lat)span(boom,origin,new THREE.Vector3(0,y,.93));
             main.visible=!dual;bar.visible=straight;
@@ -3033,7 +3423,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
               }else wheel.rotation.set(0,0,Math.PI/2);
               line.visible=!straight;
               if(line.visible)span(line,dual?wheel.position.clone().add(column.position):joint,hand);
-              const neutral=/Presa Neutra|Cavo Basso/.test(name);
+              const neutral=/Presa Neutra|Cavo Basso|Laterali/.test(name);
               handle.rotation.set(neutral?Math.PI/2:0,0,neutral?0:Math.PI/2);
               handle.scale.y=.148;
               handle.position.copy(hand);
@@ -3200,6 +3590,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       /* ---------------- TAB SWITCH & CONTROLS ---------------- */
       setVizTab(tab) {
         this.vizTab = tab;
+        el("traceKey").hidden=tab!=="anim"||!!this.mocapOverrideGroup;
         if(tab==="anim" && this.curVariant){this.resetCamera=true;this.setExerciseContext(this.curEx,this.curVariant)}
         if(tab==="atlas"){this.controls.target.set(0,.91,0);this.camera.position.set(.35,1.08,/rdl|hip_thrust|row|carry|rear_delt|leg_curl|lat_pull|face_pull|back_ext/.test(this.curVariant?.anim)?-2.59:2.59);this.controls.update()}
         el("trajectory").setAttribute("visibility","hidden");
@@ -3272,8 +3663,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         const target=overrides[variant.name];
         this.curEx=target?{...ex,musclesP:target[0],musclesS:target[1]}:ex;
         this.curVariant = variant;
+        el("traceKey").hidden=this.vizTab!=="anim"||!!this.mocapOverrideGroup;
         this.soloMuscle = null;
-        this.animTime = 0; this.pathPoints=[]; el("trajectory").setAttribute("visibility","hidden");
+        this.animTime = 0; this.pathPoints=[];this.pathKey=null; el("trajectory").setAttribute("visibility","hidden");
         document.getElementById("hudVizTitle").textContent = titleOverride || variant?.name || ex?.target || "TygerGym";
         this.applyAtlasHighlights();
         this.updatePropsVisibility();
@@ -3515,6 +3907,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         if(!words.every(w=>(name+" "+muscles).toLowerCase().includes(w)))continue;
         const taken=ids.includes(id);
         lines.push(`<div class="buildRow"><span>${name}<small>${muscles}</small></span>
+          <button class="citeLink" aria-label="Fonti per ${name}" onclick="appActions.references('${id}')">Fonti</button>
           <button class="addMove" aria-label="Aggiungi ${name}" ${taken?"disabled":""} onclick="appActions.addMove('${id}')">${taken?"✓":"+"}</button></div>`);
       }
       el("buildCatalog").innerHTML=lines.join("")||'<p class="muted">Nessun risultato. Cambia il filtro o la ricerca.</p>';
@@ -3733,7 +4126,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     // The local Italian clips work even when the OS has no Italian speech engine.
     let audioContext,spoken=0,wake,clips,voiceWarning=false,loadingVoice=true;
     const sources=new Set(),buffers=new Map();
-    const voiceReady=fetch("./coach-it-v17.json").then(r=>r.ok?r.json():null)
+    const voiceReady=fetch("./coach-it-v18.json").then(r=>r.ok?r.json():null)
       .then(data=>clips=data).catch(()=>null).finally(()=>{loadingVoice=false});
     function unlockAudio(){
       try{
@@ -4122,6 +4515,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       el("next").classList.toggle("freeAction",free);
       el("next").textContent=free?(r.sides&&!p.side?"Cambia lato":"Fine serie"):warm?"Salta":working?(r.sides&&!p.side?"Fine lato":"Fine serie"):mode==="READY"?"Inizia ora":"Salta";
       el("next").insertAdjacentHTML("beforeend",icon(working?"circle-check":"chevron-right"));
+      if(warm||force)bindCitation(card?{id:cardioId(p.cardio),name:i.l}:warm&&n!==2?
+        {id:n===0?"cyclette":"warm",name:step.name}:s?.variant);
       if(force){
         const audible=!p.muted&&state.voice;
         el("sound").setAttribute("aria-label",audible?"Disattiva audio":"Attiva audio");
@@ -4327,11 +4722,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       el("dial").setAttribute("aria-hidden",String(!simple));
       el("transport").hidden=!live;
       el("timerDock").hidden=!home&&!live;
+      if(!home&&!live)bindCitation(null);
       el("launch").hidden=el("audioSetup").hidden=!home;
       el("clockRow").hidden=el("meter").hidden=!live;
       document.body.classList.toggle("home",home);
       if(home){
         const d=scheduledDay(state.day),index=state.previewExIdx,ex=d.exercises[index];
+        bindCitation(ex&&getExSpec(ex,state.week).variant);
         const mic=state.dictate && Recognition && state.voice;
         el("audioSetup").innerHTML=icon(mic?"mic":"mic-off");
         el("audioSetup").classList.toggle("on",!!mic);
@@ -4381,9 +4778,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       }).join("");
       return `<div class="chapter"><h2>La tua seduta · ${plannedMinutes(d,state.week)} min</h2><button onclick="appActions.setTab('mese')">Settimana ${state.week} →</button></div>
         ${d.isRest?"":`<details class="warmPlan"><summary>Riscaldamento guidato · 8 min</summary>
+          <button class="citeLink" aria-haspopup="dialog" onclick="appActions.references('warm')">Fonti sul riscaldamento</button>
           ${warmPlan(d,state.week).map((w,n)=>`<p><time>${fmt(w.end-w.start)}</time><span><b>${n===2?"Prova · ":""}${w.name}</b><br>${w.cue}</span></p>`).join("")}</details>`}
         ${lines}
         <div class="exerciseLine"><div class="exerciseTitle">${icon("activity")}<span><b>${plan.title}</b><small>${plan.cue}</small></span></div>
+        <button class="citeLink" aria-haspopup="dialog" onclick="appActions.references('${cardioId(plan)}')">Fonti sul cardio</button>
         <details class="warmPlan"><summary>Intervalli · ${[...new Set(plan.intervals.map(i=>i.z))].join(" / ")}</summary>
         ${plan.intervals.map(i=>`<p><time>${fmt(i.s)}</time><span>${i.z} · ${i.l.split(" · ").at(-1)}</span></p>`).join("")}</details>
         <div class="zone-bar">${plan.intervals.map(it=>`<div class="zone-seg" style="width:${it.s/12}%;background:${HR_ZONES[it.z].color};height:${HR_ZONES[it.z].h}%"></div>`).join("")}</div>
@@ -4404,7 +4803,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <p>Prossima seduta · ${nextSession(day.day).title}</p>
         <button class="coachBtn" onclick="appActions.jumpDay(${nextSession(day.day).day})">Apri la prossima scheda</button></section>`;
       const specs=day.exercises.map(ex=>getExSpec(ex,week));
-      const rows=specs.map(s=>`<tr><td>${s.variant.name}</td><td>${s.sets} × ${s.reps.replace("/lato","<br>per lato").replace("-","–")}</td><td>${fmt(s.intra)}</td></tr>`).join("");
+      const rows=specs.map(s=>`<tr><td>${s.variant.name}<br><button class="citeLink" aria-haspopup="dialog" onclick="appActions.references('${s.variant.id}')">Fonti</button></td><td>${s.sets} × ${s.reps.replace("/lato","<br>per lato").replace("-","–")}</td><td>${fmt(s.intra)}</td></tr>`).join("");
       const cardio=cardioPlan(day,week);
       return `<section class="card todayPlan" aria-label="Scheda di oggi">
         ${header}<h2>${day.focus}</h2>
@@ -4572,7 +4971,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     /* =========================================================================
        7. EXPOSE ACTIONS
     ========================================================================= */
-    const release=17;
+    const release=18;
     let available=0,deferred=0,checking=false,releaseStatus="";
     function showRelease(){
       el("updateNotice").hidden=p.active||available<=release||available===deferred;
@@ -4610,6 +5009,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         if(p.active||available<=release)return;
         if(!navigator.onLine)return toast("Connettiti per aggiornare TygerGym.");
         location.replace("./?update="+available+"-"+Date.now());
+      },
+      references(id){
+        const aerobic={cyclette:"Cyclette",stepper:"Stepper",tapis:"Tapis roulant",warm:"Riscaldamento"};
+        const variant=catalog.get(id)?.variants[0]||(aerobicRefs[id]&&{id,name:aerobic[id]});
+        if(!variant)return;
+        el("studyContent").innerHTML=`<h2 id="studyTitle">${escapeText(variant.name)}</h2><div class="motionSource">${studyLinks(variant)}</div>`;
+        el("research").showModal();
       },
       screen(simple){
         if((p.active?!!p.simple:!!state.simple)===simple)return;

@@ -229,6 +229,6 @@ All’apertura TygerGym riproduce `tyger-bite.webm` e passa al logo al morso del
 
 ## Guida vocale italiana
 
-I 482 segmenti MP3 inclusi in `coach-it-v17.json` sono stati sintetizzati con Piper e la voce [Paola medium](https://huggingface.co/rhasspy/piper-voices/blob/main/it/it_IT/paola/medium/MODEL_CARD). Il browser scarica circa 5 MB al primo avvio. Il service worker conserva il file per l’uso offline. L’app usa Web Audio per gli annunci e la sintesi del dispositivo per eventuali frasi non presenti. Non serve autorizzare il microfono per ascoltare la guida.
+I 488 segmenti MP3 inclusi in `coach-it-v18.json` sono stati sintetizzati con Piper e la voce [Paola medium](https://huggingface.co/rhasspy/piper-voices/blob/main/it/it_IT/paola/medium/MODEL_CARD). Il browser scarica circa 5 MB al primo avvio. Il service worker conserva il file per l’uso offline. L’app usa Web Audio per gli annunci e la sintesi del dispositivo per eventuali frasi non presenti. Non serve autorizzare il microfono per ascoltare la guida.
 
 Esegui `node tests/voce.cjs` per controllare la copertura degli annunci e `node tests/audio.cjs` per provare le clip in Chromium senza sintesi di sistema. Il secondo test richiede Playwright Core e controlla la presenza di un segnale audio. Non misura il volume delle cuffie.

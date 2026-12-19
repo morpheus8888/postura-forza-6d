@@ -61,7 +61,10 @@ function check(x) {
     v.animateRig(0);
     if(i%4===0){
       v.drawTrace();
-      if(svg["trajectory.visibility"]==="visible"){
+      assert.equal(svg["trajectory.visibility"],"visible",name);
+      assert.equal(svg["fullArc.d"].split(" L").length,65,name);
+      for(const field of ["fullArc.d","axisGuide.d","jointMarks.d"])assert(!/NaN|Infinity/.test(svg[field]),name+" "+field);
+      if(svg["tip.visibility"]==="visible"){
         assert(!/NaN|Infinity/.test(svg["tip.transform"]+svg["trail.d"]),name+" proiezione");
         const tip=v.pathPoints.at(-1).clone().project(v.camera);
         const [px,py]=svg["tip.transform"].match(/translate\(([^)]+)\)/)[1].split(" ").map(Number);
@@ -90,21 +93,45 @@ function check(x) {
           }else{
             assert(end(line,1).distanceTo(h)<1e-5,name+" estremità");
             assert(end(line,-1).distanceTo(main.visible?end(main,1):origin)<1e-5,name+" rinvio");
-            if(main.visible)assert(Math.abs(line.scale.y-(name.includes("Face Pull")?.36:.315))<.001,name+" lunghezza corda");
+            if(main.visible)assert(Math.abs(line.scale.y-(x.id==="m11"?.18:name.includes("Face Pull")?.36:.315))<.001,name+" lunghezza corda");
           }
           if(main.visible&&!j)assert(end(main,-1).distanceTo(origin)<1e-5,name+" puleggia");
         }
         if(["m89","m90"].includes(x.id))pin("LeftForeArm");
         if(x.id==="m89")assert(Math.abs(palm.y-elbow.y)<.002,name);
-        if(x.id==="m97")assert(Math.abs(palm.distanceTo(pos("LeftArm"))-.538)<.003,name);
+        // The distances below test the selected study protocol on this rig.
+        // Tolerances are software checks, not clinical ranges.
+        const shoulder=pos("LeftArm"),right=pos("RightHand"),width=shoulder.distanceTo(pos("RightArm"));
+        const arm=palm.clone().sub(shoulder);
+        const straight=shoulder.distanceTo(elbow)+elbow.distanceTo(palm);
+        const near=(a,b,tol=.002)=>assert(Math.abs(a-b)<tol,name+" "+a+" ≠ "+b);
+        if(["m97","m22","m104","m11","m43"].includes(x.id)){
+          pin("Neck");pin("Hips");
+          near(pos("Neck").z-pos("Hips").z,-.04*1.78/6.58618);
+        }
+        if(["m97","m22","m104"].includes(x.id))near(palm.distanceTo(right)/width,x.id==="m104"?1.5:1);
+        if(x.id==="m97"){
+          near(arm.length(),straight);
+          if(!i)near(palm.y,pos("Neck").y+.104);
+          if(i===90)near(palm.y,pos("Spine1").y);
+        }
+        if(x.id==="m84"){
+          near(arm.length(),straight);near(arm.z,0);
+          if(!i){near(arm.x,0);near(palm.y,stations[0].wheel.position.y,.015)}
+          if(i===90)near(arm.y,0);
+        }
+        if(["m11","m43"].includes(x.id)){
+          if(!i)near(arm.length(),straight);
+          if(i===90)near(palm.y,pos(x.id==="m11"?"Spine1":"Spine2").y+.059,.008);
+        }
         if(i===90){
           const d=palm.clone().sub(firstHand);
           const valid={
-            m22:d.y<-.4&&palm.x<.24,m104:d.y<-.4&&palm.x>.31,
+            m22:d.y<-.4&&palm.x<.24,m104:d.y<-.4&&palm.x>.26,
             m11:d.z<-.24&&elbow.x<.22,m43:d.z<-.24&&elbow.x>.36,
             m84:d.x>.35&&Math.abs(palm.y-pos("LeftArm").y)<.03,
             m18:d.x>.45&&d.y<-.15,m85:d.z<-.3&&d.x>.17,m86:d.z<-.3&&d.x>.17,
-            m89:d.x>.27,m90:d.y<-.27,m97:d.y<-.7
+            m89:d.x>.27,m90:d.y<-.27,m97:d.y<-.49
           };
           assert(valid[x.id],name+" direzione");
         }

@@ -1,6 +1,6 @@
 const fs=require("node:fs"),vm=require("node:vm"),assert=require("node:assert/strict");
 const html=fs.readFileSync(__dirname+"/../index.html","utf8");
-const clips=JSON.parse(fs.readFileSync(__dirname+"/../coach-it-v17.json","utf8"));
+const clips=JSON.parse(fs.readFileSync(__dirname+"/../coach-it-v18.json","utf8"));
 const cut=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)));
 const errors=new Set();
 let count=0,longest=0;

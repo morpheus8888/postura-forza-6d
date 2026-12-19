@@ -31,3 +31,9 @@ I test verificano la continuità del modello e alcuni vincoli geometrici. Non co
 [Dettagli delle prese e del volto dal catalogo precedente](prese.png). La superficie del volto segue il collo. I dettagli muscolari facciali sono nascosti nelle viste Movimento e Muscoli.
 
 Per gli attrezzi impugnati la mano distesa viene sostituita da una presa modellata con quattro dita curve e pollice opposto. Il polso collega la presa all’avambraccio. Nei goblet squat le mani appoggiano sul disco superiore. Il test confronta asse e posizione della presa con manubri e bilancieri e verifica il raccordo con l’avambraccio. Per le impugnature cilindriche si campionano le quattro dita della presa rigida. Su ciascun dito il test cerca punti entro 1 mm dalla superficie nominale in almeno tre quadranti. Controlla anche la rotazione della mano durante il ciclo e il cambio di lato nel suitcase carry. Le dita hanno una posa fissa per tipo di presa. Non vengono calcolate pressione delle dita, attrito o deformazioni della pelle.
+
+## Lettura del movimento
+
+La linea verde segue l’intera escursione del punto tracciato, campionata in 65 istanti del ciclo. La punta indica il verso del movimento. Il tratteggio azzurro collega punti del modello e mostra la postura corrente. La prospettiva può accorciare il percorso sullo schermo.
+
+Il [registro delle fonti](fonti-esercizi.md) distingue studi biomeccanici, protocolli e gesti affini. Per controllare le citazioni esegui `node tests/fonti.cjs` con Playwright e Chromium. Il test apre le schede e controlla i riferimenti associati senza contattare gli editori.
