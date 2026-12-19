@@ -9,7 +9,7 @@ const slice = (a, b) =>
   src.slice(src.indexOf(a), src.indexOf(b, src.indexOf(a)));
 const p = { active: false };
 const svg={};
-const el=id=>({setAttribute:(key,value)=>{svg[id+"."+key]=value}});
+const el=id=>({set textContent(value){svg[id+".text"]=value},setAttribute:(key,value)=>{svg[id+"."+key]=value}});
 const [v, plan,refs] = vm.runInNewContext(
   slice("const PLAN =", "let VizEngine=") +
     slice("const _vA =", "engine.init();") +
@@ -73,6 +73,12 @@ function check(x) {
       }
     }
     traceBounds.expandByPoint(v.traceJoint().getWorldPosition(new THREE.Vector3()));
+    if(anim==="calfseat"){
+      pin("Hips");pin("Neck");
+      const knee=pos("LeftLeg"),foot=pos("LeftFoot");
+      const degrees=pos("LeftUpLeg").sub(knee).angleTo(foot.sub(knee))*180/Math.PI;
+      assert(Math.abs(degrees-90)<6,name+" ginocchio "+degrees);
+    }
     if(x.id==="m99"){
       const {bench,incBench,dbL,dbR}=v.propRefs;
       assert(bench.visible&&!incBench.visible&&dbL.visible&&dbR.visible);
@@ -323,6 +329,42 @@ function check(x) {
 for (const x of variants) check(x);
 assert.equal(checked.size,12);
 console.log("OK · 54 riferimenti, 12 varianti con cavo, elastico o trazioni assistite");
+function verifyProjection(){
+  const target=new THREE.Vector3();
+  v.controls={target,update(){v.camera.lookAt(target);v.camera.updateMatrixWorld()}};
+  let views=0;
+  for(const x of variants){
+    v.curVariant=x;v.updatePropsVisibility();v.frameExercise(x);
+    v.animPlaying=true;
+    v.pathKey=null;v.animTime=0;v.animateRig(0);
+    for(const [w,h] of [[320,185],[390,345],[320,510]]){
+      Object.assign(v.renderer.domElement,{clientWidth:w,clientHeight:h});
+      v.frameViewport(w,h);
+      v.drawTrace();
+      const decode=key=>svg[key+".d"].slice(1).split(" L").map(pair=>new THREE.Vector2(...pair.split(",").map(Number)));
+      const arc=decode("fullArc");
+      assert.equal(arc.length,65);
+      for(const q of arc)assert(q.x>10&&q.y>10&&w-q.x>10&&h-q.y>10,x.name+" fuori "+w+"×"+h);
+      const span=list=>Math.max(...new THREE.Box2().setFromPoints(list).getSize(new THREE.Vector2()).toArray());
+      if(svg["detailArc.display"]==="inline"){
+        const detail=decode("detailPath");
+        const zoom=Number(svg["detailScale.text"].slice(1));
+        assert(zoom>=2&&zoom<=16);
+        assert.equal(detail.length,arc.length);
+        for(let i=0;i<arc.length;i++){
+          const delta=arc[i].clone().sub(arc[0]).multiplyScalar(zoom);
+          assert(delta.distanceTo(detail[i].clone().sub(detail[0]))<.3,x.name+" ingrandimento");
+        }
+        assert(span(detail)>30&&span(detail)<63,x.name+" dettaglio");
+      }else assert(span(arc)>=30.98,x.name+" traccia troppo corta");
+      views++;
+    }
+  }
+  assert.equal(views,201);
+  console.log("OK · 67 voci × 3 formati, limiti della traccia e proporzioni del dettaglio");
+  v.controls=null;v.animPlaying=false;
+}
+verifyProjection();
 Object.assign(p, {
   active: true,
   phase: "WORK",
@@ -381,6 +423,37 @@ if (process.env.MUSCLES_GLB)
       vert = new THREE.Vector3();
     // Test the swept radius of each visible free cable or bar against the
     // rendered anatomical triangles. The segment ends have rounded caps.
+    for(const id of ["m69","m106","m88"]){
+      v.curVariant=variants.find(x=>x.id===id);
+      v.updatePropsVisibility();v.animTime=0;v.animateRig(0);
+      const seat=v.propRefs.seat;
+      assert.equal(seat.visible,id==="m88");
+      seat.updateMatrixWorld(true);
+      const pad=new THREE.Box3().setFromObject(seat.children[0]);
+      const drawn=[...new Set(body.geometry.index.array.subarray(0,body.geometry.drawRange.count))];
+      const soles=drawn.filter(j=>body.getVertexPosition(j,vert).applyMatrix4(body.matrixWorld).y<.12);
+      const hips=scene.children.filter(m=>m.name==="gluteus-maximus");
+      for(let i=0;i<=24;i++){
+        v.animTime=7.2*i/24;v.animateRig(0);
+        const low=[Infinity,Infinity];
+        for(const j of soles){
+          body.getVertexPosition(j,vert).applyMatrix4(body.matrixWorld);
+          const side=Number(vert.x>0);
+          low[side]=Math.min(low[side],vert.y);
+        }
+        assert(low.every(y=>Math.abs(y)<.003),id+" suolo "+low);
+        if(id==="m88"){
+          let gap=Infinity;
+          for(const m of hips)for(let j=0;j<m.geometry.attributes.position.count;j++){
+            body.getVertexPosition(m.userData.first+j,vert).applyMatrix4(body.matrixWorld);
+            if(Math.abs(vert.x)<pad.max.x&&vert.z>pad.min.z&&vert.z<pad.max.z)
+              gap=Math.min(gap,vert.y-pad.max.y);
+          }
+          assert(Math.abs(gap)<.005,id+" seduta "+gap);
+        }
+      }
+    }
+    console.log("OK · 75 pose dei polpacci, appoggio dei piedi e della seduta");
     // Probe the visible foot surfaces on both sides, including the first
     // and last contacts. Restrict the vertex set to the lower legs at rest.
     for(const id of ["m93","m103","m96"]){

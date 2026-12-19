@@ -1537,9 +1537,16 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           <path id="fullArc" stroke="#b6f34b" stroke-opacity=".88" stroke-width="4.2"/>
           <path id="trailShadow" stroke="#314615" stroke-opacity=".8" stroke-width="6.3"/>
           <path id="trail" stroke="url(#tailFade)" stroke-width="4.7"/>
-          <g id="tip">
+          <g id="tip"><g id="arrowHead">
             <path d="M2 0 -18 -9 -14 0 -18 9Z" fill="#e2ff88" stroke="#0d1d0c" stroke-width="3.5"/>
             <path d="M-13 -4 -4 0 -13 4" stroke="#faffde" stroke-width="2.1"/>
+          </g></g>
+          <g id="detailArc" visibility="hidden">
+            <rect x="-40" y="-42" width="80" height="100" rx="19" fill="#101a19" fill-opacity=".92" stroke="#45534a"/>
+            <path id="detailPath" stroke="#94bf51" stroke-width="4"/>
+            <circle id="detailPoint" r="4" fill="#edffb7" stroke="#111a13" stroke-width="2"/>
+            <use href="#arrowHead" id="detailTip"/>
+            <text id="detailScale" y="46" font-family="system-ui,sans-serif" font-size="12" font-weight="650" fill="#e1eddf" text-anchor="middle"></text>
           </g>
         </svg>
 
@@ -1845,8 +1852,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       m67:["K","Pressa con appoggio dei piedi. La geometria della slitta dipende dalla macchina.",11528346],
       m4:["K","Estensione dell’anca con appoggio dorsale e bilanciere. La freccia segue il bacino.",33780488],
       m55:["P","Ponte da terra con bilanciere, confrontato con hip thrust tramite elettromiografia.",35586943],
-      m69:["D","Sollevamento dei talloni in piedi. L’attrezzo e il carico sono illustrativi.",38156065],
-      m106:["D","Flessione plantare a ginocchio esteso. Il protocollo studiato usa un carico.",38156065],
+      m69:["P","Rodrigues include il sollevamento dei talloni in piedi con manubri. Kinoshita descrive il lavoro a ginocchio esteso. Il modello mostra entrambi i lati.",38535412,38156065],
+      m106:["D","Ferri-Caruana, sezione 2.3.1. Salita bilaterale da posizione neutra con ginocchia estese. Nello studio le mani poggiano leggermente su una barra, nel modello sono libere.","10.3390/app15158731"],
       m82:["D","Partenza in ginocchio con braccia verticali. Il modello arriva a circa 150° tra braccio e tronco. La figura 1 documenta posizioni statiche. Il passaggio continuo e la scelta dell’escursione sono illustrativi.","https://highfit.com.br/wp-content/uploads/2017/03/MARCHETTI2015-ABwheel.pdf#page=3",16649890],
       m83:["D","Partenza in ginocchio con braccia verticali. Il modello arriva a circa 90° tra braccio e tronco. La figura 1 documenta posizioni statiche. Il passaggio continuo e la scelta dell’escursione sono illustrativi.","https://highfit.com.br/wp-content/uploads/2017/03/MARCHETTI2015-ABwheel.pdf#page=3",16649890],
       m23:["P","Trazione assistita alla macchina con mani fisse. Il secondo studio misura la scapola nella versione senza assistenza. La pedana segue le ginocchia.","10.19080/JPFMTS.2018.05.555669",26383875],
@@ -1870,7 +1877,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       m71:["P","Flessione del ginocchio da seduti con anca flessa. Confronto con la posizione prona.",33009197],
       m37:["P","Flessione del ginocchio in posizione prona. Confronto con la posizione seduta.",33009197],
       m87:["P","Estensioni su panca romana. Gli studi esaminano stabilizzazione del bacino e inclinazione variabile. I 45° descrivono l’attrezzo.",19229445,12195070],
-      m88:["P","Sollevamento del tallone con ginocchio flesso da seduti.",38156065],
+      m88:["D","Sollevamento dei talloni da seduti, ginocchia flesse circa a 90° e bacino in appoggio. Kinoshita studia una gamba con resistenza. La dimostrazione è bilaterale senza carico aggiunto.",38156065],
       m29:["K","Cammino con carico da un lato. La traccia mostra il passo, non la forza sul tronco.",34051700,38665162],
       m68:["P","Spinta sopra la testa con manubri. Lo studio confronta attrezzi e attivazione muscolare.",29997723],
       m100:["P","Alzata laterale alla macchina inclusa nella revisione sulle modalità di carico. La geometria del macchinario è illustrativa. Il secondo studio esamina la scapola durante l’elevazione.",37582807,38501436],
@@ -1902,6 +1909,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     const cardioId=plan=>plan.title.startsWith("Cyclette")?"cyclette":plan.title.startsWith("Stepper")?"stepper":"tapis";
     const sourceData=id=>motionRefs[id]||aerobicRefs[id];
     const bibliography={
+      "38535412":["Rodrigues et al. (2023)","Comparing the Effects of Multicomponent and Concurrent Exercise Protocols on Muscle Strength in Older Adults."],
+      "10.3390/app15158731":["Ferri-Caruana et al. (2025)","Differential Recruitment of Medial and Lateral Gastrocnemius During Heel Raises: Role of Ankle ROM, Unilateral Execution, and Limb Dominance"],
       "30621121":["Mair et al. (2019)","Low Volume, Home-Based Weighted Step Exercise Training Can Improve Lower Limb Muscle Power and Functional Ability in Community-Dwelling Older Women"],
       "42348402":["Mooney et al. (2026)","Previous Hamstring Injury Does Not Impact Biceps Femoris Long Head Fascicle Length and Eccentric Knee Flexion Strength Changes Following a Low-Volume Resistance Training Intervention in Elite Under-20-Year-Old Male Gaelic Footballers"],
       "41133585":["Brandt et al. (2025)","Kettlebell Training vs. Plyometric Training: A Comparison of Jump Performance in Volleyball and Basketball Athletes."],
@@ -2770,6 +2779,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         r.wheel.visible=anim==="roll";
         r.bb.children[1].visible=r.bb.children[2].visible=anim!=="roll"&&!name.includes("Trazioni")&&!this.tLever.visible;
         r.bb.children[0].scale.y=anim==="roll"?.19:this.tLever.visible?.43:name.includes("Trazioni")? .68:1;
+        r.seat.scale.y=anim==="calfseat"?.749:1;
+        r.seat.position.z=anim==="calfseat"?-.06:0;
         r.seat.visible=p==="latmachine"||/Lat Machine|Seduto|Pulley|Chest Press/.test(name) && anim!=="leg_curl";
         r.hack.visible=name.includes("Hack Squat");
         r.band.visible=name.includes("Band Pull");
@@ -2926,8 +2937,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             this.reach(s,false,vec(.108*k,.11,Math.sqrt(distance**2-rise**2)),vec(k,0,-1));
           });
         }else if(anim==="calfseat"){
-          hip(.58+.039*v,0);
-          legs(ankle+.048*v,.39);
+          hip(.46,0);
+          legs(ankle+.048*v,.413+.029*v);
           both((s,k)=>{pitch(s+"Foot",19*v);arm(s,-.055*k,-.405,.293)});
         }else if(anim==="pressa"||anim==="seatedcurl"){
           hip(.576,0,-6);
@@ -2948,7 +2959,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           hip(standing,0);legs();
           both((s,k)=>arm(s,k*(.145-.14*v),.072+.455*v,.126-.048*v,vec(k,-1,-.22)));
         }else if(anim==="calf"){
-          hip(standing+.063*v,0);legs(ankle+.063*v,.019*v);
+          hip(standing+.060*v,0);legs(ankle+.060*v,.019*v);
           both(s=>pitch(s+"Foot",24*v));hang();
         }else if(anim==="leg_curl"){
           if(name.includes("Nordic")){
@@ -3296,7 +3307,34 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           return [(1+v.x)*w/2,(1-v.y)*h/2].map(n=>n.toFixed(1)).join(",");
         };
         const pathOf=points=>"M"+points.map(project).join(" L");
-        const arc=pathOf(this.fullPath);
+        const screen=point=>{
+          const q=point.clone().project(this.camera);
+          return new THREE.Vector2((1+q.x)*w/2,(1-q.y)*h/2);
+        };
+        const full=this.fullPath.map(screen);
+        const asPath=list=>"M"+list.map(q=>q.x.toFixed(3)+","+q.y.toFixed(3)).join(" L");
+        const arc=asPath(full);
+        // Keep the true path on the body. For small excursions only, show
+        // a second projection with a uniform, explicitly labelled scale.
+        const bounds=new THREE.Box2().setFromPoints(full);
+        const size=bounds.getSize(new THREE.Vector2());
+        const span=Math.max(size.x,size.y);
+        const zoom=span>.5&&span<31&&w>=245&&h>=152?Math.min(16,Math.floor(62/span)):1;
+        const center=bounds.getCenter(new THREE.Vector2());
+        const magnify=q=>q.clone().sub(center).multiplyScalar(zoom);
+        const detail=el("detailArc");
+        detail.setAttribute("display",zoom>1?"inline":"none");
+        detail.setAttribute("visibility",zoom>1?"visible":"hidden");
+        if(zoom>1){
+          const x=center.x<w/2?w-50:50;
+          detail.setAttribute("transform","translate("+x+" "+(h/2-5)+")");
+          el("detailScale").textContent="×"+zoom;
+          el("detailPath").setAttribute("d",asPath(full.map(magnify)));
+          const current=magnify(screen(this.traceJoint().getWorldPosition(new THREE.Vector3())));
+          el("detailPoint").setAttribute("cx",current.x);
+          el("detailPoint").setAttribute("cy",current.y);
+          el("detailTip").setAttribute("visibility","hidden");
+        }
         for(const id of ["arcBorder","fullArc"])el(id).setAttribute("d",arc);
         const point=key=>this.bones["mixamorig"+key].getWorldPosition(new THREE.Vector3());
         const shoulder=point("LeftArm").lerp(point("RightArm"),.5);
@@ -3320,22 +3358,27 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           const xy=new THREE.Vector2((1+q.x)*w/2,(1-q.y)*h/2);
           if(previous){
             const d=previous.clone().sub(xy);
-            if(d.length()<1)continue;
+            if(d.length()*zoom<1)continue;
             if(axis&&d.dot(axis)<0)break;
             length+=d.length();
             axis=d.normalize();
           }
           path.push(xy);previous=xy;
         }
-        if(length<2)return;
+        if(length*zoom<2)return;
         const end=path[0],start=path.at(-1);
-        const dir=end.clone().sub(path.find(pt=>pt.distanceTo(end)>8)||start);
+        const dir=end.clone().sub(path.find(pt=>pt.distanceTo(end)*zoom>8)||start);
         const d="M"+path.map(pt=>pt.x.toFixed(1)+","+pt.y.toFixed(1)).join(" L");
         for(const id of ["trail","trailShadow"])el(id).setAttribute("d",d);
         const fade=el("tailFade");
         for(const [key,value] of Object.entries({x1:start.x,y1:start.y,x2:end.x,y2:end.y}))fade.setAttribute(key,value);
+        if(zoom>1){
+          const anchor=magnify(end);
+          el("detailTip").setAttribute("visibility","visible");
+          el("detailTip").setAttribute("transform",`translate(${anchor.x} ${anchor.y}) rotate(${dir.angle()*180/Math.PI}) scale(.83)`);
+        }
         el("tip").setAttribute("visibility","visible");
-        el("tip").setAttribute("transform",`translate(${end.x} ${end.y}) rotate(${dir.angle()*180/Math.PI}) scale(${Math.min(1.14,.62+length/48)})`);
+        el("tip").setAttribute("transform",`translate(${end.x} ${end.y}) rotate(${dir.angle()*180/Math.PI}) scale(${Math.min(1.14,.62+length/48,Math.max(.32,span/24))})`);
         svg.setAttribute("visibility","visible");
       },
 
@@ -3377,7 +3420,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             this.pathCycle=cyc;
             const pos=this.traceJoint().getWorldPosition(new THREE.Vector3());
             const pts=this.pathPoints;
-            if(!pts.length||pos.distanceTo(pts.at(-1))>.003){
+            if(!pts.length||pos.distanceTo(pts.at(-1))>.0005){
               pts.push(pos);
               if(pts.length>360)pts.shift();
             }
@@ -3691,8 +3734,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         this.renderSubbar();
       },
 
-      setExerciseContext(ex, variant, titleOverride = null) {
-        if(this.controls && (this.curVariant?.name!==variant.name||this.resetCamera)){
+      frameExercise(variant){
           this.resetCamera=false;
           const low=["hip_thrust","leg_curl","back_ext","push_minor"].includes(variant.anim) && !/Curl|Pushdown/.test(variant.name);
           this.controls.target.set(0,low ? .63 : .92,0);
@@ -3709,7 +3751,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             this.camera.position.set(...(variant.id==="m105"?[1.15,1.65,-2.14]:[2.48,1.36,-.97]));
           }
           if(variant.anim==="overhead")this.controls.target.y=1.04;
-          if(variant.anim==="roll"){this.controls.target.set(0,.45,.5);this.camera.position.set(2.4,.95,1.05)}
+          if(variant.anim==="roll"){this.controls.target.set(0,.45,.60);this.camera.position.set(2.67,.95,1.03)}
+          if(variant.id==="m37"){this.controls.target.set(0,.58,-.16);this.camera.position.set(2.78,1.22,-1.02)}
+          if(variant.anim==="calfseat"){this.controls.target.set(0,.64,.19);this.camera.position.set(2.18,1.02,1.21)}
           if(variant.anim==="lunge")this.camera.position.set(2.53,1.25,1.06);
           if(/Y-Raise|90°/.test(variant.name))this.camera.position.set(1.86,1.65,-1.92);
           if(variant.id==="m99"){
@@ -3732,6 +3776,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             if(/Face Pull|Pullover|Pushdown|Pulley/.test(variant.name))this.camera.position.set(3.12,1.55,-1.23);
           }
           this.controls.update();
+      },
+
+      setExerciseContext(ex, variant, titleOverride = null) {
+        if(this.controls && (this.curVariant?.name!==variant.name||this.resetCamera)){
+          this.frameExercise(variant);
         }
         if(this.curVariant!==variant && this.mocapOverrideGroup)this.clearMocapOverride();
         const overrides={
@@ -3803,13 +3852,17 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         `;
       },
 
+      frameViewport(w,h){
+        this.camera.aspect = w / h;
+        this.camera.fov=Math.max(43,2*Math.atan(.36/this.camera.aspect)*180/Math.PI);
+        this.camera.updateProjectionMatrix();
+      },
+
       resize() {
         const vp = document.getElementById("viewportBox");
         if (!vp || !this.renderer || !this.camera) return;
         const w = vp.clientWidth || 360, h = vp.clientHeight || 330;
-        this.camera.aspect = w / h;
-        this.camera.fov=Math.max(43,2*Math.atan(.36/this.camera.aspect)*180/Math.PI);
-        this.camera.updateProjectionMatrix();
+        this.frameViewport(w,h);
         this.renderer.setSize(w, h, false);
       },
 
@@ -5054,7 +5107,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     /* =========================================================================
        7. EXPOSE ACTIONS
     ========================================================================= */
-    const release=23;
+    const release=24;
     let available=0,deferred=0,checking=false,releaseStatus="";
     function showRelease(){
       el("updateNotice").hidden=p.active||available<=release||available===deferred;
