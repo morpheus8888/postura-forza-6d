@@ -4383,6 +4383,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       if(restored.personal!==null&&!validPlan(restored.personal))throw Error("Scheda personale non valida");
       if(!validateDoses(restored.doses,restored.personal,record))throw Error("Parametri settimanali non validi");
       restored.custom=!!restored.personal&&data.custom===true;
+      restored.mixMusic=data.mixMusic===true;
       restored.simple=data.simple===true;
       restored.freePace=data.freePace===true;
       restored.upperFirst=data.upperFirst===true;
@@ -4466,10 +4467,20 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     let storageWarning=false;
     function checkpoint(){
       try{
-        if(!p.active||p.phase==="DONE"){sessionStorage.removeItem("tyger.live");return}
+        if(!p.active||p.phase==="DONE"){
+          sessionStorage.removeItem("tyger.live");
+          if(p.liveId&&localStorage.getItem("tyger.owner")===p.liveId){
+            localStorage.removeItem("tyger.recovery");localStorage.removeItem("tyger.owner");
+          }
+          return}
         if(entry)draft();
         const {ticker,prev,dayObj,...player}=p;
-        sessionStorage.setItem("tyger.live",JSON.stringify({player,day:state.day,editing:p.results.indexOf(entry)}));
+        const snapshot=JSON.stringify({player,day:state.day,editing:p.results.indexOf(entry),saved:Date.now()});
+        sessionStorage.setItem("tyger.live",snapshot);
+        if(p.liveId&&(document.hidden||localStorage.getItem("tyger.owner")===p.liveId)){
+          localStorage.setItem("tyger.recovery",snapshot);
+          localStorage.setItem("tyger.owner",p.liveId);
+        }
       }catch{
         if(!storageWarning)toast("Salvataggio della seduta non disponibile");
         storageWarning=true;
@@ -4477,34 +4488,103 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     }
     function resumeSession(){
       try{
-        const data=JSON.parse(sessionStorage.getItem("tyger.live"));
+        const requested=location.hash.match(/^#resume=([a-z0-9.-]+)$/i)?.[1];
+        const data=JSON.parse(requested?localStorage.getItem("tyger.recovery"):sessionStorage.getItem("tyger.live"));
+        if(requested){
+          history.replaceState(null,"",location.pathname+location.search);
+          if(data?.player?.liveId!==requested||Date.now()-data.saved>86400000)return toast("Seduta non più disponibile");
+          data.player.interrupted=true;data.player.inManualPause=true;data.player.pauseLeft=60;
+        }
         if(!data)return;
         const {player,day,editing}=data;
+        if(!requested&&Date.now()-data.saved>15000){
+          player.interrupted=true;player.inManualPause=true;player.pauseLeft=60;
+        }
         const dayObj=scheduledDay(day);
         if(!player.active||dayObj.isRest||!Array.isArray(player.results))throw Error();
         state.day=day;state.tab="oggi";
-        Object.assign(p,player,{dayObj,prev:performance.now()});
+        Object.assign(p,player,{liveId:player.liveId||sessionId(),dayObj,prev:performance.now(),wall:Date.now()});
         VizEngine.animPlaying=!p.inManualPause;
-        if(p.results[editing])openEntry(p.results[editing],"",true);
+        if(p.results[editing]&&!p.interrupted)openEntry(p.results[editing],"",true);
         p.ticker=setInterval(tickPlayer,100);
         stayAwake();
       }catch{p.active=false;p.phase="IDLE";toast("Ripristino della seduta non riuscito")}
     }
     window.addEventListener("pagehide",checkpoint);
     const noticeTag="tyger-live";
+    let noticeSerial=0,noticeError=false;
+    const sessionId=()=>crypto.randomUUID?.()||Date.now()+"-"+Math.random().toString(36).slice(2);
+    function liveSession(){return p.active&&p.phase!=="DONE"}
+    function noticeStatus(){
+      if(!window.Notification||!navigator.serviceWorker)return "Non disponibili qui. Prova l’app installata dalla schermata Home.";
+      if(noticeError)return "Invio non riuscito. Controlla le autorizzazioni del browser.";
+      return {default:"Da autorizzare",granted:"Autorizzate su questo dispositivo",denied:"Bloccate. Abilitale nelle impostazioni del sito."}[Notification.permission];
+    }
+    async function allowNotices(){
+      try{
+        if(window.Notification?.permission==="default"&&navigator.serviceWorker)await Notification.requestPermission();
+        syncNotice();
+      }catch{noticeError=true}
+      if(el("noticeState"))el("noticeState").textContent=noticeStatus();
+    }
     async function syncNotice(){
+      const serial=++noticeSerial;
       if(window.Notification?.permission!=="granted"||!navigator.serviceWorker)return;
       try{
         const reg=await navigator.serviceWorker.ready;
-        if(document.hidden&&p.active&&p.phase!=="DONE"){
-          await reg.showNotification("TygerGym · "+el("mode").textContent,{
-            body:el("move").textContent+" · Tocca per tornare alla seduta",
-            icon:"./tyger-192.png",tag:noticeTag,silent:true,requireInteraction:true
-          });
-        }else for(const n of await reg.getNotifications({tag:noticeTag}))n.close();
-      }catch{}
+        if(serial!==noticeSerial||!reg.active)return;
+        const show=document.hidden&&liveSession();
+        const paused=p.inManualPause;
+        const until=new Date(Date.now()+1000*(paused?p.pauseLeft:remaining())).toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+        const timing=p.interrupted?"Ripresa manuale":paused?"Ripresa alle "+until:manualWork()?"Ritmo libero":"Fine fase alle "+until;
+        const series=["WORK","READY","REST_SET","SIDE"].includes(p.phase)?"Serie "+(p.setIdx+1+(p.phase==="REST_SET"?1:0))+" di "+spec().sets+" · ":"";
+        reg.active.postMessage({type:noticeTag,show,id:p.liveId,title:"TygerGym · "+el("mode").textContent,
+          body:el("move").textContent+"\n"+series+timing,paused,muted:p.muted||!state.voice});
+      }catch{noticeError=true}
     }
-    document.addEventListener("visibilitychange",()=>{checkpoint();syncNotice()});
+    navigator.serviceWorker?.addEventListener("message",event=>{
+      const msg=event.data;
+      if(msg?.type!==noticeTag||msg.id!==p.liveId||!liveSession())return;
+      if(msg.failed){noticeError=true;return}
+      if(msg.action==="pause"||msg.action==="resume")remotePause(msg.action==="pause");
+      if(msg.action==="mute"||msg.action==="unmute"){
+        if((msg.action==="mute")!==!!(p.muted||!state.voice))appActions.sound();
+      }
+      syncNotice();
+    });
+    function remotePause(paused){
+      if(!liveSession()||el("modalBg").classList.contains("open"))return;
+      if(paused!==p.inManualPause){
+        if(!p.inManualPause)tickPlayer();
+        if(liveSession()&&paused!==p.inManualPause)togglePause();
+      }
+    }
+    function syncMedia(){
+      const session=navigator.mediaSession;
+      const active=liveSession()&&state.voice&&!p.muted&&!state.mixMusic;
+      try{
+        if(navigator.audioSession){
+          const type=active?"playback":liveSession()&&state.mixMusic?"ambient":"auto";
+          if(navigator.audioSession.type!==type)navigator.audioSession.type=type;
+        }
+      }catch{}
+      if(!session)return;
+      try{
+        session.metadata=active?new MediaMetadata({title:el("move").textContent,artist:"TygerGym · "+el("mode").textContent,artwork:[{src:"./tyger-192.png",sizes:"192x192",type:"image/png"}]}):null;
+        session.playbackState=active?(p.inManualPause?"paused":"playing"):"none";
+      }catch{}
+      for(const action of ["play","pause"]){
+        try{session.setActionHandler(action,active?()=>remotePause(action==="pause"):null)}catch{}
+      }
+    }
+    document.addEventListener("visibilitychange",()=>{
+      if(liveSession()){
+        tickPlayer();
+        if(document.hidden)queueRhythm();else clearRhythm();
+        checkpoint();
+      }
+      syncNotice();
+    });
     const exercises = () => p.dayObj.exercises;
     const current = () => exercises()[p.exIdx];
     const spec = (ex=current()) => getExSpec(ex,p.week);
@@ -4530,16 +4610,99 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     const sources=new Set(),buffers=new Map();
     const voiceReady=fetch("./coach-it-v39.json").then(r=>r.ok?r.json():null)
       .then(data=>clips=data).catch(()=>null).finally(()=>{loadingVoice=false});
+    // Keep scheduled beats independent of the page's throttled interval.
+    const rhythm=new Set();
+    let rhythmEpoch=0,queuedFrom=Infinity;
+    function clearRhythm(){
+      rhythmEpoch++;queuedFrom=Infinity;
+      for(const src of rhythm){src.onended=null;try{src.stop()}catch{}}
+      rhythm.clear();
+    }
+    function turnWord(v){
+      return v.name.includes("Step-Up")?"Scendi":v.name.includes("dinamico")?"Spingi":
+        movementTiming(v,p.period).lowerFirst&&v.anim!=="roll"&&!/Nordic|Push-Up|Estensioni/.test(v.name)?"Risali":"Ritorna";
+    }
+    function repWord(r,n){
+      return current().mode==="plyo"?"Salto "+n+", via":String(n)+(n===r.min&&n<r.max?", minimo":n===r.max?", ultima":"");
+    }
+    async function queueRhythm(){
+      clearRhythm();
+      if(!document.hidden||!liveSession()||p.inManualPause||p.phase==="READY"||manualWork()||
+        !state.voice||p.muted||audioContext?.state!=="running")return;
+      const epoch=rhythmEpoch,ctx=audioContext,base=ctx.currentTime-p.time;
+      const events=[];
+      if(p.phase!=="WORK"){
+        if(p.duration>3)for(const count of [3,2,1])events.push([p.duration-count,String(count)]);
+      }else{
+        const r=prescription(),v=spec().variant;
+        if(r.hold){
+          for(const count of [30,20,10,5,4,3,2,1])if(count<p.duration)events.push([p.duration-count,String(count)]);
+        }else{
+          const {turn}=movementTiming(v,p.period);
+          for(let n=1;n<=r.max;n++){
+            const at=(n-1)*p.period;
+            if(n>1&&!sPogo())events.push([at,repWord(r,n)]);
+            if(current().mode!=="plyo"&&p.period>=3)events.push([at+p.period*turn,turnWord(v)]);
+          }
+        }
+        events.push([p.duration,"Stop"]);
+      }
+      try{
+        if(!clips)await voiceReady;
+        if(!clips||epoch!==rhythmEpoch)return;
+        const upcoming=events.filter(([at])=>base+at>ctx.currentTime+.04);
+        const plan=upcoming.map(([at,text])=>[at,clipKeys(text)]);
+        if(plan.some(([,keys])=>!keys?.length))return;
+        const decoded=new Map();
+        await Promise.all([...new Set(plan.flatMap(([,keys])=>keys))].map(async k=>decoded.set(k,await decodeClip(k))));
+        if(epoch!==rhythmEpoch||ctx.state!=="running")return;
+        const from=Math.max(upcoming[0]?.[0]??Infinity,ctx.currentTime-base+.025);
+        for(const [i,[at,keys]] of plan.entries()){
+          if(at<from)continue;
+          const duration=keys.reduce((d,k)=>d+decoded.get(k).duration,0);
+          const rate=Math.max(1.05,duration/Math.max(.5,(plan[i+1]?.[0]??at+2)-at-.04));
+          let start=base+at;
+          for(const k of keys){
+            const src=ctx.createBufferSource();
+            src.buffer=decoded.get(k);src.playbackRate.value=rate;
+            src.connect(ctx.destination);rhythm.add(src);src.onended=()=>rhythm.delete(src);
+            src.start(start);start+=src.buffer.duration/rate;
+          }
+        }
+        queuedFrom=from;
+      }catch{if(epoch===rhythmEpoch)clearRhythm()}
+    }
+    function holdInterrupted(){
+      silent();clearRhythm();
+      p.interrupted=true;p.inManualPause=true;p.pauseLeft=60;
+      VizEngine.animPlaying=false;
+      if(entry)closeEntry();
+      paint(true);syncNotice();syncMedia();
+    }
+    function watchAudio(){
+      if(!audioContext||audioContext.onstatechange)return;
+      audioContext.onstatechange=()=>{
+        if(!liveSession()||p.muted||!state.voice||p.inManualPause)return;
+        if(audioContext.state==="running"){voiceWarning=false;if(document.hidden)queueRhythm();return}
+        if(audioContext.state==="interrupted"||audioContext.state==="suspended"){
+          clearRhythm();silent();
+          if(p.phase==="WORK"&&!manualWork())holdInterrupted();
+          else resumeAudio();
+        }
+      };
+    }
     function unlockAudio(){
+      try{if(state.mixMusic&&navigator.audioSession&&navigator.audioSession.type!=="ambient")navigator.audioSession.type="ambient"}catch{}
       try{
         const Audio=window.AudioContext||window.webkitAudioContext;
-        audioContext??=new Audio();
+        if(!audioContext||audioContext.state==="closed")audioContext=new Audio();
+        watchAudio();
         if(audioContext.state!=="running")audioContext.resume().catch(()=>{});
       }catch{}
     }
     // Mobile browsers often suspend audio after a reload or an interruption.
     function resumeAudio(){
-      if(p.active&&!p.muted&&audioContext?.state!=="running")unlockAudio();
+      if(liveSession()&&!p.muted&&audioContext?.state!=="running")unlockAudio();
     }
     document.addEventListener("pointerdown",resumeAudio,{passive:true});
     document.addEventListener("visibilitychange",()=>{if(!document.hidden)resumeAudio()});
@@ -4692,9 +4855,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     function startWorkout(day,week,cardioOnly=false){
       if(p.active || scheduledDay(day).isRest) return;
       unlockAudio();
-      if(window.Notification?.permission==="default"&&navigator.serviceWorker)
-        Notification.requestPermission().then(syncNotice).catch(()=>{});
-      Object.assign(p,{active:true,simple:!!state.simple,muted:false,dayObj:scheduledDay(day),week,exIdx:0,setIdx:0,side:0,results:[],totalElapsed:0,
+      allowNotices();
+      Object.assign(p,{active:true,liveId:sessionId(),interrupted:false,simple:!!state.simple,muted:false,dayObj:scheduledDay(day),week,exIdx:0,setIdx:0,side:0,results:[],totalElapsed:0,
         inManualPause:false,cIdx:0,setsDone:0,prev:performance.now(),time:0});
       p.cardio=cardioPlan(p.dayObj,week);
       p.cIntervals=p.cardio.intervals;
@@ -4709,10 +4871,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       p.ticker=setInterval(tickPlayer,100);
     }
     function phase(name,duration,voice){
+      clearRhythm();p.wall=Date.now();
       if(name==="WORK" && (!state.voice||p.muted)) beep(920,.12);
       p.phase=name;p.turn=0;p.duration=duration;p.time=0;p.last=-1;p.lastPaint=-1;p.warned=false;p.prev=performance.now();
       if(voice) speakIT(voice,null,name==="READY"?8.8:name==="SIDE"?2.9:undefined);
       render();
+      if(document.hidden)queueRhythm();
     }
     function moveName(v){
       if(v.id==="m99")return v.name+" · piana rialzata 0°";
@@ -4757,7 +4921,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     const remaining=()=>Math.max(0,Math.ceil(p.duration-p.time));
     function tickPlayer(){
       if(!p.active || p.phase==="DONE")return;
-      const now=performance.now(),dt=Math.max(0,(now-p.prev)/1000);p.prev=now;
+      const now=performance.now(),wall=Date.now();
+      const elapsed=Math.max(0,(now-p.prev)/1000),wallDelta=(wall-(p.wall??wall))/1000;
+      const dt=Math.max(elapsed,wallDelta>elapsed+2?wallDelta:0);
+      p.prev=now;p.wall=wall;
+      if(p.interrupted)return;
+      // Do not count unobserved sets or start a new one after OS suspension.
+      if(wallDelta>5&&(p.inManualPause||(!manualWork()&&(dt>=p.duration-p.time||p.phase==="WORK"&&queuedFrom===Infinity)))){
+        holdInterrupted();return;
+      }
       if(p.inManualPause){
         if(el("modalBg").classList.contains("open"))return;
         const before=Math.ceil(p.pauseLeft);
@@ -4773,13 +4945,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       if(!left){advance();return}
       if(p.phase==="WORK"){
         const r=prescription();
+        const queued=document.hidden&&p.time>=queuedFrom;
         const n=Math.floor(p.time/p.period)+1;
         if(sPogo()&&n!==p.last)paint(true);
         if(!r.hold && n!==p.last){
           p.last=n;
-          if(current().mode==="plyo"){
-            if(sPogo())beep(720,.04);else speakIT("Salto "+n+", via");
-          }else speakIT(String(n)+(n===r.min && n<r.max?", minimo":n===r.max?", ultima":""));
+          if(sPogo())beep(720,.04);else if(!queued)speakIT(repWord(r,n));
           paint(true);
         }
         if(!r.hold && current().mode!=="plyo" && p.period>=3 && p.turn!==n&&n<=r.max){
@@ -4788,13 +4959,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           const {turn,lowerFirst,ascent}=movementTiming(v,p.period);
           if(time>=turn*p.period&&time<Math.min(p.period-.85,v.name.includes("dinamico")?(turn+ascent)*p.period:Infinity)){
             p.turn=n;
-            speakIT(v.name.includes("Step-Up")?"Scendi":v.name.includes("dinamico")?"Spingi":
-              lowerFirst&&v.anim!=="roll"&&!/Nordic|Push-Up|Estensioni/.test(v.name)?"Risali":"Ritorna");
+            if(!queued)speakIT(turnWord(v));
           }
         }
         if(r.hold && p.last!==left){
           p.last=left;
-          if(left<=5 || left===10 || left===20 || left===30) speakIT(String(left));
+          if(!queued&&(left<=5 || left===10 || left===20 || left===30)) speakIT(String(left));
         }
       } else if(left!==p.last){
         p.last=left;
@@ -4818,7 +4988,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         // Preserve the last technique instruction when it overlaps the first
         // countdown beat. The final beat and the start signal always take priority.
         const explaining=p.phase==="READY"&&left>1&&(sources.size||window.speechSynthesis?.speaking);
-        if(left<=3&&p.duration>3&&!explaining){
+        if(left<=3&&p.duration>3&&!explaining&&!(document.hidden&&p.time>=queuedFrom)){
           if(state.voice)speakIT(String(left));else beep(640,.07);
         }
       }
@@ -4855,11 +5025,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     }
     function togglePause(){
       if(!p.active||p.phase==="DONE")return;
-      p.inManualPause=!p.inManualPause;p.pauseLeft=60;p.prev=performance.now();
+      clearRhythm();p.wall=Date.now();p.interrupted=false;p.inManualPause=!p.inManualPause;p.pauseLeft=60;p.prev=performance.now();
       VizEngine.animPlaying=!p.inManualPause;
       if(p.inManualPause) speakIT("Stop. Pausa di un minuto");else speakIT("Riprendi");
-      syncNotice();
-      paint(true);
+      paint(true);syncNotice();syncMedia();
+      if(document.hidden)queueRhythm();
     }
     function totals(h){
       const done=h.results.filter(r=>r.confirmed);
@@ -4890,7 +5060,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       if(useDial()&&!warm&&!card){
         el("arc").style.strokeDashoffset=free?0:100*Math.min(1,p.time/p.duration);
         el("lapLabel").textContent=pause?"PAUSA":free?"TEMPO TRASCORSO":label[mode].toUpperCase();
-        el("lap").textContent=fmt(key);
+        el("lap").textContent=fmt(p.interrupted?left:key);
         el("lapOf").textContent="SERIE "+(mode==="REST_EX"?1:p.setIdx+(mode==="REST_SET"?2:1))+" DI "+s.sets;
       }else if(useDial()){
         el("arc").style.strokeDashoffset=warm?100*(p.time-step.start)/(step.end-step.start):100*p.time/p.duration;
@@ -4898,11 +5068,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         el("lap").textContent=warm?String(n+1).padStart(2,"0"):i.z;
         el("lapOf").textContent=warm?"DI 04":getZoneBPM(i.z,state.age);
       }
-      el("mode").textContent=pause?"Pausa":free?"Ritmo libero":label[mode];
+      el("mode").textContent=p.interrupted?"Ripresa manuale":pause?"Pausa":free?"Ritmo libero":label[mode];
       el("position").textContent=warm?"Totale "+fmt(left):card?"Intervallo "+(p.cIdx+1)+" / "+p.cIntervals.length:"Esercizio "+(idx+1)+" / "+exercises().length;
       el("digits").classList.toggle("freeTarget",free);
       el("digits").classList.toggle("longTarget",free&&s.reps.split("/")[0].length>5);
-      el("digits").textContent=free?s.reps.split("/")[0].replace("-","–"):fmt(warm&&!pause?Math.ceil(step.end-p.time):key);
+      el("digits").textContent=p.interrupted?fmt(left):free?s.reps.split("/")[0].replace("-","–"):fmt(warm&&!pause?Math.ceil(step.end-p.time):key);
       el("counter").innerHTML=free?"<small>"+(r.sides?"Rip. per lato":"Ripetizioni")+"</small>":working && !r.hold && !pause ? Math.min(r.max,Math.floor(p.time/p.period)+1)+(current().mode==="plyo"?"<small>Salto</small>":"<small>Ripetizione</small>"):card&&!useDial()?i.z:"";
       el("move").textContent=warm?step.name:card?i.l:moveName(s.variant);
       const series=mode==="REST_EX"?1:p.setIdx+(mode==="REST_SET"?2:1);
@@ -4921,7 +5091,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         el("nextChoice").innerHTML=sheet?'<label for="sheetVariant">Prossimo esercizio · Tocca per cambiare</label>'+picker("sheetVariant"):"";
         if(choose)el("cue").innerHTML=picker("coachVariant");
       }
-      if(!choose) el("cue").textContent=p.simple&&working&&!pause?"":pause?"Ripresa automatica alla fine della pausa":warm?step.cue:card?(p.cIntervals[p.cIdx+1]?"Poi · "+p.cIntervals[p.cIdx+1].l+" · "+p.cIntervals[p.cIdx+1].z:p.cardio.cue):
+      if(!choose) el("cue").textContent=p.simple&&working&&!pause?"":pause?(p.interrupted?"Guida interrotta. Premi Riprendi quando sei pronto.":"Ripresa automatica alla fine della pausa"):warm?step.cue:card?(p.cIntervals[p.cIdx+1]?"Poi · "+p.cIntervals[p.cIdx+1].l+" · "+p.cIntervals[p.cIdx+1].z:p.cardio.cue):
         mode==="SIDE"?"Passa al lato sinistro":mode==="REST_EX"?"Preparazione fra "+left+" s":mode==="REST_SET"?"Prossima serie fra "+left+" s":s.variant.cue;
       el("pause").innerHTML=icon(pause?"play":"pause")+(pause?"Riprendi":"Pausa");
       el("next").disabled=pause;
@@ -5166,7 +5336,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       paint(true);
       syncViz();
       syncTimerHeight();
-      if(!live)checkpoint();
+      if(!live){clearRhythm();checkpoint()}
+      syncMedia();
       syncNotice();
     }
 
@@ -5356,6 +5527,14 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           <div class="flex-between"><span style="font-size:12.5px;font-weight:700;">Avviso RPE ≥ 9.5 Schiena</span><div class="sw ${state.rpeGuard ? "on" : ""}" onclick="window.appActions.toggleOpt('rpeGuard')"><div class="sw-k"></div></div></div>
         </div>
         <div class="card">
+          <div class="title">Allenamento in background</div>
+          <p id="noticeState" class="muted">${noticeStatus()}</p>
+          <button class="btn btn-ghost" onclick="appActions.allowNotices()">Controlla notifiche</button>
+          <label style="display:flex;align-items:center;gap:10px;margin:14px 0"><input type="checkbox" style="width:auto" ${state.mixMusic?"checked":""} onchange="appActions.toggleOpt('mixMusic')"> Ascolto musica da altre app</label>
+          <p class="muted">Con la musica attiva TygerGym lascia i comandi delle cuffie al lettore. Altrimenti prova a gestire pausa e ripresa. Il telefono può sospendere la guida a schermo bloccato.</p>
+          <button class="btn btn-ghost" onclick="appActions.testVoice()">Prova voce e cuffie</button>
+        </div>
+        <div class="card">
           <div class="title" style="font-size:14px;">Backup Dati JSON</div>
           <div class="grid-2 mt-2">
             <button class="btn btn-primary btn-sm" onclick="window.appActions.exportJSON()">Esporta JSON</button>
@@ -5386,7 +5565,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     /* =========================================================================
        7. EXPOSE ACTIONS
     ========================================================================= */
-    const release=39;
+    const release=40;
     let available=0,deferred=0,checking=false,releaseStatus="";
     function showRelease(){
       el("updateNotice").hidden=p.active||available<=release||available===deferred;
@@ -5443,12 +5622,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       sound(){
         if(!state.voice){state.voice=true;save();p.muted=false}
         else p.muted=!p.muted;
-        if(p.muted)silent();
+        if(p.muted){clearRhythm();silent()}
         else{
           unlockAudio();voiceWarning=false;
           speakIT("Audio attivo. "+(p.inManualPause?"Pausa":el("move").textContent));
         }
-        paint(true);
+        paint(true);syncMedia();syncNotice();if(document.hidden)queueRhythm();
       },
       liveVariant(id){
         if(!["READY","REST_EX"].includes(p.phase))return;
@@ -5464,6 +5643,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       },
       play(){startWorkout(state.day,state.week)},
       pause60:togglePause,skip:advance,tempo:setTempo,microphone:enableMic,
+      allowNotices,
       testVoice(){if(!state.voice)return toast("Guida vocale disattivata o non disponibile");speakIT("Prova cuffie. Serie uno di quattro. Via.")},
       edit(i,j){openEntry(state.history[i].results[j])},
       skipExercise(){
@@ -5501,7 +5681,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       selectWeek(w) { state.week = w; save(); render(); },
       previewEx(i) { state.previewExIdx = i; VizEngine.animPlaying = true; render(); },
       setVariant(exId, vid, idx) { state.variants[exId] = vid; state.previewExIdx = idx; VizEngine.animPlaying = true; save(); render(); },
-      adjRest(delta){p.duration=Math.max(p.time+1,p.duration+delta);p.warned=false;p.last=-1;paint(true)},
+      adjRest(delta){p.duration=Math.max(p.time+1,p.duration+delta);p.warned=false;p.last=-1;paint(true);syncNotice();if(document.hidden)queueRhythm()},
       startCardioOnly() { startWorkout(state.day, state.week, true); },
       finishNow() { finishWorkout(); },
       exitDone() { p.active = false; p.phase="IDLE"; state.tab = "progressi"; save(); render(); },

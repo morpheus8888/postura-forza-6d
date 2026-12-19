@@ -1,6 +1,6 @@
 // Scope cache cleanup to this Pages project. Activating never reloads a workout.
 const prefix = 'forza6d:' + self.registration.scope + ':';
-const version = prefix + '39';
+const version = prefix + '40';
 const intro = new URL('./tyger-bite.webm', self.registration.scope).href;
 const shell = ['./','./index.html','./manifest.json','./tyger-192.png','./tyger-512.png','./apple-touch-icon.png','./tyger-mask.png','./coach-it-v39.json']
   .map(path => new URL(path, self.registration.scope).href);
@@ -49,13 +49,46 @@ self.addEventListener('fetch', event => {
   })());
 });
 
-self.addEventListener('notificationclick', event => {
-  if (event.notification.tag !== 'tyger-live') return;
-  event.notification.close();
-  event.waitUntil((async () => {
-    const windows = await self.clients.matchAll({type:'window', includeUncontrolled:true});
-    const app = windows.find(client => client.url.startsWith(self.registration.scope));
-    if (app) return app.focus();
-    return self.clients.openWindow(self.registration.scope);
+// Serialize updates so a late showNotification cannot outlive a close.
+let updates=Promise.resolve();
+self.addEventListener('message',event=>{
+  const msg=event.data,owner=event.source;
+  if(msg?.type!=='tyger-live'||!owner?.id||!owner.url.startsWith(self.registration.scope))return;
+  updates=updates.then(async()=>{
+    const tag='tyger-live';
+    if(!msg.show){
+      for(const n of await self.registration.getNotifications({tag}))
+        if(n.data?.owner===owner.id||n.data?.id===msg.id)n.close();
+      return;
+    }
+    const options={tag,body:msg.body,icon:'./tyger-192.png',silent:true,requireInteraction:true,
+      data:{owner:owner.id,id:msg.id},actions:[
+        msg.paused?{action:'resume',title:'Riprendi'}:{action:'pause',title:'Pausa 60 s'},
+        msg.muted?{action:'unmute',title:'Attiva voce'}:{action:'mute',title:'Silenzia'}
+      ]};
+    try{await self.registration.showNotification(msg.title,options)}
+    catch{
+      delete options.actions;
+      delete options.requireInteraction;
+      await self.registration.showNotification(msg.title,options);
+    }
+  }).catch(()=>owner.postMessage({type:'tyger-live',id:msg.id,failed:true}));
+  event.waitUntil(updates);
+});
+self.addEventListener('notificationclick',event=>{
+  if(event.notification.tag!=='tyger-live')return;
+  const {owner,id}=event.notification.data||{};
+  event.waitUntil((async()=>{
+    const app=owner&&await self.clients.get(owner);
+    if(app&&app.url.startsWith(self.registration.scope)){
+      if(event.action){
+        app.postMessage({type:'tyger-live',id,action:event.action});
+        return;
+      }
+      event.notification.close();
+      return app.focus();
+    }
+    event.notification.close();
+    return self.clients.openWindow(self.registration.scope+(id?'#resume='+encodeURIComponent(id):''));
   })());
 });
