@@ -195,4 +195,4 @@ In **Impostazioni** trovi la versione installata e **Verifica aggiornamenti**. T
 
 ### Intro di avvio
 
-All’apertura TygerGym riproduce `tyger.webm` senza audio e passa al logo. Tocca per saltare. Con movimento ridotto l’app si apre direttamente. Se il filmato tarda o manca, compare il logo. Il video viene memorizzato dopo una riproduzione con il service worker attivo.
+All’apertura TygerGym riproduce `tyger-bite.webm` e passa al logo al morso del bilanciere. L’intro dura al massimo quattro secondi. Se il browser blocca il suono automatico, il video parte silenzioso. Tocca per saltare. Con movimento ridotto l’app si apre direttamente. Se il filmato tarda o manca, compare il logo. Il video viene memorizzato dopo una riproduzione con il service worker attivo.
