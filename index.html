@@ -1709,7 +1709,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         ]},
         {"id":"ul1_wheel","main":false,"primary":false,"spinal":false,"pp":"core","mode":"strength","baseSets":3,"intra":75,"inter":90,"reps":{"high":"8","mid":"8","low":"8"},"musclesP":["rectus_abdominis"],"musclesS":[],variants:[
           {"id":"m82","name":"Ab wheel in ginocchio","anim":"roll","prop":"wheel","cue":"Avanza solo finché controlli il tronco. Evita di inarcare la schiena.","photo":null},
-          {"id":"m83","name":"Ab wheel · corsa corta","anim":"roll","prop":"wheel","cue":"Usa un arco breve e torna in controllo.","photo":null}
+          {"id":"m83","name":"Ab wheel · corsa corta","anim":"roll","prop":"wheel","cue":"Braccia verticali, ginocchia ferme. Avanza fino a 90° tra braccio e tronco e ritorna.","photo":null}
         ]}
       ],cardio:machineCardio(1)},
       {"day":2,"short":"Mar","focus":"Upper A · Dorso e spalle","title":"Martedì — Upper A · Dorso e spalle","isRest":false,exercises:[
@@ -1856,7 +1856,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       m69:["P","Rodrigues include il sollevamento dei talloni in piedi con manubri. Kinoshita descrive il lavoro a ginocchio esteso. Il modello mostra entrambi i lati.",38535412,38156065],
       m106:["P","Ferri-Caruana, sezione 2.3.1. Piedi paralleli alla larghezza delle spalle, ginocchia estese e mani appoggiate leggermente alla barra. Solleva entrambi i talloni dalla posizione neutra e torna a terra. Il ritmo segue la scheda.","10.3390/app15158731"],
       m82:["P","Escamilla, figura 3C. In quadrupedia con anche e spalle flesse a circa 90°, avanza in linea retta mantenendo il tronco neutro e torna alla partenza. Il modello usa come riferimento finale la posa statica a 150° di Marchetti.","https://highfit.com.br/wp-content/uploads/2017/03/MARCHETTI2015-ABwheel.pdf#page=3",16649890],
-      m83:["D","Stessa partenza in quadrupedia e stessa linea retta di Escamilla, figura 3C. Il modello dimezza l’apertura rispetto alla corsa lunga e torna indietro. Il limite di circa 120° tra braccio e tronco è illustrativo e non è una misura degli studi.","https://highfit.com.br/wp-content/uploads/2017/03/MARCHETTI2015-ABwheel.pdf#page=3",16649890],
+      m83:["D","Marchetti, figura 1A e 1B. In ginocchio, braccia verticali in partenza, poi 90° tra braccio e tronco. Le due pose sono state studiate in tenuta statica. La ruota segue il percorso rettilineo descritto da Escamilla. Il passaggio tra le pose è ricostruito.","https://highfit.com.br/wp-content/uploads/2017/03/MARCHETTI2015-ABwheel.pdf#page=3",16649890],
       m23:["P","Trazione assistita alla macchina con mani fisse. Il secondo studio misura la scapola nella versione senza assistenza. La pedana segue le ginocchia.","10.19080/JPFMTS.2018.05.555669",26383875],
       m22:["P","Presa neutra stretta e busto verticale. La figura 2e usa la distanza tra gli acromion. Il modello la stima dai centri delle spalle.",40981044,24245055],
       m10:["P","Remata con manubri, variante B/AD con gomiti vicini al busto. García-Jaén e colleghi indicano 45° nella descrizione generale e 47° nel metodo a pagina 1873. Il modello segue il metodo. Lo studio misura attività muscolare.","10.7752/jpes.2021.04236",38689579,40728831,23900903],
@@ -2835,7 +2835,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         r.bb.visible ||= this.assist.visible;
         r.wheel.visible=anim==="roll";
         r.bb.children[1].visible=r.bb.children[2].visible=anim!=="roll"&&!name.includes("Trazioni")&&!this.tLever.visible;
-        r.bb.children[0].scale.y=anim==="roll"?.19:this.tLever.visible?.43:name.includes("Trazioni")? .68:1;
+        r.bb.children[0].scale.y=anim==="roll"?(this.curVariant.id==="m83"?.28:.19):this.tLever.visible?.43:name.includes("Trazioni")? .68:1;
         r.seat.scale.y=anim==="calfseat"?.749:1;
         r.seat.position.z=anim==="calfseat"?-.06:0;
         r.seat.visible=p==="latmachine"||/Lat Machine|Seduto|Pulley|Chest Press/.test(name) && anim!=="leg_curl";
@@ -2985,12 +2985,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         }else if(anim==="roll"){
           // Escamilla et al., Fig. 3C. Flex hips in quadruped, then extend.
           // Solve trunk pitch about the knee to keep the axle on the floor.
-          const reachFraction=this.curVariant.id==="m83"?.5*v:v;
-          const flex=90*(1-reachFraction);
+          const short=this.curVariant.id==="m83";
+          // Marchetti Fig. 1A–B: the short version begins with vertical
+          // arms. Hip flexion is fitted to this skeleton and the wheel radius.
+          const flex=(short?17.7:90)*(1-v);
           both(s=>rot(s+"UpLeg",-flex));
-          const angle=(92+60*reachFraction)*rad;
+          const angle=(short?64+28*v:92+60*v)*rad;
           const knee=point("LeftLeg"),shoulder=point("LeftArm");
-          const length=Math.sqrt((upper+fore-.00011)**2-(shoulder.x-.108)**2);
+          const grip=short?shoulder.x:.108;
+          const length=Math.sqrt((upper+fore-.00011)**2-(shoulder.x-grip)**2);
           const y=shoulder.y-knee.y-length*Math.cos(angle);
           const z=shoulder.z-knee.z+length*Math.sin(angle);
           const distance=Math.hypot(y,z),rise=.11-.082;
@@ -2998,9 +3001,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           hip(0,0,lean);
           both(s=>rot(s+"Leg",90-lean+flex-4.66));
           pin("LeftLeg",vec(.36*1.78/6.58618,.082,0));
+          const axleZ=Math.sqrt(distance**2-rise**2);
+          this.propRefs.bb.position.set(0,.11,axleZ);
           both((s,k)=>{
             pitch(s+"Foot",165);
-            this.reach(s,false,vec(.108*k,.11,Math.sqrt(distance**2-rise**2)),vec(k,0,-1));
+            this.reach(s,false,vec(grip*k,.11,axleZ),vec(k,0,-1));
           });
         }else if(anim==="calfseat"){
           hip(.46,0);
@@ -3388,6 +3393,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         if(["m19","m84","m89"].includes(this.curVariant.id)||(/Bird-Dog|B-Stance|monopodalico/i.test(name)&&anim!=="hip_thrust"))return this.activeRight()
           ? this.bones.mixamorigRightHand : this.bones.mixamorigLeftHand;
         if(this.propRefs.cableCol?.visible||anim==="row")return this.bones.mixamorigLeftHand;
+        if(anim==="roll")return this.propRefs.wheel;
         if(anim==="calfseat"||anim==="calf")return this.heelMarker;
         if(anim==="back_ext" || /Nordic|Push-Up|Trazioni|Good Morning/.test(name))
           return this.bones.mixamorigNeck;
@@ -4455,7 +4461,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     // The local Italian clips work even when the OS has no Italian speech engine.
     let audioContext,spoken=0,wake,clips,voiceWarning=false,loadingVoice=true;
     const sources=new Set(),buffers=new Map();
-    const voiceReady=fetch("./coach-it-v34.json").then(r=>r.ok?r.json():null)
+    const voiceReady=fetch("./coach-it-v35.json").then(r=>r.ok?r.json():null)
       .then(data=>clips=data).catch(()=>null).finally(()=>{loadingVoice=false});
     function unlockAudio(){
       try{
@@ -5301,7 +5307,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     /* =========================================================================
        7. EXPOSE ACTIONS
     ========================================================================= */
-    const release=34;
+    const release=35;
     let available=0,deferred=0,checking=false,releaseStatus="";
     function showRelease(){
       el("updateNotice").hidden=p.active||available<=release||available===deferred;

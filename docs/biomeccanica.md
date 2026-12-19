@@ -40,9 +40,11 @@ Il [registro delle fonti](fonti-esercizi.md) distingue studi biomeccanici, proto
 
 ## Ruota addominale
 
-La partenza e il ritorno in quadrupedia, con circa 90° di flessione di anche e spalle, seguono il protocollo Power Wheel di [Escamilla et al., figura 3C](https://pubmed.ncbi.nlm.nih.gov/16649890/). Il busto resta rigido mentre l’anca si estende. Per la corsa lunga il modello usa come riferimento finale la posizione statica a 150° tra omero e tronco della [figura 1 di Marchetti et al.](https://highfit.com.br/wp-content/uploads/2017/03/MARCHETTI2015-ABwheel.pdf#page=3). Nella variante breve l’apertura viene dimezzata, fino a circa 120°. Questo limite è una scelta grafica.
+Nella corsa lunga la partenza e il ritorno in quadrupedia, con circa 90° di flessione di anche e spalle, seguono il protocollo Power Wheel di [Escamilla et al., figura 3C](https://pubmed.ncbi.nlm.nih.gov/16649890/). Il busto resta rigido mentre l’anca si estende. Per la corsa lunga il modello usa come riferimento finale la posizione statica a 150° tra omero e tronco della [figura 1 di Marchetti et al.](https://highfit.com.br/wp-content/uploads/2017/03/MARCHETTI2015-ABwheel.pdf#page=3).
 
-Il test misura le due anche e le spalle, le ginocchia ferme, i gomiti estesi oltre 175° e il percorso rettilineo dell’asse a 11 cm dal pavimento. A ogni intervallo confronta lo spostamento con il raggio moltiplicato per l’angolo di rotazione in radianti. Confronta inoltre 65 pose della variante breve con la prima metà dell’apertura della variante lunga.
+Per la corsa corta si usano le posizioni A e B della stessa figura. In partenza le mani si trovano sotto le spalle. In chiusura dell’andata il braccio forma un angolo di 90° con il tronco. La presa si allarga fino alla larghezza delle spalle. L’inclinazione iniziale dell’anca è calcolata per le dimensioni dello scheletro e della ruota. Marchetti misura contrazioni statiche. La simulazione collega le due pose con un rotolamento rettilineo secondo la direzione descritta da Escamilla, senza attribuire agli studi una misura della curva intermedia.
+
+Il test misura le due anche e le spalle, le ginocchia ferme, i gomiti estesi oltre 175° e il percorso rettilineo dell’asse a 11 cm dal pavimento. A ogni intervallo confronta lo spostamento con il raggio moltiplicato per l’angolo di rotazione in radianti. Su 65 pose della variante breve verifica inoltre che la ruota avanzi senza inversioni durante l’apertura e che torni sulle stesse posizioni al rientro.
 
 ## Cavi, corde e barre
 

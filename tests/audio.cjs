@@ -13,7 +13,7 @@ const fs=require("node:fs");
     await page.route("**/*",route=>{
       const url=route.request().url();
       if(url==="http://localhost/")return route.fulfill({contentType:"text/html",body:html});
-      if(url.endsWith("coach-it-v34.json"))return route.fulfill({path:__dirname+"/../coach-it-v34.json"});
+      if(url.endsWith("coach-it-v35.json"))return route.fulfill({path:__dirname+"/../coach-it-v35.json"});
       return route.abort();
     });
     await page.addInitScript(()=>Object.defineProperty(window,"speechSynthesis",{value:undefined}));
