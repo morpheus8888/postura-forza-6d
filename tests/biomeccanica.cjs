@@ -166,7 +166,7 @@ function check(x) {
       else{
         assert(v.propRefs.cableCol.visible);
         const end=(mesh,sign)=>new THREE.Vector3(0,sign*mesh.scale.y/2,0).applyQuaternion(mesh.quaternion).add(mesh.position);
-        for(const [j,{line,handle,wheel,column}] of stations.entries()){
+        for(const [j,{line,handle,wheel,column,wrapped,feedLine}] of stations.entries()){
           const h=pos(j?"RightHand":"LeftHand");
           const origin=wheel.position.clone().add(column.position);
           assert(h.distanceTo(handle.position)<1e-5,name+" impugnatura");
@@ -176,10 +176,22 @@ function check(x) {
           }else{
             const attachment=["m84","m89"].includes(x.id)?end(handle,1):h;
             assert(end(line,1).distanceTo(attachment)<1e-5,name+" estremità");
-            assert(end(line,-1).distanceTo(main.visible?end(main,1):origin)<1e-5,name+" rinvio");
+            if(main.visible)assert(end(line,-1).distanceTo(end(main,1))<1e-5,name+" rinvio");
             if(main.visible)assert(Math.abs(line.scale.y-(x.id==="m11"?.18:name.includes("Face Pull")?.36:.315))<.001,name+" lunghezza corda");
           }
-          if(main.visible&&!j)assert(end(main,-1).distanceTo(origin)<1e-5,name+" puleggia");
+          assert(feedLine.visible===column.visible&&wrapped.visible===column.visible,name);
+          if(main.visible&&j)continue;
+          if(x.id==="m86"){assert(!column.visible&&end(main,-1).distanceTo(origin)<1e-5,name);continue}
+          assert(column.visible,name);
+          const axis=new THREE.Vector3(0,1,0).applyQuaternion(wheel.quaternion);
+          const vertex=k=>new THREE.Vector3().fromBufferAttribute(wrapped.geometry.attributes.position,k);
+          for(const [segment,side,k] of [[feedLine,1,0],[main.visible?main:line,-1,24]]){
+            const contact=end(segment,side),radius=contact.clone().sub(origin);
+            const direction=end(segment,1).sub(end(segment,-1)).normalize();
+            const arc=vertex(k).lerp(vertex(k+100),.5).applyQuaternion(wrapped.quaternion).add(wrapped.position);
+            assert(arc.distanceTo(contact)<1e-5&&Math.abs(radius.length()-.072)<1e-5,name+" gola");
+            assert(Math.abs(radius.dot(direction))<1e-5&&Math.abs(axis.dot(direction))<1e-5&&Math.abs(axis.dot(radius))<1e-5,name+" tangente");
+          }
         }
         if(["m89","m90"].includes(x.id))pin("LeftForeArm");
         if(x.id==="m89")assert(Math.abs(palm.y-elbow.y)<.002,name);
@@ -201,7 +213,7 @@ function check(x) {
         }
         if(x.id==="m84"){
           near(arm.length(),straight);near(arm.z,0);
-          if(!i){near(arm.x,0);near(palm.y,stations[0].wheel.position.y,.015)}
+          if(!i){near(arm.x,0);near(palm.y,end(stations[0].line,-1).y,.015)}
           if(i===90)near(arm.y,0);
         }
         if(["m11","m43"].includes(x.id)){
@@ -551,7 +563,7 @@ if (process.env.MUSCLES_GLB)
           seen[k]=i+1;
           body.getVertexPosition(k,points[k]??=new THREE.Vector3()).applyMatrix4(body.matrixWorld);
         }
-        const lines=[main,bar,...stations.map(s=>s.line)];
+        const lines=[main,bar,...stations.map(s=>s.line),...stations.map(s=>s.feedLine)];
         if(x.id==="m23"){
           // The fixed bar extends past both hands. Split it at each grip.
           const shaft=v.propRefs.bb.children[0],half=shaft.scale.y*shaft.geometry.parameters.height/2;
@@ -568,7 +580,7 @@ if (process.env.MUSCLES_GLB)
           // there, and the full radius along the unobstructed section.
           const radius=line.geometry.parameters.radiusTop*line.scale.x;
           if(x.id==="m23"&&n===3)line.quaternion=line.quaternion.clone().invert();
-          const trim=n===0||["m84","m89"].includes(x.id)?0:.055,length=line.scale.y*line.geometry.parameters.height-trim*(n===1?2:1);
+          const trim=n>=4||n===0||["m84","m89"].includes(x.id)?0:.055,length=line.scale.y*line.geometry.parameters.height-trim*(n===1?2:1);
           assert(radius>0&&length>0,x.name);
           const total=line.scale.y*line.geometry.parameters.height;
           const center=line.position;

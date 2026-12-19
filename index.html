@@ -2646,7 +2646,14 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           const hub=new THREE.Mesh(new THREE.CylinderGeometry(.024,.024,.062,16),trim);
           wheel.add(hub);
           column.add(rail,base,wheel);cableCol.add(column);
-          return {sign,column,wheel,line:rod(.007,cord),handle:rod(.018,padMat)};
+          for(const side of [-1,1]){
+            const rim=new THREE.Mesh(new THREE.CylinderGeometry(.078,.078,.01,32),darkMetal);
+            rim.position.y=side*.019;wheel.add(rim);
+          }
+          const wrapped=new THREE.Mesh(new THREE.TorusGeometry(.072,.007,8,24),cord);
+          wrapped.frustumCulled=false;
+          cableCol.add(wrapped);
+          return {sign,column,wheel,wrapped,feedLine:rod(.007,cord),line:rod(.007,cord),handle:rod(.018,padMat)};
         });
         const support=new THREE.Group();
         const kneePad=new THREE.Mesh(new THREE.BoxGeometry(.4,.075,.22),padMat);
@@ -3537,30 +3544,59 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             // Keep both rope branches at a fixed length as the hands separate.
             const branch=triangle?.18:name.includes("Face Pull")?.36:.315;
             const distance=Math.sqrt(Math.max(0,branch**2-_vA.distanceToSquared(_vB)/4));
-            const joint=straight?mid:mid.clone().addScaledVector(origin.clone().sub(mid).normalize(),distance);
+            let joint=mid;
             for(const {line} of stations)line.scale.x=line.scale.z=triangle?2.3:1;
             boom.visible=lat;
-            if(lat)span(boom,origin,new THREE.Vector3(0,y,.93));
             main.visible=!dual;bar.visible=straight;
-            if(main.visible)span(main,origin,joint);
             if(straight)span(bar,_vA,_vB);
-            for(const {sign,column,wheel,line,handle} of stations){
+            for(const {sign,column,wheel,line,handle,wrapped,feedLine} of stations){
               const hand=sign===1?_vA:_vB;
               column.visible=prop==="cable"&&(dual||sign===1);
               column.position.set(dual?-.96*sign:0,0,lat?.83:origin.z);
               if(dual)column.position.z+=sign*.028;
-              wheel.position.z=lat?origin.z-column.position.z:0;
-              wheel.position.y=y+(dual?sign*.012:0);
-              // The two swivel pulleys face the loaded cable rather than the camera.
-              if(dual){
-                const towards=hand.clone().sub(column.position);
-                wheel.quaternion.setFromUnitVectors(up,new THREE.Vector3(-towards.z,0,towards.x).normalize());
-              }else wheel.rotation.set(0,0,Math.PI/2);
-              line.visible=!straight;
-              // Clip onto the forward end of the lateral grip, clear of the thigh.
               const attachment=lateral?hand.clone().add(new THREE.Vector3(0,0,.11)):
                 rotation?hand.clone().add(new THREE.Vector3(0,.074,0)):hand;
-              if(line.visible)span(line,dual?wheel.position.clone().add(column.position):joint,attachment);
+              wrapped.visible=feedLine.visible=column.visible;
+              let exit=origin;
+              wheel.position.set(0,y,0);
+              if(column.visible){
+                const target=dual?attachment:mid;
+                const h=dual?target.clone().sub(column.position).setY(0).normalize():new THREE.Vector3(0,0,-1);
+                const u=up.clone().multiplyScalar(lateral||rotation||name.includes("Pulley")?-1:1);
+                const back=h.clone().negate(),axis=back.clone().cross(u);
+                const R=.072; // groove radius plus the radius of the cable
+                const feed=column.position.clone().setY(y+(dual?sign*.012:0)-u.y*R);
+                const center=lat?origin.clone().addScaledVector(back,R):feed.clone().addScaledVector(h,R);
+                wheel.position.copy(center).sub(column.position);
+                wheel.quaternion.setFromUnitVectors(up,axis);
+                const delta=target.clone().sub(center);
+                const start=lat?Math.PI/2:0;
+                const angle=Math.atan2(delta.dot(h),delta.dot(u))+Math.asin(R/delta.length());
+                exit=center.clone().addScaledVector(back,R*Math.cos(angle)).addScaledVector(u,R*Math.sin(angle));
+                if(lat){
+                  span(boom,center,new THREE.Vector3(0,y,.93));
+                  feed.copy(center).addScaledVector(u,R);
+                }
+                span(feedLine,lat?feed.clone().setZ(.93):feed.clone().setY(u.y>0?.10:2.20),feed);
+                wrapped.position.copy(center);
+                wrapped.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(back,u,axis));
+                const {position,normal}=wrapped.geometry.attributes;
+                for(let i=0;i<=24;i++){
+                  const t=start+(angle-start)*i/24,c=Math.cos(t),s=Math.sin(t);
+                  for(let j=0;j<=8;j++){
+                    const k=j*25+i,f=Math.cos(j*Math.PI/4),z=Math.sin(j*Math.PI/4);
+                    position.setXYZ(k,(R+.007*f)*c,(R+.007*f)*s,.007*z);
+                    normal.setXYZ(k,f*c,f*s,z);
+                  }
+                }
+                position.needsUpdate=normal.needsUpdate=true;
+              }
+              if(main.visible&&sign===1){
+                if(!straight)joint=mid.clone().addScaledVector(exit.clone().sub(mid).normalize(),distance);
+                span(main,exit,joint);
+              }
+              line.visible=!straight;
+              if(line.visible)span(line,dual?exit:joint,attachment);
               const neutral=/Presa Neutra|Cavo Basso|Laterali/.test(name);
               handle.rotation.set(neutral?Math.PI/2:0,0,neutral||rotation?0:Math.PI/2);
               handle.scale.y=lateral?.22:.148;
@@ -5133,7 +5169,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     /* =========================================================================
        7. EXPOSE ACTIONS
     ========================================================================= */
-    const release=25;
+    const release=26;
     let available=0,deferred=0,checking=false,releaseStatus="";
     function showRelease(){
       el("updateNotice").hidden=p.active||available<=release||available===deferred;

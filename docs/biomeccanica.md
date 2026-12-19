@@ -88,3 +88,9 @@ Le figure 2 e 4 di [Zhu et al.](https://doi.org/10.37190/abb/217836) riportano g
 | Face pull in piedi | 74° | 130° |
 
 Il test calcola l’apertura dal segmento spalla–gomito nel piano verticale frontale del modello al termine della tirata. Misura la flessione tra omero e avambraccio su entrambi i lati. La tolleranza numerica di 0,2° controlla la riproduzione dei valori nel software. Non è una precisione clinica né un intervallo raccomandato. Il percorso intermedio è calcolato sullo scheletro digitale e non replica i dati individuali dei partecipanti. Per la versione con elastico l’app usa gli stessi angoli come adattamento. [Il protocollo AGUEDA](https://pubmed.ncbi.nlm.nih.gov/37960912/) documenta la posizione dell’ancoraggio.
+
+### Passaggio sulla carrucola
+
+Nei dieci esercizi con puleggia il cavo segue la gola della ruota. Il modello usa un raggio di 65 mm e un cavo di 7 mm di raggio. Per ogni posa il test verifica il raccordo dell’arco con i due tratti rettilinei, la tangenza in entrata e in uscita e l’allineamento con il piano della ruota. Il controllo delle collisioni dei tratti rettilinei con il corpo comprende anche il tratto di ritorno. L’elastico conserva il proprio ancoraggio fisso.
+
+Queste dimensioni sono scelte grafiche. Il controllo riguarda la geometria del modello e non misura la tensione del cavo o il carico sulle articolazioni.
