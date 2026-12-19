@@ -669,20 +669,17 @@ body.home #timerDock{padding:calc(16px + env(safe-area-inset-top)) 20px 14px}
 #tygerIntro video{position:absolute;left:50%;top:50%;height:min(100%,195vw);width:auto;transform:translate(-50%,-50%);transition:opacity .32s .09s ease-in,filter .23s ease-in;pointer-events:none}
 #tygerIntro:not(.reveal) :is(img,strong){visibility:hidden;animation:none}
 #tygerIntro:not(.reveal) span{animation:none}
-#tygerIntro.reveal{animation:tygerOut .17s 1.18s ease-in both}
-#tygerIntro.reveal video{opacity:0;filter:grayscale(1) contrast(2.1) brightness(1.25)}
-@property --inkRadius{syntax:"<percentage>";inherits:false;initial-value:80%}
-@keyframes inkSpread{from{--inkRadius:0%}to{--inkRadius:80%}}
-#tygerIntro strong{position:relative}
-
-#tygerIntro img{background:white;padding:0;border-radius:50%;transform-origin:50% 68%;mask-image:radial-gradient(ellipse at 50% 49%,black calc(var(--inkRadius) - 16%),transparent var(--inkRadius));animation:tygerIn .6s both,inkSpread .38s ease-out both}
-#tygerIntro strong{display:flex;font:italic 800 36px/1.2 Manrope,sans-serif;letter-spacing:-1.6px}
-#tygerIntro span{animation:tygerWord .28s .4s cubic-bezier(.16,1,.3,1) both}
-#tygerIntro span+span{color:var(--lime);animation-delay:.46s;--start:22px}
-@keyframes tygerIn{
-  0%,32%{transform:translate(var(--dx,0px),var(--dy,0px)) scale(var(--zoom,1.15));animation-timing-function:cubic-bezier(.44,0,.2,1)}
-  0%{opacity:0}40%{opacity:1}100%{opacity:1;transform:none}
-}
+#tygerIntro.reveal{animation:tygerOut .2s .92s ease-in both}
+#tygerIntro.reveal.film{animation-delay:2.39s}
+#tygerIntro.reveal video{opacity:0}
+#tygerIntro.morphing video,#tygerIntro.morphing img{visibility:hidden}
+#tygerIntro img{border-radius:50%;background:white}
+#tygerIntro strong{position:relative;display:flex;font:italic 800 36px/1.2 Manrope,sans-serif;letter-spacing:-1.6px}
+#tygerIntro span{animation:tygerWord .32s var(--wordDelay,.12s) cubic-bezier(.16,1,.3,1) both}
+#tygerIntro.film{--wordDelay:1.28s}
+#tygerIntro span+span{color:var(--lime);animation-delay:calc(var(--wordDelay,.12s) + .07s);--start:22px}
+#tygerIntro.reveal:not(.film) img{animation:plainMark .45s ease-out both}
+@keyframes plainMark{from{opacity:0;transform:scale(1.12)}}
 @keyframes tygerWord{from{opacity:0;transform:translateX(var(--start,-22px))}to{opacity:1;transform:none}}
 @keyframes tygerOut{from{opacity:1}to{opacity:0;visibility:hidden}}
 @media(prefers-reduced-motion:reduce){#tygerIntro{display:none}#tygerIntro *{animation:none}}
@@ -760,12 +757,140 @@ body:has(#builder[open]){overflow:hidden}
       const controller=new AbortController();
       const start=performance.now(), elapsed=()=>performance.now()-start;
       let url,timer,frame;
-      const deadline=setTimeout(finish,4000);
+      // The grid pairs anatomical landmarks in the 360 × 640 shot with the
+      // 512 × 512 artwork. Both textures share a continuously deforming surface.
+      function prepareMorph(){
+        const logo=intro.querySelector("img"),canvas=document.createElement("canvas");
+        canvas.width=720;canvas.height=720;
+        const gl=canvas.getContext("webgl",{alpha:true,antialias:false,premultipliedAlpha:false});
+        if(!gl)return;
+        releaseMorph=()=>{gl.getExtension("WEBGL_lose_context")?.loseContext();releaseMorph=null};
+        const program=gl.createProgram();
+        function shader(type,src){
+          const sh=gl.createShader(type);
+          gl.shaderSource(sh,src);gl.compileShader(sh);
+          if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(sh));
+          gl.attachShader(program,sh);
+        }
+        shader(gl.VERTEX_SHADER,`
+          attribute vec4 pair;
+          uniform float shape;
+          varying vec2 shot, art;
+          void main(){
+            shot=pair.xy/vec2(360.,640.);
+            art=pair.zw/512.;
+            vec2 pos=mix(pair.xy,vec2(168.,292.)+(pair.zw-256.)*.9,shape);
+            gl_Position=vec4((pos-vec2(168.,320.))/vec2(320.,-320.),0.,1.);
+          }`);
+        shader(gl.FRAGMENT_SHADER,`
+          precision highp float;
+          varying vec2 shot,art;
+          uniform sampler2D film,logo;
+          uniform float t;
+          void main(){
+            vec3 fur=texture2D(film,shot).rgb;
+            vec3 mark=texture2D(logo,art).rgb;
+            vec2 q=abs(art-.5);
+            float face=length((art-vec2(.5,.46))*vec2(1.13,1.));
+            float shaft=abs(art.y-.67);
+            float eyes=length((q-vec2(.1,.088))*vec2(1.,1.5));
+            float inside=step(0.,shot.x)*step(shot.x,1.)*step(0.,shot.y)*step(shot.y,1.);
+            float ink=smoothstep(.03,.49,t);
+            float gray=dot(fur,vec3(.299,.587,.114));
+            vec3 etch=vec3(smoothstep(.18,.67,gray));
+            fur=mix(fur,etch,ink*(.16+.84*smoothstep(.016,.043,eyes)));
+            float radius=length(q);
+            float region=min(face,shaft*1.9+.18);
+            float draw=smoothstep(.12+region*.49,.54+region*.49,t);
+            float matte=smoothstep(.41,.78,t);
+            float plate=1.-smoothstep(.495,.5,length((gl_FragCoord.xy-vec2(360.,391.5))/518.4));
+            float head=1.-smoothstep(.27,.355,face);
+            float bar=1.-smoothstep(.025,.055,shaft);
+            float outline=max(head,max(bar,1.-smoothstep(.22,.85,mark.r)));
+            float paper=smoothstep(.73,1.,t);
+            float alpha=mix(inside,plate*mix(outline,1.,paper),matte);
+            float rim=1.-smoothstep(.32,.51,radius);
+            vec3 color=mix(fur,mark,draw);
+            color=mix(color,vec3(.067,.078,.082),(.95-.95*rim)*sin(3.14159*matte)*(1.-draw));
+            gl_FragColor=vec4(color,alpha);
+          }`);
+        gl.linkProgram(program);
+        if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
+        gl.useProgram(program);
+        // Rows: artwork Y, film Y, then half widths at the nose, eyes,
+        // cheeks, ears and ends of the bar. The bar offsets follow the bend in the artwork.
+        const rows=[
+          [-120,-50,24,52,94,135,171,226],
+          [78,116,24,54,94,139,174,226],
+          [116,151,23,49,86,129,170,226],
+          [169,219,25,57,99,137,172,226],
+          [211,270,24,54,95,134,168,226],
+          [244,308,22,51,91,133,170,226],
+          [280,353,20,45,82,125,162,226],
+          [302,366,21,49,85,125,161,226],
+          [340,376,25,51,91,129,163,226],
+          [366,403,26,52,93,131,166,226],
+          [430,437,24,54,96,134,171,226],
+          [550,580,26,53,97,135,171,226],
+          [680,710,26,53,97,135,171,226]
+        ];
+        const points=[],xs=[0,24,51,91,132,165,208,410];
+        function vertex(i,j){
+          const row=rows[i],k=Math.abs(j),sign=Math.sign(j);
+          const x=sign*(k===0?0:k===7?420:row[k+1]);
+          const bar=i===8?Math.max(0,k-2)*3:0;
+          const chin=i===10?Math.min(k,3)*5:0;
+          points.push(168+x,row[1]-chin,256+sign*xs[k],row[0]+bar);
+        }
+        for(let i=0;i<rows.length-1;i++)for(let j=-7;j<7;j++){
+          vertex(i,j);vertex(i+1,j);vertex(i,j+1);
+          vertex(i,j+1);vertex(i+1,j);vertex(i+1,j+1);
+        }
+        gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
+        gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(points),gl.STATIC_DRAW);
+        const a=gl.getAttribLocation(program,"pair");
+        gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,4,gl.FLOAT,false,0,0);
+        const t=gl.getUniformLocation(program,"t"),shape=gl.getUniformLocation(program,"shape");
+        function texture(unit,name,source){
+          gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
+          for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+          gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,source);
+          gl.uniform1i(gl.getUniformLocation(program,name),unit);
+        }
+        return ()=>{
+          if(!logo.naturalWidth||gl.isContextLost())return;
+          texture(0,"film",video);texture(1,"logo",logo);
+          const v=video.getBoundingClientRect(),m=logo.getBoundingClientRect();
+          const cx=v.left+v.width*168/360,cy=v.top+v.height/2;
+          const scale=m.width/(v.height*.72);
+          const dx=m.left+m.width/2-cx,dy=m.top+m.height/2-cy+28/640*v.height*scale;
+          canvas.style.cssText=`position:absolute;left:${cx-v.height/2}px;top:${v.top}px;width:${v.height}px;height:${v.height}px;pointer-events:none`;
+          intro.insertBefore(canvas,logo);
+          const begin=performance.now();
+          const ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
+          function draw(){
+            const ms=performance.now()-begin;
+            gl.uniform1f(t,Math.min(1,ms/850));
+            gl.uniform1f(shape,ease((ms-490)/420));
+            gl.drawArrays(gl.TRIANGLES,0,points.length/4);
+            const travel=ease((ms-910)/540);
+            canvas.style.transform=`translate(${dx*travel}px,${dy*travel}px) scale(${1+(scale-1)*travel})`;
+            if(ms<1450&&!gl.isContextLost())frame=requestAnimationFrame(draw);
+            else{canvas.remove();intro.classList.remove("morphing");releaseMorph?.()}
+          }
+          draw();
+          return true;
+        };
+      }
+      let morph,releaseMorph;
+      const deadline=setTimeout(finish,5750);
       function finish(){
         clearTimeout(deadline);
         clearTimeout(timer);
         cancelAnimationFrame(frame);
         controller.abort();
+        releaseMorph?.();
         video.pause();
         if(url)URL.revokeObjectURL(url);
         intro.remove();
@@ -776,11 +901,8 @@ body:has(#builder[open]){overflow:hidden}
         cancelAnimationFrame(frame);
         video.pause();
         if(video.currentTime>4.3){
-          // Match the bar in the final shot to the shaft at 68% of the icon.
-          const v=video.getBoundingClientRect(),m=intro.querySelector("img").getBoundingClientRect();
-          intro.style.setProperty("--dx",(-.023*v.width)+"px");
-          intro.style.setProperty("--dy",(v.top+.586*v.height-m.top-.68*m.height)+"px");
-          intro.style.setProperty("--zoom",1.24*v.width/m.width);
+          try{if(morph?.())intro.classList.add("film","morphing")}
+          catch{intro.querySelector("canvas")?.remove()}
         }
         intro.classList.add("reveal");
       }
@@ -791,12 +913,13 @@ body:has(#builder[open]){overflow:hidden}
       video.onplaying=()=>{
         if(!intro.isConnected||intro.classList.contains("reveal")){video.pause();return}
         clearTimeout(timer);
-        timer=setTimeout(reveal,Math.max(0,2650-elapsed()));
+        timer=setTimeout(reveal,Math.max(0,3000-elapsed()));
+        if(!morph)try{morph=prepareMorph()}catch{/* Logo fallback without WebGL. */}
         cancelAnimationFrame(frame);
         function sync(){
           if(video.currentTime>=4.73)return reveal();
           if(video.currentTime>=1.56 && video.playbackRate<1.6){
-            video.playbackRate=Math.min(3.65,3.17/Math.max(.1,(2640-elapsed())/1000));
+            video.playbackRate=Math.min(3.65,3.17/Math.max(.1,(2980-elapsed())/1000));
           }
           frame=requestAnimationFrame(sync);
         }
@@ -808,7 +931,7 @@ body:has(#builder[open]){overflow:hidden}
       }).then(async blob=>{
         if(!intro.isConnected||intro.classList.contains("reveal"))return;
         video.src=url=URL.createObjectURL(blob);
-        video.playbackRate=Math.min(1.55,1.56/Math.max(.1,(1500-elapsed())/1000));
+        video.playbackRate=Math.min(1.55,1.56/Math.max(.1,(1640-elapsed())/1000));
         video.volume=.42;
         video.muted=false;
         try{await video.play()}catch(error){
@@ -2748,7 +2871,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
       loop() {
         requestAnimationFrame(() => this.loop());
-        if(document.hidden || !el("stageSection").offsetHeight)return;
+        if(document.hidden || el("tygerIntro") || !el("stageSection").offsetHeight)return;
         const dt = Math.min(this.clock.getDelta(), 0.05);
 
         if (this.vizTab === "anim") {
@@ -3679,7 +3802,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     /* =========================================================================
        7. EXPOSE ACTIONS
     ========================================================================= */
-    const release=8;
+    const release=9;
     let available=0,deferred=0,checking=false,releaseStatus="";
     function showRelease(){
       el("updateNotice").hidden=p.active||available<=release||available===deferred;
