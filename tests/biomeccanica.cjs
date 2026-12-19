@@ -41,7 +41,7 @@ function check(x) {
   const traceBounds=new THREE.Box3();
   v.animPlaying=true;
   v.pathPoints=[];
-  let drawn=false, maxFlexion=0;
+  let drawn=false, maxFlexion=0, previousWheel;
   const cable=x.prop==="cable"||x.prop==="bandface";
   const firstHand=new THREE.Vector3();
   v.curVariant = x;
@@ -165,14 +165,32 @@ function check(x) {
       for(const side of ["Left","Right"]){
         pin(side+"Leg");
         const a=pos(side+"Arm"),b=pos(side+"ForeArm"),c=pos(side+"Hand");
-        if(!i)assert(Math.abs(a.z-c.z)<.005,name+" avambraccio iniziale");
+        const trunk=pos("Neck").sub(pos("Hips"));
+        const thigh=pos(side+"Leg").sub(pos(side+"UpLeg"));
+        const flexion=180-thigh.angleTo(trunk)*180/Math.PI;
+        const shoulder=b.clone().sub(a).angleTo(trunk.negate())*180/Math.PI;
+        if(i%200===0){
+          assert(Math.abs(flexion-90)<5&&Math.abs(shoulder-90)<2,name+" quadrupedia "+flexion+" "+shoulder);
+        }
+        if(i%200===110)assert(Math.abs(flexion-(x.id==="m83"?45:0))<5,name+" estensione "+flexion);
+        assert(Math.abs(c.x-(side==="Left"?.108:-.108))<.001,name+" presa");
         assert(Math.abs(c.y-.11)<.001,name+" asse della ruota");
         assert(a.clone().sub(b).angleTo(c.clone().sub(b))*180/Math.PI>175,name+" gomito");
         const angle=b.sub(a).angleTo(pos("Hips").sub(pos("Neck")))*180/Math.PI;
         maxFlexion=Math.max(angle,maxFlexion);
-        assert(angle<(x.id==="m83"?91:151),name+" escursione");
+        assert(angle<(x.id==="m83"?121:151),name+" escursione");
       }
-      assert(Math.abs(v.propRefs.bb.position.y-.11)<.001,name+" ruota sul pavimento");
+      const {bb,wheel}=v.propRefs;
+      const axle=bb.position,phase=i%200;
+      assert(wheel.visible&&Math.abs(axle.y-wheel.geometry.parameters.radiusTop)<.001&&Math.abs(axle.x)<.001,name+" asse");
+      if(previousWheel){
+        const dz=axle.z-previousWheel.z;
+        const spin=wheel.quaternion.clone().multiply(previousWheel.q.clone().invert());
+        assert(Math.abs(dz-2*Math.atan2(spin.x,spin.w)*.11)<1e-5,name+" rotolamento");
+        assert(phase>0&&phase<=103?dz>=-1e-6:dz<1e-6,name+" inversione "+phase);
+      }
+      previousWheel={z:axle.z,q:wheel.quaternion.clone()};
+      if(phase===110)assert(axle.z>(x.id==="m83"?1.10:1.45),name+" avanzamento");
     }
     if(cable){
       checked.add(x.id);
@@ -388,12 +406,23 @@ function check(x) {
     if (anim === "hip_thrust")
       pin("support", pos("LeftArm").lerp(pos("RightArm"), 0.5));
   }
-  if(anim==="roll")assert(Math.abs(maxFlexion-(x.id==="m83"?90:150))<1,name+" angolo finale "+maxFlexion);
+  if(anim==="roll")assert(Math.abs(maxFlexion-(x.id==="m83"?120:150))<1,name+" angolo finale "+maxFlexion);
   assert(drawn,name+" freccia assente");
   v.animPlaying=false;
   assert(traceBounds.getSize(new THREE.Vector3()).length()>.02,name+" traiettoria immobile");
 }
 for (const x of variants) check(x);
+// Compare the complete shortened motion to the first half of the full
+// joint excursion, independent of the time assigned to each repetition.
+for(let i=0;i<=64;i++){
+  const pose=(id,fraction)=>{
+    v.curVariant=variants.find(x=>x.id===id);
+    v.updatePropsVisibility();v.resetPose();v.pose("roll",fraction);
+    return ["LeftFoot","RightLeg","Hips","Neck","RightArm","LeftHand","RightHand"].map(pos);
+  };
+  const full=pose("m82",i/128),short=pose("m83",i/64);
+  assert(short.every((a,j)=>a.distanceTo(full[j])<1e-5),"corsa corta "+i);
+}
 for(const id of ["m84","m19","m89"]){
   const original=v.activeRight;
   v.curVariant=variants.find(x=>x.id===id);

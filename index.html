@@ -1855,8 +1855,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       m55:["P","Ponte da terra con bilanciere, confrontato con hip thrust tramite elettromiografia.",35586943],
       m69:["P","Rodrigues include il sollevamento dei talloni in piedi con manubri. Kinoshita descrive il lavoro a ginocchio esteso. Il modello mostra entrambi i lati.",38535412,38156065],
       m106:["P","Ferri-Caruana, sezione 2.3.1. Piedi paralleli alla larghezza delle spalle, ginocchia estese e mani appoggiate leggermente alla barra. Solleva entrambi i talloni dalla posizione neutra e torna a terra. Il ritmo segue la scheda.","10.3390/app15158731"],
-      m82:["D","Partenza in ginocchio con braccia verticali. Il modello arriva a circa 150° tra braccio e tronco. La figura 1 documenta posizioni statiche. Il passaggio continuo e la scelta dell’escursione sono illustrativi.","https://highfit.com.br/wp-content/uploads/2017/03/MARCHETTI2015-ABwheel.pdf#page=3",16649890],
-      m83:["D","Partenza in ginocchio con braccia verticali. Il modello arriva a circa 90° tra braccio e tronco. La figura 1 documenta posizioni statiche. Il passaggio continuo e la scelta dell’escursione sono illustrativi.","https://highfit.com.br/wp-content/uploads/2017/03/MARCHETTI2015-ABwheel.pdf#page=3",16649890],
+      m82:["P","Escamilla, figura 3C. In quadrupedia con anche e spalle flesse a circa 90°, avanza in linea retta mantenendo il tronco neutro e torna alla partenza. Il modello usa come riferimento finale la posa statica a 150° di Marchetti.","https://highfit.com.br/wp-content/uploads/2017/03/MARCHETTI2015-ABwheel.pdf#page=3",16649890],
+      m83:["D","Stessa partenza in quadrupedia e stessa linea retta di Escamilla, figura 3C. Il modello dimezza l’apertura rispetto alla corsa lunga e torna indietro. Il limite di circa 120° tra braccio e tronco è illustrativo e non è una misura degli studi.","https://highfit.com.br/wp-content/uploads/2017/03/MARCHETTI2015-ABwheel.pdf#page=3",16649890],
       m23:["P","Trazione assistita alla macchina con mani fisse. Il secondo studio misura la scapola nella versione senza assistenza. La pedana segue le ginocchia.","10.19080/JPFMTS.2018.05.555669",26383875],
       m22:["P","Presa neutra stretta e busto verticale. La figura 2e usa la distanza tra gli acromion. Il modello la stima dai centri delle spalle.",40981044,24245055],
       m10:["P","Remata con manubri, variante B/AD con gomiti vicini al busto. García-Jaén e colleghi indicano 45° nella descrizione generale e 47° nel metodo a pagina 1873. Il modello segue il metodo. Lo studio misura attività muscolare.","10.7752/jpes.2021.04236",38689579,40728831,23900903],
@@ -2184,7 +2184,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       button.setAttribute("aria-label","Fonti per "+variant.name);
     }
     function movementTiming({id,name="",anim="",cue=""},period){
-        const lowerFirst=["rdl","squat","lunge","pressa"].includes(anim)&&!name.includes("Step-Up")||
+        const lowerFirst=["rdl","squat","lunge","pressa","roll"].includes(anim)&&!name.includes("Step-Up")||
           /Nordic|Push-Up|Estensioni/.test(name);
         const hold=Number(cue.match(/(\d+(?:,\d+)?)s\b/)?.[1]?.replace(",",".")||0);
         const peak=name.includes("Isometrico")?.62:hold?Math.min(.46,hold/period):.08;
@@ -2725,6 +2725,14 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         this.propsGroup.add(hack,band);
         const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.11,.11,.064,32),accentMat);
         wheel.rotation.z=Math.PI/2;bb.add(wheel);
+        for(const side of [-1,1]){
+          const rim=new THREE.Mesh(new THREE.CylinderGeometry(.094,.094,.005,32),darkMetal);
+          rim.position.y=side*.033;wheel.add(rim);
+          const spoke=new THREE.Mesh(new THREE.BoxGeometry(.152,.006,.012),trim);
+          spoke.position.y=side*.036;wheel.add(spoke);
+          const mark=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.008,16),accentMat);
+          mark.position.set(.075,side*.037,0);wheel.add(mark);
+        }
         const step=new THREE.Group();
         const deck=new THREE.Mesh(new THREE.BoxGeometry(.78,.045,.38),padMat);
         deck.position.set(0,.1775,.30);
@@ -2944,10 +2952,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             else arm(s,k*.074,-.522*Math.cos(a),.522*Math.sin(a),vec(k,0,-1));
           });
         }else if(anim==="roll"){
-          // Marchetti et al. Fig. 1. Rotate the knee–axle vector as a
-          // rigid unit until the axle is one wheel radius above the floor.
-          // Offset accounts for the neck–hip axis and the narrow grip.
-          const angle=(57+(name.includes("corta")?35:95)*v)*rad;
+          // Escamilla et al., Fig. 3C. Flex hips in quadruped, then extend.
+          // Solve trunk pitch about the knee to keep the axle on the floor.
+          const reachFraction=this.curVariant.id==="m83"?.5*v:v;
+          const flex=90*(1-reachFraction);
+          both(s=>rot(s+"UpLeg",-flex));
+          const angle=(92+60*reachFraction)*rad;
           const knee=point("LeftLeg"),shoulder=point("LeftArm");
           const length=Math.sqrt((upper+fore-.00011)**2-(shoulder.x-.108)**2);
           const y=shoulder.y-knee.y-length*Math.cos(angle);
@@ -2955,7 +2965,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           const distance=Math.hypot(y,z),rise=.11-.082;
           const lean=(Math.acos(rise/distance)-Math.atan2(z,y))/rad;
           hip(0,0,lean);
-          both(s=>rot(s+"Leg",90-lean-4.66));
+          both(s=>rot(s+"Leg",90-lean+flex-4.66));
           pin("LeftLeg",vec(.36*1.78/6.58618,.082,0));
           both((s,k)=>{
             pitch(s+"Foot",165);
@@ -3399,6 +3409,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         const lower=["jump","approach","pogo","pressa","squat","lunge","calf","calfseat","rdl","leg_curl","seatedcurl","hip_thrust","carry","back_ext"].includes(this.curVariant.anim);
         const side=this.guideSide();
         const limb=(lower?["UpLeg","Leg","Foot"]:["Arm","ForeArm","Hand"]).map(key=>point(side+key));
+        if(this.curVariant.anim==="roll"){
+          lines.push([hips,point(side+"Leg"),point(side+"Foot")]);
+        }
         lines.push(limb);
         const axes=lines.map(pathOf).join(" ");
         for(const id of ["axisBorder","axisGuide"])el(id).setAttribute("d",axes);
@@ -3523,6 +3536,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           }
           if (this.propRefs.bb.visible) {
             this.propRefs.bb.position.copy(_vA).lerp(_vB,.5);
+            if(refs.wheel.visible)refs.wheel.rotation.x=refs.bb.position.z/.11;
             if(this.assist.visible)this.propRefs.bb.position.y+=.019;
           }
           for(let i=0;i<2;i++){
@@ -3846,7 +3860,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             this.camera.position.set(...(variant.id==="m105"?[1.15,1.65,-2.14]:[2.48,1.36,-.97]));
           }
           if(variant.anim==="overhead")this.controls.target.y=1.04;
-          if(variant.anim==="roll"){this.controls.target.set(0,.45,.60);this.camera.position.set(2.67,.95,1.03)}
+          if(variant.anim==="roll"){this.controls.target.set(0,.38,.50);this.camera.position.set(2.76,1.64,.86)}
           if(variant.id==="m37"){this.controls.target.set(0,.58,-.16);this.camera.position.set(2.78,1.22,-1.02)}
           if(variant.anim==="calf"){this.controls.target.set(0,.91,.06);this.camera.position.set(2.42,1.35,2.38)}
           if(variant.anim==="calfseat"){this.controls.target.set(0,.64,.19);this.camera.position.set(2.18,1.02,1.21)}
@@ -4617,7 +4631,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           if(time>=turn*p.period&&time<Math.min(p.period-.85,v.name.includes("dinamico")?(turn+ascent)*p.period:Infinity)){
             p.turn=n;
             speakIT(v.name.includes("Step-Up")?"Scendi":v.name.includes("dinamico")?"Spingi":
-              lowerFirst&&!/Nordic|Push-Up|Estensioni/.test(v.name)?"Risali":"Ritorna");
+              lowerFirst&&v.anim!=="roll"&&!/Nordic|Push-Up|Estensioni/.test(v.name)?"Risali":"Ritorna");
           }
         }
         if(r.hold && p.last!==left){
@@ -5206,7 +5220,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     /* =========================================================================
        7. EXPOSE ACTIONS
     ========================================================================= */
-    const release=29;
+    const release=30;
     let available=0,deferred=0,checking=false,releaseStatus="";
     function showRelease(){
       el("updateNotice").hidden=p.active||available<=release||available===deferred;

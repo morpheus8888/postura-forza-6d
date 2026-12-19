@@ -40,7 +40,9 @@ Il [registro delle fonti](fonti-esercizi.md) distingue studi biomeccanici, proto
 
 ## Ruota addominale
 
-Il modello parte con le mani sotto le spalle. I controlli misurano entrambi i lati, l’angolo del gomito sopra 175°, il centro della ruota a 11 cm dal suolo e le ginocchia ferme. Il massimo tra omero e asse collo–bacino è 90° nella corsa corta e 150° in quella lunga, con tolleranza di 1°. Questi controlli confrontano la geometria con posizioni della [figura 1 di Marchetti e colleghi](https://highfit.com.br/wp-content/uploads/2017/03/MARCHETTI2015-ABwheel.pdf#page=3). Lo studio valuta contrazioni isometriche. Il percorso intermedio è calcolato sul modello.
+La partenza e il ritorno in quadrupedia, con circa 90° di flessione di anche e spalle, seguono il protocollo Power Wheel di [Escamilla et al., figura 3C](https://pubmed.ncbi.nlm.nih.gov/16649890/). Il busto resta rigido mentre l’anca si estende. Per la corsa lunga il modello usa come riferimento finale la posizione statica a 150° tra omero e tronco della [figura 1 di Marchetti et al.](https://highfit.com.br/wp-content/uploads/2017/03/MARCHETTI2015-ABwheel.pdf#page=3). Nella variante breve l’apertura viene dimezzata, fino a circa 120°. Questo limite è una scelta grafica.
+
+Il test misura le due anche e le spalle, le ginocchia ferme, i gomiti estesi oltre 175° e il percorso rettilineo dell’asse a 11 cm dal pavimento. A ogni intervallo confronta lo spostamento con il raggio moltiplicato per l’angolo di rotazione in radianti. Confronta inoltre 65 pose della variante breve con la prima metà dell’apertura della variante lunga.
 
 ## Cavi, corde e barre
 
