@@ -15,15 +15,20 @@ const assert=require("node:assert/strict");
         const intro=document.querySelector("#tygerIntro");
         if(intro){
           marks.start??=performance.now();
-          if(intro.querySelector("canvas"))marks.morph??=performance.now();
+          if(intro.querySelector("canvas")){
+            const video=intro.querySelector("video");
+            marks.atEnd??=video.ended && Math.abs(video.duration-video.currentTime)<.001;
+            marks.morph??=performance.now();
+          }
           else if(marks.morph)marks.logo??=performance.now();
         }else if(marks.start)marks.end??=performance.now();
       }).observe(document,{subtree:true,childList:true});
     });
     await page.goto(process.argv[2]||"http://127.0.0.1:8397/",{waitUntil:"domcontentloaded"});
     await page.waitForFunction(()=>marks.end);
-    const {start,morph,logo,end}=await page.evaluate(()=>marks);
+    const {start,morph,logo,end,atEnd}=await page.evaluate(()=>marks);
     console.log("Intro in ms", {video:morph-start,transition:logo-morph,logo:end-logo,total:end-start});
+    assert.equal(atEnd,true,"La trasformazione deve partire dal fotogramma finale");
     assert(morph>start&&logo>morph&&end-logo>500&&end-start<6000);
     await page.reload({waitUntil:"domcontentloaded"});
     await page.locator("#tygerIntro").click();

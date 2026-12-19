@@ -205,6 +205,6 @@ In **Impostazioni** trovi la versione installata e **Verifica aggiornamenti**. T
 
 ### Intro di avvio
 
-All’apertura TygerGym riproduce `tyger-bite.webm` e passa al logo al morso del bilanciere. La tigre disegnata riprende la posa del video, alza la testa e serra le fauci sul bilanciere. Poi il marchio si riduce. [Anteprima a metà velocità](docs/logo-animato.mp4). L’intro dura circa 5,8 secondi, con un limite di 5,9 secondi. Senza WebGL viene mostrato il logo con una dissolvenza. Se il browser blocca il suono automatico, il video parte silenzioso. Tocca per saltare. Con movimento ridotto l’app si apre direttamente. Se il filmato tarda o manca, compare il logo. Il video viene memorizzato dopo una riproduzione con il service worker attivo.
+All’apertura TygerGym riproduce `tyger-bite.webm` e passa al logo al morso del bilanciere. Al termine del video lo shader ricava il primo disegno direttamente dai pixel dell’ultimo fotogramma, isolando la testa e il bilanciere. Il disegno assume poi la forma del logo e si riduce. [Anteprima a metà velocità](docs/logo-animato.mp4?v=12). L’intro dura circa 5,8 secondi, con un limite di 5,9 secondi. Senza WebGL viene mostrato il logo con una dissolvenza. Se il browser blocca il suono automatico, il video parte silenzioso. Tocca per saltare. Con movimento ridotto l’app si apre direttamente. Se il filmato tarda o manca, compare il logo. Il video viene memorizzato dopo una riproduzione con il service worker attivo.
 
 [Funzionalità da sviluppare](docs/da-fare.md)

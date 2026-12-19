@@ -775,70 +775,60 @@ body:has(#builder[open]){overflow:hidden}
         shader(gl.VERTEX_SHADER,`
           attribute vec4 pair;
           uniform float shape;
-          uniform float beat;
-          float pulse(float a,float b,float c){
-            return smoothstep(a,b,beat)*(1.-smoothstep(b,c,beat));
-          }
-          float local(vec2 v){return exp(-dot(v,v));}
           varying vec2 shot, art;
           void main(){
             shot=pair.xy/vec2(360.,640.);
             art=pair.zw/512.;
             vec2 pos=mix(pair.xy,vec2(168.,292.)+(pair.zw-256.)*.9,shape);
-            // Pose the illustrated head after the fur has turned to ink.
-            // Signed distances are in the original 512 px artwork.
-            float x=pair.z-256.,u=abs(x),y=pair.w;
-            float lift=pulse(.58,1.05,1.49);
-            float snarl=pulse(.61,.91,1.15);
-            float clampJaw=pulse(.92,1.09,1.32);
-            float eye=local((vec2(u,y)-vec2(51.,211.))/vec2(36.,23.));
-            float ear=local((vec2(u,y)-vec2(122.,104.))/vec2(52.,54.));
-            float jaws=1.-smoothstep(39.,92.,u);
-            float cheeks=local((vec2(u,y)-vec2(99.,270.))/vec2(60.,68.));
-            float blink=pulse(.77,.94,1.12);
-            float flick=pulse(.60,.88,1.22);
-            pos.y-=lift*24.;
-            pos.x+=sign(x)*(ear*flick*17.+cheeks*snarl*12.);
-            pos.y+=ear*(flick*22.-clampJaw*13.);
-            pos.y-=eye*((y-211.)*.90*blink+5.*clampJaw);
-            // Upper lip lifts, lower jaw drops, teeth close around the bar.
-            float opening=smoothstep(316.,363.,y)*2.-1.;
-            pos.y+=jaws*opening*(snarl*15.-clampJaw*4.)*smoothstep(192.,300.,y);
-            float weights=smoothstep(35.,160.,u)*smoothstep(244.,319.,y);
-            pos.y+=weights*(lift*13.+clampJaw*12.-pulse(1.09,1.24,1.44)*8.);
             gl_Position=vec4((pos-vec2(168.,320.))/vec2(320.,-320.),0.,1.);
           }`);
         shader(gl.FRAGMENT_SHADER,`
           precision highp float;
           varying vec2 shot,art;
-          uniform sampler2D film,logo,cutout;
+          uniform sampler2D film,logo,cutout,profile;
           uniform float t, disk;
           void main(){
             vec3 fur=texture2D(film,shot).rgb;
             vec3 mark=texture2D(logo,art).rgb;
-            vec2 q=vec2(abs(art.x-.5),art.y);
-            float eye=length((q-vec2(.1,.412))*vec2(1.,1.4));
+
             float inside=step(0.,shot.x)*step(shot.x,1.)*step(0.,shot.y)*step(shot.y,1.);
             float silhouette=texture2D(cutout,art).r;
-            // Keep the irises warm. Compress the fur into ink before the drawn
-            // stripes replace it, travelling from both eyes to jaw and weights.
+            // Phase 1 uses only the filmed pixels and their own silhouette.
+            // No target art contributes until the illustrated pose is held.
             float gray=dot(fur,vec3(.299,.587,.114));
-            float distanceFromEyes=length((q-vec2(.1,.412))*vec2(.95,1.08));
-            float front=distanceFromEyes+.032*(gray-.5);
-            float ink=smoothstep(.01,.34,t)*smoothstep(.012,.036,eye);
-            vec3 etched=vec3(smoothstep(.20,.66,gray));
-            fur=mix(fur,etched,ink);
-            float jaw=smoothstep(.565,.643,art.y);
-            float bite=smoothstep(.405,.50,t-.035*q.x);
-            float draw=mix(smoothstep(.13,.295,t-front*.84),bite,jaw);
-            float head=1.-smoothstep(.27,.38,length((art-vec2(.5,.46))*vec2(1.05,1.)));
-            float bar=1.-smoothstep(.02,.062,abs(art.y-.67));
-            float focus=mix(max(head,bar),silhouette,smoothstep(.19,.57,t));
-            float bg=1.-smoothstep(.015,.43,t);
-            // Hide the old whiskers and bar as each corresponding stroke settles.
-            vec3 color=mix(fur,mark,draw);
-            color*=1.-draw*(1.-smoothstep(.5,.99,silhouette));
-            float alpha=mix(inside*mix(bg,1.,focus),silhouette,max(draw,smoothstep(.43,.69,t)));
+            float mask=texture2D(profile,shot).r;
+            float ink=smoothstep(.03,.31,t);
+            vec2 pixel=1./vec2(540.,960.);
+            vec3 soft=(texture2D(film,shot+pixel*2.).rgb+
+                       texture2D(film,shot-pixel*2.).rgb+
+                       texture2D(film,shot+vec2(-2.,2.)*pixel).rgb+
+                       texture2D(film,shot+vec2(2.,-2.)*pixel).rgb)*.25;
+            float tone=gray+.85*(gray-dot(soft,vec3(.299,.587,.114)));
+            vec2 pt=shot*vec2(540.,960.);
+            float pupil=length((vec2(abs(pt.x-252.),pt.y)-vec2(80.,400.))/vec2(18.,13.));
+            float mouth=smoothstep(565.,580.,pt.y)*(1.-smoothstep(600.,620.,pt.y));
+            float ivory=1.-smoothstep(52.,70.,abs(pt.x-252.));
+            float level=.438-.19*mouth*ivory;
+            vec3 printColor=vec3(smoothstep(level-.105,level+.095,tone));
+            printColor=mix(printColor,vec3(1.,.62,.08)*smoothstep(.022,.14,gray),1.-smoothstep(.62,1.,pupil));
+            vec3 drawing=mix(fur,printColor,ink);
+            float alpha=inside*mix(1.,mask,smoothstep(.01,.30,t));
+            vec3 color=drawing;
+            if(t>.42){
+              // Move the etched features with the mesh. Replace ink at its
+              // moving boundary, avoiding two sets of translucent stripes.
+              float progress=smoothstep(.42,.99,t);
+              float field=mix(printColor.r,mark.r,progress);
+              float stroke=smoothstep(.37,.63,field);
+              float tint=max(mark.r-mark.b,printColor.r-printColor.b);
+              float edge=smoothstep(0.,.26,progress)*(1.-smoothstep(.74,1.,progress));
+              // Surfaces present in just one outline fade to transparent,
+              // never through the white background of the icon.
+              float a=alpha*(1.-progress),b=silhouette*progress;
+              vec3 pigment=(drawing*a+mark*b)/max(a+b,.0001);
+              color=mix(pigment,vec3(stroke),edge*(1.-tint)*alpha*silhouette);
+              alpha=a+b;
+            }
             // Grow the disk behind the isolated artwork only during pullback.
             float r=length((gl_FragCoord.xy-vec2(360.,391.5))/518.4);
             float radius=.17+.33*smoothstep(.0,1.,disk);
@@ -853,16 +843,16 @@ body:has(#builder[open]){overflow:hidden}
         // cheeks, ears and ends of the bar. The bar offsets follow the bend in the artwork.
         const rows=[
           [-120,-50,24,52,94,135,171,226],
-          [78,116,24,54,94,139,174,226],
-          [116,151,23,49,86,129,170,226],
+          [78,105,24,54,94,146,174,226],
+          [116,139,23,49,86,141,170,226],
           [169,219,25,57,99,137,172,226],
-          [211,270,24,54,95,134,168,226],
+          [211,266,24,54,95,134,168,226],
           [244,308,22,51,91,133,170,226],
-          [280,346,21,46,84,127,164,226],
-          [302,359,21,49,85,125,161,226],
-          [340,376,25,51,91,129,163,226],
+          [280,356,21,46,84,127,164,226],
+          [302,365,21,49,85,125,161,226],
+          [340,374,25,51,91,129,163,226],
           [366,403,26,52,93,131,166,226],
-          [430,437,24,54,96,134,171,226],
+          [430,423,24,54,96,134,171,226],
           [550,580,26,53,97,135,171,226],
           [680,710,26,53,97,135,171,226]
         ];
@@ -893,7 +883,7 @@ body:has(#builder[open]){overflow:hidden}
         const a=gl.getAttribLocation(program,"pair");
         gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,4,gl.FLOAT,false,0,0);
         const t=gl.getUniformLocation(program,"t"),shape=gl.getUniformLocation(program,"shape");
-        const beat=gl.getUniformLocation(program,"beat"),disk=gl.getUniformLocation(program,"disk");
+        const disk=gl.getUniformLocation(program,"disk");
         function texture(unit,name,source){
           gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
           for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);
@@ -930,6 +920,13 @@ body:has(#builder[open]){overflow:hidden}
         function bindArtwork(){
           texture(1,"logo",logo);
           texture(2,"cutout",silhouette());
+          // Outline traced in source pixels from frame 123 of tyger-bite.webm.
+          const matte=document.createElement("canvas");
+          matte.width=540;matte.height=960;
+          const brush=matte.getContext("2d");
+          brush.fillStyle="white";
+          brush.fill(new Path2D("M0 543 H158 Q131 524 136 497 Q37 488 36 400 Q33 314 108 247 Q15 240 34 167 Q39 148 79 174 L147 197 Q250 138 360 197 L455 157 Q489 145 471 214 Q461 240 400 251 Q476 329 467 412 Q456 479 368 496 Q366 522 345 543 H540 V581 H309 Q306 623 255 628 Q198 625 193 581 H0 Z"));
+          texture(3,"profile",matte);
           ready=true;
         }
         if(logo.naturalWidth)bindArtwork();
@@ -947,10 +944,9 @@ body:has(#builder[open]){overflow:hidden}
           const ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
           function draw(){
             const ms=performance.now()-begin;
-            gl.uniform1f(t,Math.min(1,ms/860));
-            gl.uniform1f(beat,ms/1000);
+            gl.uniform1f(t,Math.min(1,ms/1370));
             gl.uniform1f(disk,ease((ms-1320)/440));
-            gl.uniform1f(shape,ease((ms-700)/690));
+            gl.uniform1f(shape,ease((ms-560)/805));
             gl.drawArrays(gl.TRIANGLES,0,points.length/4);
             const travel=ease((ms-1290)/600);
             canvas.style.transform=`translate(${dx*travel}px,${dy*travel}px) scale(${1+(scale-1)*travel})`;
@@ -978,7 +974,7 @@ body:has(#builder[open]){overflow:hidden}
         clearTimeout(timer);
         cancelAnimationFrame(frame);
         video.pause();
-        if(video.currentTime>4.3){
+        if(video.ended){
           try{if(morph?.())intro.classList.add("film","morphing")}
           catch{intro.querySelector("canvas")?.remove()}
         }
@@ -991,13 +987,12 @@ body:has(#builder[open]){overflow:hidden}
       video.onplaying=()=>{
         if(!intro.isConnected||intro.classList.contains("reveal")){video.pause();return}
         clearTimeout(timer);
-        timer=setTimeout(reveal,Math.max(0,2890-elapsed()));
+        timer=setTimeout(reveal,Math.max(0,3150-elapsed()));
         if(!morph)try{morph=prepareMorph()}catch{/* Logo fallback without WebGL. */}
         cancelAnimationFrame(frame);
         function sync(){
-          if(video.currentTime>=4.73)return reveal();
-          if(video.currentTime>=1.56 && video.playbackRate<1.6){
-            video.playbackRate=Math.min(3.65,3.17/Math.max(.1,(2860-elapsed())/1000));
+          if(Number.isFinite(video.duration)&&video.currentTime>=1.56 && video.playbackRate<1.6){
+            video.playbackRate=Math.min(4,(video.duration-video.currentTime)/Math.max(.1,(2830-elapsed())/1000));
           }
           frame=requestAnimationFrame(sync);
         }
@@ -1009,7 +1004,7 @@ body:has(#builder[open]){overflow:hidden}
       }).then(async blob=>{
         if(!intro.isConnected||intro.classList.contains("reveal"))return;
         video.src=url=URL.createObjectURL(blob);
-        video.playbackRate=Math.min(1.55,1.56/Math.max(.1,(1640-elapsed())/1000));
+        video.playbackRate=Math.min(1.55,1.56/Math.max(.1,(1480-elapsed())/1000));
         video.volume=.42;
         video.muted=false;
         try{await video.play()}catch(error){
@@ -3878,7 +3873,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     /* =========================================================================
        7. EXPOSE ACTIONS
     ========================================================================= */
-    const release=11;
+    const release=12;
     let available=0,deferred=0,checking=false,releaseStatus="";
     function showRelease(){
       el("updateNotice").hidden=p.active||available<=release||available===deferred;
