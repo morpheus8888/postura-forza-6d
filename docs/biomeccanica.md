@@ -44,8 +44,9 @@ Il modello parte con le mani sotto le spalle. I controlli misurano entrambi i la
 
 ## Cavi, corde e barre
 
-Con `MUSCLES_GLB` impostato, il test campiona 33 istanti per ciascuna delle 12 varianti. Confronta gli assi dei tratti visibili con i triangoli della superficie anatomica e della testa. Sul tratto libero verifica anche lo spessore con un cilindro a estremità arrotondate. Dove il segmento termina nel pugno, gli ultimi 55 mm ricadono nell’area della presa e si verifica solo l’asse. Per le trazioni la barra è suddivisa in tre segmenti alle due impugnature.
+Con `MUSCLES_GLB` impostato, il test campiona 33 istanti per ciascuna delle 12 varianti e ripete il controllo sul lato opposto per le alzate laterali al cavo. Confronta gli assi dei tratti visibili con i triangoli della superficie anatomica e della testa. Sul tratto libero verifica anche lo spessore con un cilindro a estremità arrotondate. Dove il segmento termina nel pugno, gli ultimi 55 mm ricadono nell’area della presa e si verifica solo l’asse. Per le trazioni la barra è suddivisa in tre segmenti alle due impugnature.
 
+- Le alzate in piedi al cavo e con manubrio seguono la [figura 2 di Larsen et al.](https://doi.org/10.3389/fphys.2025.1611468). Un braccio sale nel piano frontale dal fianco fino a 90° con il gomito esteso. Il test controlla la mano ferma, la presa e la traccia durante i cambi di lato. Il ritmo e la dose seguono la scheda. La versione da seduti resta bilaterale.
 - Le alzate laterali agganciano il cavo all’estremità anteriore della presa. Nelle extrarotazioni l’aggancio è sopra il pugno.
 - Nel pushdown la stazione è più distante e il gomito rimane fermo poco davanti al fianco.
 - Nel pulley largo la barra si arresta davanti al torace. Nelle trazioni assistite la barra è fissa e il supporto segue le ginocchia. L’altezza del mento è stimata dal profilo della testa.

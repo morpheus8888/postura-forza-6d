@@ -94,7 +94,10 @@ function check(x) {
       }
     }
     if(x.id==="m19"||x.id==="m84"){
-      for(const side of ["Left","Right"]){
+      pin("RightHand");
+      assert.equal(v.guideSide(),"Left");
+      if(x.id==="m19")assert(v.propRefs.dbL.visible&&!v.propRefs.dbR.visible);
+      for(const side of ["Left"]){
         const arm=pos(side+"Hand").sub(pos(side+"Arm"));
         const elbow=pos(side+"ForeArm");
         assert(Math.abs(arm.z)<.001&&arm.y<.001,name+" piano frontale");
@@ -191,6 +194,11 @@ function check(x) {
         for(const [j,{line,handle,wheel,column,wrapped,feedLine}] of stations.entries()){
           const h=pos(j?"RightHand":"LeftHand");
           const origin=wheel.position.clone().add(column.position);
+          if(x.id==="m84"&&j){
+            assert(!handle.visible&&!column.visible&&!line.visible&&!wrapped.visible&&!feedLine.visible,name);
+            continue;
+          }
+          assert(handle.visible,name);
           assert(h.distanceTo(handle.position)<1e-5,name+" impugnatura");
           if(bar.visible){
             assert(end(bar,j?1:-1).distanceTo(h)<1e-5,name+" barra");
@@ -259,7 +267,7 @@ function check(x) {
       const r = v.propRefs,
         db = j ? r.dbR : r.dbL;
       const closed =
-        db.visible || r.bb.visible || r.grips.visible || r.goblet.visible || r.cableCol.visible;
+        db.visible || r.bb.visible || r.grips.visible || r.goblet.visible || (r.cableCol.visible&&(x.id!=="m84"||!j));
       assert.equal(hand.visible, closed, name + " presa");
       if (!closed) continue;
       if (i)
@@ -381,13 +389,42 @@ function check(x) {
   assert(traceBounds.getSize(new THREE.Vector3()).length()>.02,name+" traiettoria immobile");
 }
 for (const x of variants) check(x);
+for(const id of ["m84","m19"]){
+  const original=v.activeRight;
+  v.curVariant=variants.find(x=>x.id===id);
+  for(const right of [true,false,true]){
+    v.activeRight=()=>right;
+    v.updatePropsVisibility();
+    const side=right?"Right":"Left",idle=right?"Left":"Right";
+    let rest;
+    for(let i=0;i<=200;i++){
+      v.animTime=7.2*i/200;v.animateRig(0);
+      assert.equal(v.traceJoint(),v.bones["mixamorig"+side+"Hand"]);
+      const hand=pos(side+"Hand"),fixed=pos(idle+"Hand");
+      rest??=fixed;
+      assert(rest.distanceTo(fixed)<.001);
+      if(i===(id==="m19"?108:90))assert(Math.abs(hand.y-pos(side+"Arm").y)<.002);
+      if(id==="m19"){
+        assert.equal(v.propRefs.dbR.visible,right);
+        assert.equal(v.propRefs.dbL.visible,!right);
+      }else for(const station of v.cables.stations){
+        const active=right===(station.sign<0);
+        for(const mesh of ["line","column","wrapped","handle","feedLine"])assert.equal(station[mesh].visible,active);
+        if(active)assert(station.handle.position.distanceTo(hand)<.001);
+      }
+    }
+  }
+  v.activeRight=original;
+}
 assert.equal(checked.size,12);
 console.log("OK · 54 riferimenti, 12 varianti con cavo, elastico o trazioni assistite");
 function verifyProjection(){
   const target=new THREE.Vector3();
   v.controls={target,update(){v.camera.lookAt(target);v.camera.updateMatrixWorld()}};
   let views=0;
-  for(const x of variants){
+  const original=v.activeRight;
+  for(const x of variants)for(const right of (["m19","m84"].includes(x.id)?[true,false]:[false])){
+    v.activeRight=()=>right;
     v.curVariant=x;v.updatePropsVisibility();v.frameExercise(x);
     v.animPlaying=true;
     v.pathKey=null;v.animTime=0;v.animateRig(0);
@@ -414,8 +451,9 @@ function verifyProjection(){
       views++;
     }
   }
-  assert.equal(views,201);
-  console.log("OK · 67 voci × 3 formati, limiti della traccia e proporzioni del dettaglio");
+  v.activeRight=original;
+  assert.equal(views,219);
+  console.log("OK · 67 voci e lato opposto per le 6 alzate × 3 formati, limiti della traccia e proporzioni del dettaglio");
   v.controls=null;v.animPlaying=false;
 }
 verifyProjection();
@@ -563,6 +601,9 @@ if (process.env.MUSCLES_GLB)
     for(const x of variants){
       if(!["cable","bandface"].includes(x.prop)||checkedLines.has(x.id))continue;
       checkedLines.add(x.id);
+      const original=v.activeRight;
+      for(const right of (x.id==="m84"?[false,true]:[false])){
+      v.activeRight=()=>right;
       v.curVariant=x;v.updatePropsVisibility();
       const {stations,main,bar}=v.cables;
       const head=v.bones.mixamorigNeck.children.find(c=>c.isMesh);
@@ -629,9 +670,11 @@ if (process.env.MUSCLES_GLB)
         }
       }
       assert.deepEqual([...errors].slice(0,5),[],x.name+" intersezioni "+[...errors].slice(0,5));
+      }
+      v.activeRight=original;
     }
     assert.equal(checkedLines.size,12);
-    console.log("OK · 12 varianti × 33 pose, cavi e barre rispetto al corpo e alla testa");
+    console.log("OK · 12 varianti e lato opposto al cavo × 33 pose, cavi e barre rispetto al corpo e alla testa");
     for (const x of variants) {
       v.curVariant = x;
       v.updatePropsVisibility();
