@@ -588,6 +588,10 @@ body.home #timerDock{padding:calc(16px + env(safe-area-inset-top)) 20px 14px}
 .live #timerDock{padding-top:calc(14px + env(safe-area-inset-top))}
 .live #digits{letter-spacing:-.06em;font-weight:720}
 .live #counter{font-weight:750}
+.live #digits.freeTarget{font-size:min(15vw,9dvh,78px);color:var(--lime)}
+.live #transport:has(.freeAction) #pause{background:var(--surface-2);color:var(--ink)}
+.live #digits.freeTarget.longTarget{font-size:min(12vw,8dvh,68px)}
+.live #next.freeAction{background:var(--lime);color:#15200a;font-weight:800}
 .live .viewport-box{background:radial-gradient(ellipse at center,#39443f,#1a2220 60%,#111415 75%)}
 .live #position{font-size:12px}
 .live #move{font-weight:780;letter-spacing:-.03em}
@@ -719,9 +723,39 @@ body:has(#builder[open]){overflow:hidden}
 #builder footer button{white-space:nowrap;min-height:44px}
 @media(max-width:600px){#builder{height:100dvh;border:0;border-radius:0}#builder header{padding-top:max(8px,env(safe-area-inset-top))}}
 @media(max-height:500px){#builder header,#builder footer{padding-block:3px}#buildDays{margin:0}#buildDays b{display:inline;margin-left:4px}}
+#builder button.editDose{flex:1;min-width:0;text-align:left;line-height:1.45;font-size:13px;font-weight:700;padding:5px 0}
+#builder .editDose em{color:var(--lime);font-style:normal;font-weight:650;font-size:12px}
+#weekEditor{margin:auto;padding:0;width:min(96vw,470px);max-width:100%;max-height:94dvh;border:1px solid var(--border-strong);border-radius:20px;background:var(--bg);color:var(--ink);overscroll-behavior:contain}
+#weekEditor::backdrop{background:#050707de}
+#weekForm{padding:14px clamp(10px,4vw,22px) 20px}
+#weekDay{font-size:13px;color:var(--lime)}
+#weekForm h2{margin:0 0 8px;line-height:1.18;font-size:22px}
+#weekForm p{font-size:13px;line-height:1.5;color:var(--muted);margin:10px 0 14px}
+#weekForm button{min-height:44px}
+#weekForm .dismissWeek,#weekForm .autoWeek{border:0;background:transparent;color:var(--ink);cursor:pointer;font-size:24px;width:40px;padding:0}
+#weekForm .autoWeek{font-size:21px;color:var(--muted)}
+#weekRows>div{display:grid;grid-template-columns:32px 1fr 1.48fr 1.2fr 38px;align-items:center;gap:5px;padding:6px 0}
+#weekRows>div:first-child{color:var(--muted);font-size:11px;text-align:center;font-weight:700}
+#weekRows b{text-align:center;font-size:14px}
+#weekRows [aria-current=true] b{color:var(--lime)}
+#weekRows input{min-width:0;width:100%;background:var(--surface);border:1px solid var(--border-strong);color:var(--lime);font:700 16px Manrope,system-ui,sans-serif;text-align:center;border-radius:10px;height:44px;padding:0 2px;font-variant-numeric:tabular-nums}
+#weekRows input::placeholder{color:#b4bdc0;opacity:1;font-weight:500}
+#weekRows input:focus{outline:2px solid var(--lime)}
+#weekRows input:invalid{border-color:#ff907e}
 </style>
 </head>
 <body>
+<dialog id="weekEditor" aria-labelledby="weekName">
+  <form id="weekForm">
+    <div class="flex-between"><b id="weekDay"></b><button type="button" class="dismissWeek" aria-label="Annulla modifiche alle settimane" onclick="this.closest('dialog').close()">×</button></div>
+    <h2 id="weekName"></h2>
+    <p id="weekUnits"></p>
+    <div id="weekRows"></div>
+    <p>Recupero in secondi tra le serie. Lascia vuoto per usare il valore automatico in grigio.</p>
+    <button class="btn btn-ghost btn-full" type="reset">Ripristina le 4 settimane</button>
+    <button class="btn btn-primary btn-full mt-2">Applica alla scheda</button>
+  </form>
+</dialog>
 <dialog id="builder" aria-labelledby="builderTitle">
   <header>
     <div class="flex-between"><h2 id="builderTitle">La mia scheda</h2><button aria-label="Chiudi senza salvare" onclick="this.closest('dialog').close()">×</button></div>
@@ -1332,7 +1366,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </section>
 <form id="result" hidden>
   <div class="topline"><b>Risultati</b><button type="button" id="later">Più tardi</button></div>
-  <strong id="resultTitle"></strong>
+  <strong id="resultTitle"></strong><small id="resultTarget" class="muted"></small>
   <div class="row">
     <label>Peso · kg<input id="weight" inputmode="decimal" placeholder="Corpo libero" maxlength="7"></label>
     <label>Serie fatte<input id="sets" inputmode="numeric" required maxlength="2"></label>
@@ -3042,11 +3076,87 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       return Array.isArray(days)&&days.length===7&&days.every(ids=>Array.isArray(ids)&&
         ids.length<=6&&new Set(ids).size===ids.length&&ids.every(id=>catalog.has(id)))&&days.some(ids=>ids.length);
     }
-    function personalDay(slot,ids){
+    // Overrides follow the selected movement even when its position changes.
+    const doseKey=(day,id)=>day+":"+id;
+    const weekEditor=document.getElementById("weekEditor");
+    const weekForm=document.getElementById("weekForm");
+    let draftDoses,editingIndex;
+    function validDoseValue(field,value,timed){
+      if(field==="sets")return Number.isInteger(value)&&value>=1&&value<=30;
+      if(field==="intra")return Number.isInteger(value)&&value>=0&&value<=3600;
+      if(field!=="reps"||typeof value!=="string"||!/^\d{1,4}(-\d{1,4})?$/.test(value))return false;
+      const [min,max=min]=value.split("-").map(Number);
+      return min>=1&&min<=max&&max<=(timed?3600:999)&&(!timed||!value.includes("-"));
+    }
+    function validateDoses(doses,days,record){
+      if(!record(doses))return false;
+      return Object.entries(doses).every(([key,weeks])=>{
+        const match=/^([1-7]):(m\d+)$/.exec(key);
+        if(!match||!days?.[+match[1]-1]?.includes(match[2])||!record(weeks))return false;
+        const timed=catalog.get(match[2]).reps.mid.includes("s");
+        return Object.entries(weeks).every(([week,fields])=>/^[1-4]$/.test(week)&&record(fields)&&
+          Object.entries(fields).every(([field,value])=>validDoseValue(field,value,timed)));
+      });
+    }
+    function editDose(i){
+      editingIndex=i;
+      const day=personalDay(PLAN[editDay],draftDays[editDay],draftDoses);
+      const ex=day.exercises[i],base={...ex,doses:null};
+      const first=getExSpec(base,1),{hold,sides}=prescription(first);
+      const unit=hold?"Durata":"Ripetizioni";
+      el("weekDay").textContent=day.title.split(" — ")[0]+" · Esercizio "+(i+1);
+      el("weekName").textContent=first.variant.name;
+      el("weekUnits").textContent=unit+(sides?" per lato":"")+(hold?" in secondi.":" come numero o intervallo, ad esempio 8-10.");
+      const rows=[1,2,3,4].map(w=>{
+        const auto=getExSpec(base,w),saved=ex.doses?.[w]||{};
+        const input=(key,label,placeholder)=>`<input aria-label="${label}, settimana ${w}" data-key="${key}" name="${key}${w}"
+          inputmode="${key==="reps"&&!hold?"text":"numeric"}" autocomplete="off" placeholder="${placeholder}" value="${saved[key]??""}">`;
+        return `<div aria-current="${w===state.week}"><b>${w}</b>
+          ${input("sets","Serie",auto.sets)}
+          ${input("reps",unit,auto.reps.replace(/s|\/lato/g,""))}
+          ${input("intra","Recupero",auto.intra)}
+          <button type="button" class="autoWeek" aria-label="Ripristina settimana ${w}" title="Ripristina settimana ${w}" data-reset="${w}">↺</button></div>`;
+      });
+      el("weekRows").innerHTML=`<div><span>Sett.</span><span>Serie</span><span>${hold?"Sec.":"Rip."}</span><span>Rec. (s)</span><span>Auto</span></div>`+rows.join("");
+      weekForm.dataset.timed=String(hold);
+      weekEditor.showModal();
+      weekEditor.scrollTop=0;
+    }
+    function clearDoses(row){
+      for(const field of row.querySelectorAll("input")){
+        field.value="";
+        field.setCustomValidity("");
+      }
+    }
+    weekForm.onreset=e=>{e.preventDefault();clearDoses(weekForm)};
+    weekForm.onclick=e=>{if(e.target.dataset.reset)clearDoses(e.target.parentElement)};
+    weekForm.oninput=e=>e.target.setCustomValidity("");
+    weekForm.onsubmit=e=>{
+      e.preventDefault();
+      const timed=weekForm.dataset.timed==="true",weeks={};
+      for(const field of weekForm.querySelectorAll("input")){
+        const key=field.dataset.key,w=field.name.slice(-1);
+        const raw=field.value.trim().replace(/\s*[-–—]\s*/g,"-");
+        if(!raw)continue;
+        const value=key==="reps"?raw.replace(/\b0+(?=\d)/g,""):/^\d+$/.test(raw)?Number(raw):NaN;
+        if(!validDoseValue(key,value,timed)){
+          field.setCustomValidity(key==="sets"?"Inserisci da 1 a 30 serie.":key==="intra"?"Inserisci da 0 a 3600 secondi.":timed?"Inserisci da 1 a 3600 secondi.":"Usa un numero da 1 a 999 o un intervallo crescente, ad esempio 8-10.");
+          field.reportValidity();return;
+        }
+        (weeks[w]??={})[key]=value;
+      }
+      const key=doseKey(editDay+1,draftDays[editDay][editingIndex]);
+      if(Object.keys(weeks).length)draftDoses[key]=weeks;
+      else delete draftDoses[key];
+      weekEditor.close();
+      showBuildDay(editDay);
+      el("buildList").querySelectorAll(".editDose")[editingIndex].focus();
+    };
+    function personalDay(slot,ids,doses=state.doses){
       const firstStrength=ids.findIndex(key=>catalog.get(key).mode==="strength");
       const exercises=ids.map((id,i)=>{
         const ex=catalog.get(id);
-        return {...ex,primary:i===firstStrength};
+        return {...ex,primary:i===firstStrength,doses:doses?.[doseKey(slot.day,id)]};
       });
       const isRest=!ids.length,focus=isRest?"Riposo":"La mia scheda · "+slot.title.split(" — ")[0];
       const sessionDay=exercises.some(e=>e.mode==="plyo")?5:exercises.some(e=>e.pp==="legs")?1:2;
@@ -3063,6 +3173,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     let draftDays,editDay;
     function openBuilder(){
       if(p.active)return;
+      draftDoses=structuredClone(state.doses);
       draftDays=state.personal?structuredClone(state.personal):PLAN.map(()=>[]);
       el("buildSearch").value=el("buildFilter").value="";
       showBuildDay(state.day-1);
@@ -3070,19 +3181,19 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     }
     function showBuildDay(n){
       editDay=n;
-      const ids=draftDays[n],day=personalDay(PLAN[n],ids);
+      const ids=draftDays[n],day=personalDay(PLAN[n],ids,draftDoses);
       el("buildDays").innerHTML=PLAN.map((d,i)=>`<button aria-pressed="${i===n}" onclick="appActions.showBuildDay(${i})">${d.short}<b>${draftDays[i].length||"–"}</b></button>`).join("");
       el("buildDay").textContent=day.title.split(" — ")[0];
       el("buildCount").textContent=ids.length+" / 6 esercizi";
       el("buildList").innerHTML=day.exercises.map((ex,i)=>{
         const s=getExSpec(ex,state.week),name=s.variant.name;
-        return `<div class="buildRow"><span>${i+1}. ${name}<small>${s.sets} × ${s.reps} · recupero ${fmt(s.intra)}</small></span>
+        return `<div class="buildRow"><button class="editDose" aria-label="Programma ${name}" onclick="appActions.editDose(${i})"><span>${i+1}. ${name}</span><small>${s.sets} × ${s.reps} · recupero ${fmt(s.intra)}</small><em>${ex.doses?"Modifica":"Imposta"} 4 settimane →</em></button>
           <button aria-label="Sposta su ${name}" ${i?"":"disabled"} onclick="appActions.changeMove(${i},-1)">↑</button>
           <button aria-label="Sposta giù ${name}" ${i+1<ids.length?"":"disabled"} onclick="appActions.changeMove(${i},1)">↓</button>
           <button aria-label="Rimuovi ${name}" onclick="appActions.changeMove(${i},0)">×</button></div>`;
       }).join("");
       el("buildHint").textContent=ids.length?
-        "Sett. "+state.week+" · "+plannedMinutes(day,state.week)+" min con riscaldamento e "+day.cardio.title.toLowerCase()+". Serie e recuperi seguono il ciclo di 4 settimane.":
+        "Sett. "+state.week+" · "+plannedMinutes(day,state.week)+" min con riscaldamento e "+day.cardio.title.toLowerCase()+". Tocca un esercizio per impostare le 4 settimane.":
         "Aggiungi gli esercizi nell’ordine desiderato. I giorni vuoti restano di riposo.";
       const count=draftDays.filter(a=>a.length).length;
       if(ids.length===6)el("buildHint").textContent+=" Per aggiungere un altro esercizio, rimuovine uno.";
@@ -3114,7 +3225,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     }
     function changeMove(i,delta){
       const ids=draftDays[editDay];
-      if(!delta)ids.splice(i,1);
+      if(!delta)delete draftDoses[doseKey(editDay+1,ids.splice(i,1)[0])];
       else if(ids[i+delta])[ids[i],ids[i+delta]]=[ids[i+delta],ids[i]];
       showBuildDay(editDay);
     }
@@ -3122,6 +3233,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       if(p.active||(custom&&!validPlan(days)))return;
       const next={...state,personal:days,custom,previewExIdx:0};
       if(builder.open){
+        next.doses=draftDoses;
         next.tab="oggi";
         next.day=days[editDay].length?editDay+1:days.findIndex(a=>a.length)+1;
       }
@@ -3134,7 +3246,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     }
     function activatePlan(){switchPlan(true,draftDays)}
     const defState = {
-      personal:null,custom:false,
+      personal:null,custom:false,doses:{},freePace:false,
       jumps:[],dictate:false,tempo:{},upperFirst:false,
       tab: "oggi", age: 30, day: getTodayDay(), week: getAutoWeek(),
       previewExIdx: 0, audio: true, voice: true, vib: true, rpeGuard: true,
@@ -3158,11 +3270,16 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           typeof r.variant!=="string"||typeof r.confirmed!=="boolean"||
           (r.confirmed&&!integer(r.sets,1,30))))throw Error("Risultati non validi");
       }
+      for(const h of data.history)for(const r of h.results||[]){
+        if(r.targetReps!==undefined&&(typeof r.targetReps!=="string"||!integer(r.targetRest,0,3600)))throw Error("Obiettivo non valido");
+      }
       const restored={...structuredClone(defState),...data};
       if(!Array.isArray(restored.jumps)||restored.jumps.some(j=>!record(j)||!Number.isFinite(Date.parse(j.date))||
         !["fermo","uno","due"].includes(j.type)||![j.height,j.reach,j.touch].every(n=>Number.isFinite(n)&&n>0&&n<=500)||j.touch<=j.reach||j.reach<j.height))throw Error("Misure salto non valide");
       if(restored.personal!==null&&!validPlan(restored.personal))throw Error("Scheda personale non valida");
+      if(!validateDoses(restored.doses,restored.personal,record))throw Error("Parametri settimanali non validi");
       restored.custom=!!restored.personal&&data.custom===true;
+      restored.freePace=data.freePace===true;
       restored.upperFirst=data.upperFirst===true;
       if(!integer(restored.previewExIdx,0,5))restored.previewExIdx=0;
       if(!["oggi","mese","progressi","impostazioni"].includes(restored.tab))restored.tab="oggi";
@@ -3198,7 +3315,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       const variant = ex.variants.find(v => v.id === vid) || ex.variants[0];
       if(ex.mode==="plyo"&&wp.deload)reps=ex.id==="ul5_pogo"?"4":"2";
       if(variant.id==="m102")reps=(wp.deload?"1":"2")+"/lato";
-      return { sets, reps, intra, inter: ex.inter, rpe: ex.pp==="legs"&&!wp.deload?"6–7":wp.rpe, variant };
+      const dose=ex.doses?.[w];
+      if(dose?.reps)reps=dose.reps+reps.replace(/^[0-9-]+/,"");
+      return { sets:dose?.sets??sets, reps, intra:dose?.intra??intra, inter: ex.inter, rpe: ex.pp==="legs"&&!wp.deload?"6–7":wp.rpe, variant };
     };
     const fmt = s => `${String(Math.floor(Math.max(0, s) / 60)).padStart(2, "0")}:${String(Math.floor(Math.max(0, s) % 60)).padStart(2, "0")}`;
 
@@ -3253,7 +3372,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     function prescription({reps}=spec()) {
       const [min,max=min]=reps.match(/\d+/g).map(Number);
       const hold=reps.includes("s"), sides=reps.includes("/lato");
-      return {min,max,hold,sides,label:hold?min+" secondi"+(sides?" per lato":""):(min===max?min:"da "+min+" a "+max)+" ripetizioni"+(sides?" per lato":"")};
+      const amount=min===max?String(min):"da "+min+" a "+max;
+      const unit=hold?(max===1?" secondo":" secondi"):(max===1?" ripetizione":" ripetizioni");
+      return {min,max,hold,sides,label:amount+unit+(sides?" per lato":"")};
     }
     let audioContext, spoken=0, wake;
     function silent() {
@@ -3375,10 +3496,19 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       phase("READY",12,`Prepara ${s.variant.name}. ${s.sets} serie, ${r.label}.`+(current().mode==="plyo"?" Fermati se senti dolore o perdi controllo.":""));
     }
     const sPogo=()=>current()?.id==="ul5_pogo";
+    // The nominal duration estimates the finish time. Only the user's
+    // confirmation ends a free-paced side or set, even after that estimate.
+    const manualWork=()=>state.freePace&&p.phase==="WORK"&&!prescription().hold;
     function work(){
       closeEntry();
       const r=prescription();
       p.period=tempo(current());
+      if(state.freePace&&!r.hold){
+        const side=r.sides?(p.side?"Sinistra. ":"Destra. "):"";
+        const action=r.sides&&!p.side?"Cambia lato":"Fine serie";
+        phase("WORK",r.max*p.period,side+r.label+". Al termine premi "+action+".");
+        return;
+      }
       const jump=current().mode==="plyo";
       phase("WORK",r.hold?r.max:r.max*p.period,jump?(r.sides?(p.side?"Sinistra. ":"Destra. "):"")+(sPogo()?"Via, rimbalzi bassi":"Primo salto, via!"):`Via! ${r.sides?(p.side?"Sinistra":"Destra"):""} ${r.hold?r.label:"Uno"}`);
       p.last=r.hold?r.max:1;
@@ -3398,6 +3528,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         return;
       }
       p.time+=dt;p.totalElapsed+=dt;
+      if(manualWork()){paint();return}
       const left=remaining();
       if(!left){advance();return}
       if(p.phase==="WORK"){
@@ -3422,7 +3553,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           else if(left===240)speakIT("Ancora un minuto di cyclette. 4 minuti alla fine del riscaldamento.");
           else if([190,130,70].includes(left))speakIT("Tra dieci secondi, "+p.warm[p.warmIdx+1].name);
         }
-        if(left<=10 && (p.duration>12||p.phase.startsWith("REST")) && !p.warned){
+        if(left<=10 && (p.duration>12||p.phase==="REST_EX"||p.phase==="REST_SET"&&p.duration>10) && !p.warned){
           p.warned=true;
           closeEntry();
           const msg=p.phase==="REST_SET" ? `Serie ${p.setIdx+2} di ${spec().sets}, ${prescription().label}`:
@@ -3454,9 +3585,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         p.side=1;phase("SIDE",6,"Stop. Cambia lato. Ora a sinistra.");return;
       }
       if(p.setIdx+1<s.sets){
+        if(s.intra===0){p.setIdx++;p.side=0;work();return}
         phase("REST_SET",s.intra,`Stop. Recupera ${s.intra} secondi. Poi serie ${p.setIdx+2} di ${s.sets}, ${r.label}.`);return;
       }
-      const result={id:ex.id,variant:s.variant.id,name:s.variant.name,pp:ex.pp,planned:s.sets,sets:s.sets,w:"",rows:[],confirmed:false};
+      const result={id:ex.id,variant:s.variant.id,name:s.variant.name,pp:ex.pp,planned:s.sets,targetReps:s.reps,targetRest:s.intra,sets:s.sets,w:"",rows:[],confirmed:false};
       p.results.push(result);
       const end=p.exIdx+1===exercises().length;
       if(end)cardio(true);else phase("REST_EX",s.inter);
@@ -3484,14 +3616,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     function paint(force=false){
       if(!p.active||p.phase==="DONE")return;
       const left=remaining(),pause=p.inManualPause;
-      const key=pause?Math.ceil(p.pauseLeft):left;
+      const free=manualWork()&&!pause;
+      const key=pause?Math.ceil(p.pauseLeft):free?Math.floor(p.time):left;
       if(!force && p.lastPaint===key)return;
       p.lastPaint=key;
       const mode=p.phase, warm=mode==="WARM",card=mode==="CARDIO",working=mode==="WORK";
       const idx=p.exIdx+(mode==="REST_EX"?1:0),ex=exercises()[idx],s=ex&&spec(ex),i=p.cIntervals[p.cIdx];
       const r=working?prescription():null;
       const n=warm?Math.max(0,warmIndex()):0,step=warm?p.warm[n]:null;
-      el("finishAt").textContent=new Date(Date.now()+secondsToFinish()*1000).toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"});
+      el("finishAt").textContent=(state.freePace?"≈ ":"")+new Date(Date.now()+secondsToFinish()*1000).toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"});
       el("elapsed").textContent=fmt(p.totalElapsed);
       const label={WARM:"Riscaldamento",READY:"Preparati",WORK:"In movimento",SIDE:"Cambia lato",REST_SET:"Recupero",REST_EX:"Cambio esercizio",CARDIO:"Cardio"};
       if(useDial()){
@@ -3500,19 +3633,23 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         el("lap").textContent=warm?String(n+1).padStart(2,"0"):i.z;
         el("lapOf").textContent=warm?"DI 04":getZoneBPM(i.z,state.age);
       }
-      el("mode").textContent=pause?"Pausa":label[mode];
+      el("mode").textContent=pause?"Pausa":free?"Ritmo libero":label[mode];
       el("position").textContent=warm?"Totale "+fmt(left):card?"Intervallo "+(p.cIdx+1)+" / "+p.cIntervals.length:"Esercizio "+(idx+1)+" / "+exercises().length;
-      el("digits").textContent=fmt(warm&&!pause?Math.ceil(step.end-p.time):key);
-      el("counter").innerHTML=working && !r.hold ? Math.min(r.max,Math.floor(p.time/p.period)+1)+(current().mode==="plyo"?"<small>Salto</small>":"<small>Ripetizione</small>"):card&&!useDial()?i.z:"";
+      el("digits").classList.toggle("freeTarget",free);
+      el("digits").classList.toggle("longTarget",free&&s.reps.split("/")[0].length>5);
+      el("digits").textContent=free?s.reps.split("/")[0].replace("-","–"):fmt(warm&&!pause?Math.ceil(step.end-p.time):key);
+      el("counter").innerHTML=free?"<small>"+(r.sides?"Rip. per lato":"Ripetizioni")+"</small>":working && !r.hold && !pause ? Math.min(r.max,Math.floor(p.time/p.period)+1)+(current().mode==="plyo"?"<small>Salto</small>":"<small>Ripetizione</small>"):card&&!useDial()?i.z:"";
       el("move").textContent=warm?step.name:card?i.l:s.variant.name;
       const series=mode==="REST_EX"?1:p.setIdx+(mode==="REST_SET"?2:1);
       el("details").textContent=warm?(n===3?"Poi · prima serie":"Poi · "+p.warm[n+1].name):card?getZoneBPM(i.z,state.age):`Serie ${series} di ${s.sets}  ·  ${s.reps}${s.reps.includes("s")?"":" rip."}${r?.sides?(p.side?" · Sinistra":" · Destra"):""}`;
+      el("meter").hidden=free;
       el("meter").firstElementChild.style.width=Math.max(0,100-100*p.time/p.duration)+"%";
       el("cue").textContent=pause?"Ripresa automatica alla fine della pausa":warm?step.cue:card?(p.cIntervals[p.cIdx+1]?"Poi · "+p.cIntervals[p.cIdx+1].l+" · "+p.cIntervals[p.cIdx+1].z:p.cardio.cue):
         mode==="SIDE"?"Passa al lato sinistro":mode==="REST_EX"?"Preparazione fra "+left+" s":mode==="REST_SET"?"Prossima serie fra "+left+" s":s.variant.cue;
       el("pause").innerHTML=icon(pause?"play":"pause")+(pause?"Riprendi":"Pausa");
       el("next").disabled=pause;
-      el("next").textContent=warm?"Salta":working?(r.sides&&!p.side?"Fine lato":"Fine serie"):mode==="READY"?"Inizia ora":"Salta";
+      el("next").classList.toggle("freeAction",free);
+      el("next").textContent=free?(r.sides&&!p.side?"Cambia lato":"Fine serie"):warm?"Salta":working?(r.sides&&!p.side?"Fine lato":"Fine serie"):mode==="READY"?"Inizia ora":"Salta";
       if(force){
         el("tools").innerHTML=pause?"":mode.startsWith("REST")?
           '<button class="adjust" aria-label="Riduci recupero di 15 secondi" onclick="appActions.adjRest(-15)">−15</button><span>Secondi di recupero</span><button class="adjust" aria-label="Estendi recupero di 15 secondi" onclick="appActions.adjRest(15)">+15</button>':
@@ -3605,13 +3742,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       const count=Math.min(30,Math.max(0,parseInt(entry.sets)||0));
       el("setDetails").innerHTML=Array.from({length:count},(_,i)=>{
         const row=entry.rows[i]||{};
-        return `<div class="row"><label>Serie ${i+1} · kg<input name="w" type="number" step="any" min="0" placeholder="Come sopra" value="${escapeText(row.w)}"></label><label>Rip. / sec<input name="r" type="number" min="0" value="${escapeText(row.r)}"></label><label>RPE<input name="rpe" type="number" min="0" max="10" step=".1" value="${escapeText(row.rpe)}"></label></div>`;
+        return `<div class="row"><label>Serie ${i+1} · kg<input name="w" type="number" step="any" min="0" placeholder="Come sopra" value="${escapeText(row.w)}"></label><label>${entry.targetReps?(entry.targetReps.includes("s")?"Sec.":"Rip.")+(entry.targetReps.includes("/lato")?" / lato":""):"Rip. / sec"}<input name="r" placeholder="${escapeText(entry.targetReps?.split("/")[0].replace("s","")||"")}" type="number" min="0" value="${escapeText(row.r)}"></label><label>RPE<input name="rpe" type="number" min="0" max="10" step=".1" value="${escapeText(row.rpe)}"></label></div>`;
       }).join("");
     }
     function openEntry(result,intro=""){
       entry=result;attempts=0;
       entry.heardW=entry.heardSets=false;
       el("resultTitle").textContent=result.name;
+      el("resultTarget").textContent=result.targetReps?("Obiettivo · "+result.planned+" × "+result.targetReps+" · recupero "+fmt(result.targetRest)):"";
+      el("resultTarget").hidden=!result.targetReps;
       el("weight").value=result.w;el("sets").value=result.sets;
       const prev=state.lastLogs[result.id+":"+result.variant]?.[0]?.w;
       el("weight").placeholder=prev?"Prima "+prev+" kg":"Corpo libero";
@@ -3654,7 +3793,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     };
     function resultsHTML(h,index){
       return (h.results||[]).map((r,j)=>`<div class="mt-3"><strong>${escapeText(r.name)}</strong>
-        <div class="muted">${r.confirmed?`${r.sets} serie · ${r.w?escapeText(r.w)+" kg":"Corpo libero"}<details><summary>Dettagli</summary>${r.rows.map((v,k)=>`<p>${k+1} · ${escapeText(v.w)||0} kg · ${escapeText(v.r)||"—"} rip./s · RPE ${escapeText(v.rpe)||"—"}</p>`).join("")}</details>`:
+        <div class="muted">${r.confirmed?`${r.sets} serie · ${r.w?escapeText(r.w)+" kg":"Corpo libero"}<details><summary>Dettagli</summary>${r.targetReps?`<p>Obiettivo · ${escapeText(r.planned)} × ${escapeText(r.targetReps)} · recupero ${fmt(r.targetRest)}</p>`:""}${r.rows.map((v,k)=>`<p>${k+1} · ${escapeText(v.w)||0} kg · ${escapeText(v.r)||"—"} rip./s · RPE ${escapeText(v.rpe)||"—"}</p>`).join("")}</details>`:
         `<button class="coachBtn" onclick="appActions.edit(${index},${j})">Completa bozza</button>`}</div></div>`).join("");
     }
     async function enableMic(){
@@ -3745,7 +3884,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           ${active?`${ex.variants.length>1?`<select class="select-in" aria-label="Variante esercizio" onchange="appActions.setVariant('${ex.id}',this.value,${i})">
             ${ex.variants.map(v=>`<option value="${v.id}" ${v.id===s.variant.id?"selected":""}>${v.name}</option>`).join("")}</select>`:""}
             <div class="cue">${s.variant.cue}<br>RPE ${s.rpe} · Cambio ${fmt(s.inter)}</div>
-            ${s.reps.includes("s")||ex.period?"":`<div class="row">${tempoButtons(ex)}</div>`}`:""}
+            ${s.reps.includes("s")?"":state.freePace?'<small>Ritmo libero · conferma la fine della serie</small>':ex.period?"":`<div class="row">${tempoButtons(ex)}</div>`}`:""}
         </section>`;
       }).join("");
       return `<div class="chapter"><h2>La tua seduta · ${plannedMinutes(d,state.week)} min</h2><button onclick="appActions.setTab('mese')">Settimana ${state.week} →</button></div>
@@ -3777,7 +3916,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       const cardio=cardioPlan(day,week);
       return `<section class="card todayPlan" aria-label="Scheda di oggi">
         ${header}<h2>${day.focus}</h2>
-        <p>Circa ${plannedMinutes(day,week)} min · ${specs.length} esercizi · ${specs.reduce((sum,s)=>sum+s.sets,0)} serie</p>
+        <p>Circa ${plannedMinutes(day,week)} min · ${specs.length} ${specs.length===1?"esercizio":"esercizi"} · ${specs.reduce((sum,s)=>sum+s.sets,0)} serie</p>
         <table><thead><tr><th>Esercizio</th><th>Serie × rip.</th><th>Rec.</th></tr></thead><tbody>${rows}</tbody></table>
         <p>Riscaldamento · 8 min<br>${cardio.title} · ${[...new Set(cardio.intervals.map(i=>i.z))].sort().join(" / ")}</p>
         <button class="coachBtn primary" onclick="appActions.jumpDay(${day.day})">Apri la scheda di oggi</button>
@@ -3795,7 +3934,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       }).join("");
       const dayRows = weeklySchedule().map(d => `
         <div class="flex-between mt-2" style="border-bottom:1px solid var(--border);padding-bottom:6px;cursor:pointer;" onclick="window.appActions.jumpDay(${d.day})">
-          <div><div style="font-size:12px;font-weight:800;color:#fff;">${d.short} · ${d.focus}</div><div class="muted" style="font-size:10.5px;">${d.isRest ? "Riposo" : plannedMinutes(d,state.week)+" min · "+d.exercises.length + " esercizi + " + cardioPlan(d,state.week).title}</div></div>
+          <div><div style="font-size:12px;font-weight:800;color:#fff;">${d.short} · ${d.focus}</div><div class="muted" style="font-size:10.5px;">${d.isRest ? "Riposo" : plannedMinutes(d,state.week)+" min · "+d.exercises.length + (d.exercises.length===1?" esercizio + ":" esercizi + ") + cardioPlan(d,state.week).title}</div></div>
           <span class="badge b-cy">Apri</span>
         </div>
       `).join("");
@@ -3870,6 +4009,14 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           <button class="btn btn-primary btn-full mt-2" onclick="appActions.openBuilder()">${state.personal?"Modifica la mia scheda":"Crea scheda da zero"}</button>
           ${state.personal?`<button class="btn btn-ghost btn-full mt-2" onclick="appActions.switchPlan(${!state.custom})">${state.custom?"Torna al programma TygerGym":"Attiva la mia scheda"}</button>`:""}
         </section>
+        <section class="card" id="paceCard">
+          <h3>Ritmo delle ripetizioni</h3>
+          <div class="orderChoice mt-2" role="group" aria-label="Ritmo delle ripetizioni">
+            <button aria-pressed="${!state.freePace}" onclick="appActions.setPace(false)">Guidato</button>
+            <button aria-pressed="${state.freePace}" onclick="appActions.setPace(true)">Libero</button>
+          </div>
+          <p class="muted mt-2">${state.freePace?"La voce indica l’obiettivo. Tocca Cambia lato o Fine serie quando hai finito. Il recupero parte da solo. Gli esercizi a secondi restano cronometrati.":"La voce scandisce le ripetizioni. Il recupero parte dopo l’ultima ripetizione o quando tocchi Fine serie."}</p>
+        </section>
         <section class="card">
           <h3>TygerGym · Versione ${release}</h3>
           <p id="releaseStatus" class="muted mt-2" role="status"></p>
@@ -3933,7 +4080,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     /* =========================================================================
        7. EXPOSE ACTIONS
     ========================================================================= */
-    const release=13;
+    const release=14;
     let available=0,deferred=0,checking=false,releaseStatus="";
     function showRelease(){
       el("updateNotice").hidden=p.active||available<=release||available===deferred;
@@ -3964,7 +4111,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     window.addEventListener("online",()=>checkRelease());
     document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkRelease()});
     window.appActions = {
-      openBuilder,showBuildDay,listMoves,changeMove,addMove,activatePlan,switchPlan,
+      editDose,openBuilder,showBuildDay,listMoves,changeMove,addMove,activatePlan,switchPlan,
       checkRelease(){checkRelease(true)},
       deferUpdate(){deferred=available;showRelease()},
       applyUpdate(){
@@ -3995,11 +4142,16 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         save();render();
       },
       undoJump(){state.jumps.shift();save();render()},
+      setPace(free){
+        if(p.active)return;
+        state.freePace=free;save();render();
+        el("paceCard").querySelector('[aria-pressed="true"]').focus({preventScroll:true});
+      },
       setOrder(upperFirst){
         if(p.active||state.upperFirst===upperFirst)return;
         state.upperFirst=upperFirst;state.previewExIdx=0;
         save();render();
-        el("mainView").querySelector('.orderChoice [aria-pressed="true"]')?.focus({preventScroll:true});
+        el("mainView").querySelector('.routine .orderChoice [aria-pressed="true"]')?.focus({preventScroll:true});
       },
       selectDay(d) { state.day = d; state.previewExIdx = 0; save(); render(); },
       jumpDay(d) { state.day = d; state.previewExIdx = 0; state.tab = "oggi"; save(); render(); window.scrollTo(0,0); },

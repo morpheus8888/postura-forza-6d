@@ -50,9 +50,11 @@ Apri **Impostazioni → Crea scheda da zero** oppure tocca **+ Scheda** nella ba
 
 1. Scegli il giorno. Cerca per esercizio o muscolo tra 54 movimenti, varianti incluse.
 2. Usa **+** per inserire fino a sei movimenti diversi, le frecce per ordinarli e **×** sulla riga per rimuoverli. I giorni vuoti sono di riposo.
-3. Ripeti per gli altri giorni e premi **Salva e attiva**. La chiusura senza salvataggio scarta le modifiche.
+3. Tocca **Imposta 4 settimane** sull’esercizio. Nella [tabella settimanale](docs/settimane.png) cambia solo i campi che desideri personalizzare. Inserisci ripetizioni singole o un intervallo come 8–10. Per le tenute inserisci una durata in secondi. Il recupero tra le serie è in secondi, con 0 per ripartire subito. Il cambio tra esercizi diversi resta quello previsto dal programma.
+4. Premi **Applica alla scheda**. Svuota un campo per tornare al valore automatico in grigio, usa ↺ per ripristinare una settimana o **Ripristina le 4 settimane** per tutto l’esercizio.
+5. Ripeti per gli altri giorni e premi **Salva e attiva**. La chiusura senza salvataggio scarta le modifiche.
 
-La [scheda personale](docs/editor.png) ha giorni fissi. Serie, ripetizioni e recuperi seguono il ciclo di quattro settimane. In seconda settimana il primo esercizio di forza riceve una serie in più, se presente. Il riscaldamento segue il primo movimento. Il cardio usa la cyclette per salti e gambe, lo stepper per le altre sedute. In Impostazioni puoi tornare al programma TygerGym e riattivare la tua scheda in seguito. Il backup JSON comprende entrambi i programmi e lo storico.
+La [scheda personale](docs/editor.png) ha giorni fissi. Ogni modifica riguarda solo quel giorno, movimento e settimana e rimane associata al movimento quando lo riordini. I campi automatici seguono il ciclo base, con una serie in più per il primo esercizio di forza nella seconda settimana. Le modifiche manuali prevalgono anche in scarico. La settimana attiva si sceglie in **Piano**. Il riscaldamento segue il primo movimento. Il cardio usa la cyclette per salti e gambe, lo stepper per le altre sedute. In Impostazioni puoi tornare al programma TygerGym e riattivare la tua scheda in seguito. Il backup JSON comprende entrambi i programmi e lo storico.
 
 ### Ordine delle sedute
 
@@ -69,13 +71,22 @@ In **Piano** trovi la [scheda di oggi](docs/piano.png) sopra le quattro settiman
 3. In **Piano** scegli la settimana. Al primo avvio viene stimata dal giorno del mese, fino alla quarta settimana. In seguito rimane quella salvata. All’apertura l’app seleziona il giorno corrente.
 4. In **Oggi** controlla il programma. Tocca una riga per cambiare variante o modificare, negli esercizi compatibili, il ritmo da 2 a 12 secondi per ripetizione. La scelta resta memorizzata per esercizio. I comandi di velocità nel riquadro 3D regolano solo l’anteprima.
 
+### Ritmo delle ripetizioni
+
+La scelta in **Impostazioni → Ritmo delle ripetizioni** si applica al programma TygerGym e alla scheda personale. È inclusa nel backup. Le installazioni precedenti mantengono il ritmo guidato.
+
+- **Guidato** scandisce le ripetizioni al ritmo salvato e avvia il recupero al limite superiore. Puoi terminare prima.
+- **[Libero](docs/ritmo-libero.png)** mostra l’obiettivo e lo annuncia se la voce è attiva. Decidi tu il ritmo. Tocca **Cambia lato** per avviare i sei secondi di cambio oppure **Fine serie** per passare al recupero o alla registrazione. Anche dopo il tempo stimato, l’app attende la conferma. La dimostrazione 3D continua come riferimento. Il simbolo ≈ indica che l’ora di fine usa il ritmo salvato come stima e si aggiorna durante la seduta.
+
+In entrambe le modalità continuano automaticamente le tenute a tempo, i recuperi, il riscaldamento e il cardio. Nei risultati puoi confrontare l’obiettivo con i valori effettivi inseriti.
+
 ### Premi Play
 
 | Fase | Come funziona |
 |---|---|
 | Riscaldamento | Quattro fasi guidate in otto minuti. Espandi **Riscaldamento guidato** nella scheda per vederle prima di partire. Premi **Salta** se hai già fatto riscaldamento. La modalità **Solo cardio** inizia direttamente con il cardio. |
 | Preparazione | Hai 12 secondi per prepararti. La voce indica l’esercizio, le serie e il numero o intervallo di ripetizioni. Puoi anticipare con **Inizia ora**. |
-| Serie | Timer, conteggio e animazione usano lo stesso tempo di riferimento. Per 10–12 ripetizioni, la voce segnala il minimo a 10. Puoi premere **Fine serie** a 10 o 11. Alla fine della dodicesima parte il recupero automatico. Il conteggio indica il ritmo previsto, senza rilevare il movimento reale. |
+| Serie guidate | Timer, conteggio e animazione usano lo stesso tempo di riferimento. Per 10–12 ripetizioni, la voce segnala il minimo a 10. Puoi premere **Fine serie** a 10 o 11. Alla fine della dodicesima parte il recupero automatico. Il conteggio indica il ritmo previsto, senza rilevare il movimento reale. |
 | Lati e durata | Per gli esercizi contrassegnati per lato il conteggio riparte dopo 6 secondi per il cambio. Per quelli a tempo vedi il conto alla rovescia. |
 | Recupero | La voce avvisa a dieci secondi dalla ripartenza. Puoi aggiungere o togliere 15 secondi, saltare il recupero o mettere in pausa fino a 60 secondi. Fra esercizi diversi segue la preparazione del movimento successivo. |
 | Risultati | Alla fine dell’esercizio si apre il riquadro di registrazione. Il timer prosegue. Fra due serie dello stesso esercizio il riquadro resta chiuso. |
@@ -207,4 +218,4 @@ In **Impostazioni** trovi la versione installata e **Verifica aggiornamenti**. T
 
 All’apertura TygerGym riproduce `tyger-bite.webm` e passa al logo al morso del bilanciere. Al termine del video lo shader ricava il primo disegno direttamente dai pixel dell’ultimo fotogramma, isolando la testa e il bilanciere. Una griglia collega orecchie, occhi, muso e bilanciere alle posizioni nel logo. Il programma calcola la distanza dai bordi di strisce, iridi e sagoma e ne trasforma i contorni. Il marchio arretra una volta raggiunta la forma finale. [Anteprima a metà velocità](docs/logo-animato.mp4?v=13). L’intro dura circa 5,8 secondi, con un limite di 5,9 secondi. Senza WebGL viene mostrato il logo con una dissolvenza. Se il browser blocca il suono automatico, il video parte silenzioso. Tocca per saltare. Con movimento ridotto l’app si apre direttamente. Se il filmato tarda o manca, compare il logo. Il video viene memorizzato dopo una riproduzione con il service worker attivo.
 
-[Funzionalità da sviluppare](docs/da-fare.md)
+[Verifica dei parametri personalizzati](docs/da-fare.md) · [Test delle quattro settimane e del ritmo libero](tests/settimane.cjs)
