@@ -1,6 +1,6 @@
 // Scope cache cleanup to this Pages project. Activating never reloads a workout.
 const prefix = 'forza6d:' + self.registration.scope + ':';
-const version = prefix + '7';
+const version = prefix + '8';
 const intro = new URL('./tyger-bite.webm', self.registration.scope).href;
 const shell = ['./','./index.html','./manifest.json','./tyger-192.png','./tyger-512.png','./apple-touch-icon.png','./tyger-mask.png']
   .map(path => new URL(path, self.registration.scope).href);
@@ -35,7 +35,7 @@ self.addEventListener('fetch', event => {
   event.respondWith((async () => {
     const cache = await caches.open(version);
     try {
-      const response = await fetch(request, {cache:'no-store'});
+      const response = await fetch(request, {cache:url.href === shell[2] ? 'reload' : 'no-store'});
       if (response.ok) {
         await cache.put(key, response.clone()).catch(() => {});
         return response;

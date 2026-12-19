@@ -44,6 +44,16 @@ Le animazioni mostrano un movimento di riferimento. L’app non osserva l’esec
 
 Dalla cartella del progetto avvia `python3 -m http.server 8000 --bind 127.0.0.1` e apri [TygerGym sul computer](http://127.0.0.1:8000/index.html). Sul telefono usa un indirizzo HTTPS per il microfono. Per ritrovare i dati torna sullo stesso browser e indirizzo, porta inclusa.
 
+### Crea una scheda da zero
+
+Apri **Impostazioni → Crea scheda da zero** oppure tocca **+ Scheda** nella barra superiore. Il calendario nella stessa barra apre le quattro settimane. Il microfono apre i comandi vocali.
+
+1. Scegli il giorno. Cerca per esercizio o muscolo tra 54 movimenti, varianti incluse.
+2. Usa **+** per inserire fino a sei movimenti diversi, le frecce per ordinarli e **×** sulla riga per rimuoverli. I giorni vuoti sono di riposo.
+3. Ripeti per gli altri giorni e premi **Salva e attiva**. La chiusura senza salvataggio scarta le modifiche.
+
+La [scheda personale](docs/editor.png) ha giorni fissi. Serie, ripetizioni e recuperi seguono il ciclo di quattro settimane. In seconda settimana il primo esercizio di forza riceve una serie in più, se presente. Il riscaldamento segue il primo movimento. Il cardio usa la cyclette per salti e gambe, lo stepper per le altre sedute. In Impostazioni puoi tornare al programma TygerGym e riattivare la tua scheda in seguito. Il backup JSON comprende entrambi i programmi e lo storico.
+
 ### Ordine delle sedute
 
 In **Impostazioni → Inizio della settimana** scegli **Parte bassa** (predefinita) oppure **Parte alta**. [Vedi la schermata](docs/impostazioni.png). La modifica vale subito per tutte le settimane, anche se la settimana in corso è già iniziata. Prima di premere Play controlla le sedute già svolte nello storico.
@@ -54,7 +64,7 @@ In **Piano** trovi la [scheda di oggi](docs/piano.png) sopra le quattro settiman
 
 ### Prima della seduta
 
-1. Collega le cuffie al telefono. Da **Configura voce** scegli **Prova cuffie**. La voce usa l’uscita audio selezionata dal sistema. In Impostazioni puoi anche modificare età, segnali acustici, avvisi RPE e vibrazione.
+1. Collega le cuffie al telefono. Dal **microfono in alto** scegli **Prova cuffie**. La voce usa l’uscita audio selezionata dal sistema. In Impostazioni puoi anche modificare età, segnali acustici, avvisi RPE e vibrazione.
 2. Per rispondere a mani libere scegli **Attiva dettatura** e concedi il permesso del microfono. Il browser può elaborare il parlato tramite un servizio remoto. L’app salva i dati inseriti senza archiviare registrazioni audio. Se il servizio manca o non riceve la risposta, usa i campi manuali.
 3. In **Piano** scegli la settimana. Al primo avvio viene stimata dal giorno del mese, fino alla quarta settimana. In seguito rimane quella salvata. All’apertura l’app seleziona il giorno corrente.
 4. In **Oggi** controlla il programma. Tocca una riga per cambiare variante o modificare, negli esercizi compatibili, il ritmo da 2 a 12 secondi per ripetizione. La scelta resta memorizzata per esercizio. I comandi di velocità nel riquadro 3D regolano solo l’anteprima.

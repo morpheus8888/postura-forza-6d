@@ -8,6 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="TygerGym" />
+  <meta name="application-name" content="TygerGym">
   <title>TygerGym</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./tyger-192.png">
@@ -665,24 +666,88 @@ body.home #timerDock{padding:calc(16px + env(safe-area-inset-top)) 20px 14px}
 .atlas-static-note{display:none!important}.credits{color:#b4bebe;font-size:11px;margin:10px 0}.credits a{color:inherit}.home #stageSubbar{padding:0 12px}.live #stageSection{position:relative}
 .live #stageSection::after{content:"●  Primari     ●  Secondari";white-space:pre;position:absolute;bottom:2px;left:50%;transform:translateX(-50%);font-size:11px;background:linear-gradient(90deg,#ff8071 47%,#ffc26a 48%);background-clip:text;color:transparent;pointer-events:none}
 #tygerIntro{position:fixed;inset:0;z-index:99999;background:#111415;color:#fff;display:grid;place-content:center;justify-items:center;gap:20px;border:0;width:100%;height:100%;padding:0;cursor:pointer;overflow:hidden}
-#tygerIntro video{position:absolute;left:50%;top:50%;height:min(100%,195vw);width:auto;transform:translate(-50%,-50%);transition:opacity .2s ease-out;pointer-events:none}
+#tygerIntro video{position:absolute;left:50%;top:50%;height:min(100%,195vw);width:auto;transform:translate(-50%,-50%);transition:opacity .32s .09s ease-in,filter .23s ease-in;pointer-events:none}
 #tygerIntro:not(.reveal) :is(img,strong){visibility:hidden;animation:none}
 #tygerIntro:not(.reveal) span{animation:none}
-#tygerIntro.reveal{animation:tygerOut .16s .64s ease-in both}
-#tygerIntro.reveal video{opacity:0}
+#tygerIntro.reveal{animation:tygerOut .17s 1.18s ease-in both}
+#tygerIntro.reveal video{opacity:0;filter:grayscale(1) contrast(2.1) brightness(1.25)}
+@property --inkRadius{syntax:"<percentage>";inherits:false;initial-value:80%}
+@keyframes inkSpread{from{--inkRadius:0%}to{--inkRadius:80%}}
 #tygerIntro strong{position:relative}
 
-#tygerIntro img{background:white;padding:0;border-radius:50%;transform-origin:50% 68%;animation:tygerIn .44s cubic-bezier(.32,0,.15,1) both}
+#tygerIntro img{background:white;padding:0;border-radius:50%;transform-origin:50% 68%;mask-image:radial-gradient(ellipse at 50% 49%,black calc(var(--inkRadius) - 16%),transparent var(--inkRadius));animation:tygerIn .6s both,inkSpread .38s ease-out both}
 #tygerIntro strong{display:flex;font:italic 800 36px/1.2 Manrope,sans-serif;letter-spacing:-1.6px}
-#tygerIntro span{animation:tygerWord .23s .29s cubic-bezier(.16,1,.3,1) both}
-#tygerIntro span+span{color:var(--lime);animation-delay:.35s;--start:22px}
-@keyframes tygerIn{from{opacity:0;transform:translate(var(--dx,0px),var(--dy,0px)) scale(var(--zoom,1.15))}22%{opacity:1;transform:translate(var(--dx,0px),var(--dy,0px)) scale(var(--zoom,1.15))}to{opacity:1;transform:none}}
+#tygerIntro span{animation:tygerWord .28s .4s cubic-bezier(.16,1,.3,1) both}
+#tygerIntro span+span{color:var(--lime);animation-delay:.46s;--start:22px}
+@keyframes tygerIn{
+  0%,32%{transform:translate(var(--dx,0px),var(--dy,0px)) scale(var(--zoom,1.15));animation-timing-function:cubic-bezier(.44,0,.2,1)}
+  0%{opacity:0}40%{opacity:1}100%{opacity:1;transform:none}
+}
 @keyframes tygerWord{from{opacity:0;transform:translateX(var(--start,-22px))}to{opacity:1;transform:none}}
 @keyframes tygerOut{from{opacity:1}to{opacity:0;visibility:hidden}}
 @media(prefers-reduced-motion:reduce){#tygerIntro{display:none}#tygerIntro *{animation:none}}
+.home .toast{bottom:calc(154px + env(safe-area-inset-bottom))}
+#brand .shortcuts{display:flex;align-items:center;gap:4px}
+#brand .shortcuts button{display:flex;align-items:center;justify-content:center;gap:5px;color:var(--ink);background:var(--surface);border:1px solid var(--border);border-radius:11px;min-height:40px;min-width:40px;padding:0 10px;font-size:12px;font-weight:750;cursor:pointer}
+#brand .shortcuts svg{width:17px;height:17px}
+#brand .shortcuts #planShortcut{color:var(--lime)}
+#brand #audioSetup{padding:0}
+#brand #audioSetup.on{color:var(--lime)}
+@media(max-width:420px){#planShortcut svg{display:none}}
+@media(max-width:339px){#weekShortcut svg{display:none}.brandName{font-size:15px}}
+@media(max-width:370px){#brand .shortcuts button{padding:0 6px}.brandName{gap:5px}#planShortcut svg{display:none}body.home #timerDock{padding-inline:10px}}
+#builder{color:var(--ink);background:var(--bg);border:1px solid var(--border);border-radius:22px;width:min(560px,100%);height:min(880px,96dvh);max-height:100dvh;max-width:100%;margin:auto;padding:0;overflow:hidden}
+#builder[open]{display:flex;flex-direction:column}
+#builder::backdrop{background:#050707bf}
+body:has(#builder[open]){overflow:hidden}
+#builder header,#builder footer,.builderScroll{padding:12px 16px}
+#builder header{border-bottom:1px solid var(--border)}
+#builder header h2{margin:0;font-size:21px}
+#builder button:not(.btn){color:inherit;background:transparent;border:0;min-width:36px;min-height:40px;cursor:pointer;font-size:20px;padding:0}
+#builder button:disabled{opacity:.35;cursor:default}
+#buildDays{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-top:8px}
+#builder #buildDays button{font-size:11px;border-radius:11px;color:var(--muted);background:var(--surface);padding:5px 0}
+#buildDays b{display:block;font-size:16px}
+#builder #buildDays [aria-pressed=true]{background:var(--lime);color:#182009}
+.builderScroll{min-height:0;overflow:auto;overscroll-behavior:contain;flex:1}
+#builder small,#buildHint{font-size:12px;color:var(--muted);line-height:1.55}
+#buildHint{margin:9px 0}
+.buildRow{display:flex;align-items:center;border-bottom:1px solid var(--border);padding:5px 0;gap:2px}
+.buildRow span{flex:1;font-size:13px;font-weight:700;line-height:1.4}
+.buildRow small{display:block;font-weight:500}
+#buildCount,#builder .buildRow .addMove{color:var(--lime)}
+#builder .findMove{position:sticky;top:-12px;background:var(--bg);display:grid;grid-template-columns:1fr 30%;gap:6px;padding:10px 0;z-index:1}
+#builder .findMove>*{width:100%;min-width:0;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px;color:var(--ink);font:inherit;font-size:14px}
+#builder footer{border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:max(12px,env(safe-area-inset-bottom))}
+#builder footer button{white-space:nowrap;min-height:44px}
+@media(max-width:600px){#builder{height:100dvh;border:0;border-radius:0}#builder header{padding-top:max(8px,env(safe-area-inset-top))}}
+@media(max-height:500px){#builder header,#builder footer{padding-block:3px}#buildDays{margin:0}#buildDays b{display:inline;margin-left:4px}}
 </style>
 </head>
 <body>
+<dialog id="builder" aria-labelledby="builderTitle">
+  <header>
+    <div class="flex-between"><h2 id="builderTitle">La mia scheda</h2><button aria-label="Chiudi senza salvare" onclick="this.closest('dialog').close()">×</button></div>
+    <div id="buildDays" aria-label="Giorni della scheda"></div>
+  </header>
+  <div class="builderScroll">
+    <div class="flex-between"><b id="buildDay"></b><small id="buildCount"></small></div>
+    <div id="buildList"></div>
+    <p id="buildHint" class="muted"></p>
+    <div class="findMove">
+      <input type="search" id="buildSearch" aria-label="Cerca esercizio o muscolo" placeholder="Cerca esercizio o muscolo" oninput="appActions.listMoves()">
+      <select id="buildFilter" aria-label="Gruppo di esercizi" onchange="appActions.listMoves()">
+        <option value="">Tutti</option><option value="legs">Gambe</option><option value="shoulder">Spalle</option><option value="pull">Tirate</option><option value="push">Spinte</option><option value="core">Core</option><option value="plyo">Salti</option>
+      </select>
+    </div>
+    <div id="buildCatalog"></div>
+  </div>
+  <footer>
+    <small id="buildSummary" aria-live="polite"></small>
+    <button id="activatePlan" class="btn btn-primary" onclick="appActions.activatePlan()">Salva e attiva</button>
+  </footer>
+</dialog>
+
   <button id="tygerIntro" aria-label="Salta intro TygerGym" >
     <video muted playsinline disablepictureinpicture aria-hidden="true"></video>
     <img src="./tyger-512.png" alt="" width="144" height="144" fetchpriority="high">
@@ -710,7 +775,7 @@ body.home #timerDock{padding:calc(16px + env(safe-area-inset-top)) 20px 14px}
         clearTimeout(timer);
         cancelAnimationFrame(frame);
         video.pause();
-        if(video.currentTime>4.4){
+        if(video.currentTime>4.3){
           // Match the bar in the final shot to the shaft at 68% of the icon.
           const v=video.getBoundingClientRect(),m=intro.querySelector("img").getBoundingClientRect();
           intro.style.setProperty("--dx",(-.023*v.width)+"px");
@@ -726,12 +791,12 @@ body.home #timerDock{padding:calc(16px + env(safe-area-inset-top)) 20px 14px}
       video.onplaying=()=>{
         if(!intro.isConnected||intro.classList.contains("reveal")){video.pause();return}
         clearTimeout(timer);
-        timer=setTimeout(reveal,Math.max(0,3200-elapsed()));
+        timer=setTimeout(reveal,Math.max(0,2650-elapsed()));
         cancelAnimationFrame(frame);
         function sync(){
-          if(video.currentTime>=4.78)return reveal();
-          if(video.currentTime>=1.55 && video.playbackRate===1){
-            video.playbackRate=Math.min(3.1,3.23/Math.max(.1,(3170-elapsed())/1000));
+          if(video.currentTime>=4.73)return reveal();
+          if(video.currentTime>=1.56 && video.playbackRate<1.6){
+            video.playbackRate=Math.min(3.65,3.17/Math.max(.1,(2640-elapsed())/1000));
           }
           frame=requestAnimationFrame(sync);
         }
@@ -743,6 +808,7 @@ body.home #timerDock{padding:calc(16px + env(safe-area-inset-top)) 20px 14px}
       }).then(async blob=>{
         if(!intro.isConnected||intro.classList.contains("reveal"))return;
         video.src=url=URL.createObjectURL(blob);
+        video.playbackRate=Math.min(1.55,1.56/Math.max(.1,(1500-elapsed())/1000));
         video.volume=.42;
         video.muted=false;
         try{await video.play()}catch(error){
@@ -987,7 +1053,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
 <header id="timerDock">
   <div id="brand"><div class="brandName"><img src="./tyger-192.png" width="32" height="32" alt="" style="border-radius:50%">TygerGym</div>
-    <button id="audioSetup" onclick="appActions.setTab('impostazioni')"></button></div>
+    <div class="shortcuts">
+      <button id="weekShortcut" onclick="appActions.setTab('mese')" aria-label="Piano e settimana"></button>
+      <button id="planShortcut" onclick="appActions.openBuilder()"></button>
+      <button id="audioSetup" onclick="appActions.setTab('impostazioni');document.getElementById('voiceCard').scrollIntoView({block:'start'})"></button>
+    </div></div>
   <div id="weekstrip"></div>
   <div id="sessionClock"><span>Tempo attivo <b id="elapsed"></b></span><span>Fine prevista <b id="finishAt"></b></span></div>
   <div class="topline"><b id="mode"></b><span id="position"></span></div>
@@ -2707,7 +2777,108 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     const getTodayDay = () => { const d = new Date().getDay(); return d === 0 ? 7 : d; };
     const getAutoWeek = () => Math.min(4, Math.floor((new Date().getDate() - 1) / 7) + 1);
 
+    // Keep references to the original exercise for tempo and historical results.
+    const catalog=new Map();
+    for(const day of PLAN)for(const ex of day.exercises)for(const v of ex.variants){
+      if(!catalog.has(v.id))catalog.set(v.id,{...ex,variants:[v]});
+    }
+    function validPlan(days){
+      return Array.isArray(days)&&days.length===7&&days.every(ids=>Array.isArray(ids)&&
+        ids.length<=6&&new Set(ids).size===ids.length&&ids.every(id=>catalog.has(id)))&&days.some(ids=>ids.length);
+    }
+    function personalDay(slot,ids){
+      const firstStrength=ids.findIndex(key=>catalog.get(key).mode==="strength");
+      const exercises=ids.map((id,i)=>{
+        const ex=catalog.get(id);
+        return {...ex,primary:i===firstStrength};
+      });
+      const isRest=!ids.length,focus=isRest?"Riposo":"La mia scheda · "+slot.title.split(" — ")[0];
+      const sessionDay=exercises.some(e=>e.mode==="plyo")?5:exercises.some(e=>e.pp==="legs")?1:2;
+      return {...slot,exercises,isRest,focus,sessionDay,cardio:isRest?null:machineCardio(sessionDay),
+        title:slot.title.split(" — ")[0]+" — "+(isRest?"Riposo":"La mia scheda")};
+    }
+    function nextSession(day){
+      for(let n=0;n<7;n++){
+        const d=scheduledDay((day+n)%7+1);
+        if(!d.isRest)return d;
+      }
+    }
+    const builder=document.getElementById("builder");
+    let draftDays,editDay;
+    function openBuilder(){
+      if(p.active)return;
+      draftDays=state.personal?structuredClone(state.personal):PLAN.map(()=>[]);
+      el("buildSearch").value=el("buildFilter").value="";
+      showBuildDay(state.day-1);
+      builder.showModal();
+    }
+    function showBuildDay(n){
+      editDay=n;
+      const ids=draftDays[n],day=personalDay(PLAN[n],ids);
+      el("buildDays").innerHTML=PLAN.map((d,i)=>`<button aria-pressed="${i===n}" onclick="appActions.showBuildDay(${i})">${d.short}<b>${draftDays[i].length||"–"}</b></button>`).join("");
+      el("buildDay").textContent=day.title.split(" — ")[0];
+      el("buildCount").textContent=ids.length+" / 6 esercizi";
+      el("buildList").innerHTML=day.exercises.map((ex,i)=>{
+        const s=getExSpec(ex,state.week),name=s.variant.name;
+        return `<div class="buildRow"><span>${i+1}. ${name}<small>${s.sets} × ${s.reps} · recupero ${fmt(s.intra)}</small></span>
+          <button aria-label="Sposta su ${name}" ${i?"":"disabled"} onclick="appActions.changeMove(${i},-1)">↑</button>
+          <button aria-label="Sposta giù ${name}" ${i+1<ids.length?"":"disabled"} onclick="appActions.changeMove(${i},1)">↓</button>
+          <button aria-label="Rimuovi ${name}" onclick="appActions.changeMove(${i},0)">×</button></div>`;
+      }).join("");
+      el("buildHint").textContent=ids.length?
+        "Sett. "+state.week+" · "+plannedMinutes(day,state.week)+" min con riscaldamento e "+day.cardio.title.toLowerCase()+". Serie e recuperi seguono il ciclo di 4 settimane.":
+        "Aggiungi gli esercizi nell’ordine desiderato. I giorni vuoti restano di riposo.";
+      const count=draftDays.filter(a=>a.length).length;
+      if(ids.length===6)el("buildHint").textContent+=" Per aggiungere un altro esercizio, rimuovine uno.";
+      el("buildSummary").textContent=count?count+(count===1?" giorno":" giorni")+" · "+draftDays.flat().length+" esercizi":"Scegli il primo esercizio";
+      el("activatePlan").disabled=!count;
+      listMoves();
+      builder.querySelector(".builderScroll").scrollTop=0;
+    }
+    function listMoves(){
+      const ids=draftDays[editDay],filter=el("buildFilter").value;
+      const words=el("buildSearch").value.trim().toLowerCase().split(/\s+/);
+      const lines=[];
+      for(const [id,ex] of catalog){
+        const name=ex.variants[0].name, muscles=ex.musclesP.map(k=>MUSCLE_INFO[k]?.it).filter(Boolean).join(" · ");
+        if(filter&&ex.pp!==filter&&ex.mode!==filter&&!(filter==="shoulder"&&/delt/i.test(muscles)))continue;
+        if(!words.every(w=>(name+" "+muscles).toLowerCase().includes(w)))continue;
+        const taken=ids.includes(id);
+        lines.push(`<div class="buildRow"><span>${name}<small>${muscles}</small></span>
+          <button class="addMove" aria-label="Aggiungi ${name}" ${taken||ids.length>=6?"disabled":""} onclick="appActions.addMove('${id}')">${taken?"✓":"+"}</button></div>`);
+      }
+      el("buildCatalog").innerHTML=lines.join("")||'<p class="muted">Nessun risultato. Cambia il filtro o la ricerca.</p>';
+    }
+    function addMove(id){
+      const ids=draftDays[editDay];
+      if(ids.length>=6||ids.includes(id)||!catalog.has(id))return;
+      ids.push(id);
+      el("buildSearch").value="";
+      showBuildDay(editDay);
+    }
+    function changeMove(i,delta){
+      const ids=draftDays[editDay];
+      if(!delta)ids.splice(i,1);
+      else if(ids[i+delta])[ids[i],ids[i+delta]]=[ids[i+delta],ids[i]];
+      showBuildDay(editDay);
+    }
+    function switchPlan(custom,days=state.personal){
+      if(p.active||(custom&&!validPlan(days)))return;
+      const next={...state,personal:days,custom,previewExIdx:0};
+      if(builder.open){
+        next.tab="oggi";
+        next.day=days[editDay].length?editDay+1:days.findIndex(a=>a.length)+1;
+      }
+      try{localStorage.setItem(STORE_KEY,JSON.stringify(next))}
+      catch{if(builder.open)el("buildSummary").textContent="Memoria piena. Salvataggio fallito.";else toast("Salvataggio fallito");return}
+      state=next;
+      builder.close();
+      render();window.scrollTo(0,0);
+      toast(custom?"Scheda personale attiva":"Programma TygerGym attivo");
+    }
+    function activatePlan(){switchPlan(true,draftDays)}
     const defState = {
+      personal:null,custom:false,
       jumps:[],dictate:false,tempo:{},upperFirst:false,
       tab: "oggi", age: 30, day: getTodayDay(), week: getAutoWeek(),
       previewExIdx: 0, audio: true, voice: true, vib: true, rpeGuard: true,
@@ -2734,6 +2905,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       const restored={...structuredClone(defState),...data};
       if(!Array.isArray(restored.jumps)||restored.jumps.some(j=>!record(j)||!Number.isFinite(Date.parse(j.date))||
         !["fermo","uno","due"].includes(j.type)||![j.height,j.reach,j.touch].every(n=>Number.isFinite(n)&&n>0&&n<=500)||j.touch<=j.reach||j.reach<j.height))throw Error("Misure salto non valide");
+      if(restored.personal!==null&&!validPlan(restored.personal))throw Error("Scheda personale non valida");
+      restored.custom=!!restored.personal&&data.custom===true;
       restored.upperFirst=data.upperFirst===true;
       if(!integer(restored.previewExIdx,0,5))restored.previewExIdx=0;
       if(!["oggi","mese","progressi","impostazioni"].includes(restored.tab))restored.tab="oggi";
@@ -2752,6 +2925,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     // Calendar day and training session have independent identities.
     function scheduledDay(day){
       const slot=PLAN[day-1];
+      if(state.custom)return personalDay(slot,state.personal[day-1]);
       if(!state.upperFirst||slot.isRest)return slot;
       const session=PLAN[day%2?day:day-2];
       return {...session,day,short:slot.short,sessionDay:session.day,
@@ -2871,7 +3045,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       const jumps=day.exercises[0].mode==="plyo";
       return [
         ["Cyclette","Resistenza leggera. Aumenta gradualmente la cadenza senza affaticarti."],
-        prep[first.anim],
+        prep[first.anim]||(jumps?prep.jump:["Prova senza carico","Ripassa il movimento di "+first.name+" con poca resistenza, senza affaticarti."]),
         [first.name,jumps?"Prova uno o due stacchi bassi senza pesi. Fermati se hai dolore.":"Prova poche ripetizioni con un carico leggero, poi riposa. Fermati in caso di dolore."],
         ["Recupero e preparazione",jumps?"Recupera. Salta senza pesi solo se gli atterraggi sono stabili e senza dolore.":"Prepara la prima serie di "+first.name+". Scegli un carico confortevole."]
       ].map(([name,cue],i)=>({name,cue,start:[0,300,360,420][i],end:[300,360,420,480][i]}));
@@ -2917,7 +3091,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       return total;
     }
     function startWorkout(day,week,cardioOnly=false){
-      if(p.active || PLAN[day-1].isRest) return;
+      if(p.active || scheduledDay(day).isRest) return;
       Object.assign(p,{active:true,dayObj:scheduledDay(day),week,exIdx:0,setIdx:0,side:0,results:[],totalElapsed:0,
         inManualPause:false,cIdx:0,setsDone:0,prev:performance.now(),time:0});
       p.cardio=cardioPlan(p.dayObj,week);
@@ -3275,10 +3449,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       if(home){
         const d=scheduledDay(state.day),index=state.previewExIdx,ex=d.exercises[index];
         const mic=state.dictate && Recognition && state.voice;
-        el("audioSetup").innerHTML=icon(mic?"mic":"mic-off")+(mic?"Voce attiva":"Configura voce");
+        el("audioSetup").innerHTML=icon(mic?"mic":"mic-off");
+        el("audioSetup").classList.toggle("on",!!mic);
+        el("audioSetup").setAttribute("aria-label",mic?"Voce attiva":"Configura voce");
+        el("audioSetup").title="Configura voce";
+        el("weekShortcut").innerHTML=icon("calendar-days")+"Sett. "+state.week;
+        el("planShortcut").innerHTML=icon("dumbbell")+(state.personal?"Scheda":"+ Scheda");
         el("move").textContent=d.focus;
         el("playBar").style.display=d.isRest?"none":"";
-        el("details").innerHTML=icon("timer")+(d.isRest?"Nessun allenamento previsto":"8 min + 6 esercizi + 20 min cardio");
+        el("details").innerHTML=icon("timer")+(d.isRest?"Nessun allenamento previsto":`8 min + ${d.exercises.length} ${d.exercises.length===1?"esercizio":"esercizi"} + 20 min cardio`);
         el("weekstrip").innerHTML=PLAN.map(day=>{
           const date=new Date();
           date.setDate(date.getDate()+day.day-getTodayDay());
@@ -3286,7 +3465,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         }).join("");
         el("heroInfo").innerHTML=ex?`<div><small>Anteprima &nbsp; ${index+1} / ${d.exercises.length}</small><strong>${getExSpec(ex,state.week).variant.name}</strong></div>
           <button aria-label="Esercizio precedente" class="miniStep" onclick="appActions.previewEx(${(index+d.exercises.length-1)%d.exercises.length})">${icon("chevron-left")}</button>
-          <button aria-label="Esercizio successivo" class="miniStep" onclick="appActions.previewEx(${(index+1)%d.exercises.length})">${icon("chevron-right")}</button>`:`<div><small>Domenica</small><strong>Riposo</strong></div>`;
+          <button aria-label="Esercizio successivo" class="miniStep" onclick="appActions.previewEx(${(index+1)%d.exercises.length})">${icon("chevron-right")}</button>`:`<div><small>${d.short}</small><strong>Riposo</strong></div>`;
       }
       paint(true);
       syncViz();
@@ -3296,7 +3475,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     function viewOggiIdle(){
       const d=scheduledDay(state.day),plan=cardioPlan(d,state.week);
       if(state.previewExIdx>=d.exercises.length)state.previewExIdx=0;
-      if(d.isRest)return '<section class="card"><h2>Domenica libera</h2><button class="btn btn-ghost btn-full" onclick="appActions.selectDay(1)">Vedi la scheda di lunedì</button></section>';
+      if(d.isRest){
+        const next=nextSession(d.day);
+        return `<section class="card"><h2>${d.title.split(" — ")[0]} · Riposo</h2><button class="btn btn-ghost btn-full" onclick="appActions.selectDay(${next.day})">Prossima seduta · ${next.short}</button></section>`;
+      }
       const lines=d.exercises.map((ex,i)=>{
         const s=getExSpec(ex,state.week),active=state.previewExIdx===i;
         return `<section class="exerciseLine">
@@ -3332,8 +3514,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       const date=new Date().toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"short"});
       const header=`<div class="dayLine"><span>Oggi · ${date}</span><span>Sett. ${week} di 4</span></div>`;
       if(day.isRest)return `<section class="card todayPlan">${header}<h2>Riposo</h2>
-        <p>Domani · ${scheduledDay(1).focus}</p>
-        <button class="coachBtn" onclick="appActions.jumpDay(1)">Vedi la scheda di lunedì</button></section>`;
+        <p>Prossima seduta · ${nextSession(day.day).title}</p>
+        <button class="coachBtn" onclick="appActions.jumpDay(${nextSession(day.day).day})">Apri la prossima scheda</button></section>`;
       const specs=day.exercises.map(ex=>getExSpec(ex,week));
       const rows=specs.map(s=>`<tr><td>${s.variant.name}</td><td>${s.sets} × ${s.reps.replace("/lato","<br>per lato").replace("-","–")}</td><td>${fmt(s.intra)}</td></tr>`).join("");
       const cardio=cardioPlan(day,week);
@@ -3371,7 +3553,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         ${todayPlan()}
         <h2>Piano di quattro settimane</h2>
         ${wkCards}
-        <div class="card"><div class="title" style="font-size:14px;">Struttura 6 Giorni su 7 + Riposo</div>${dayRows}</div>
+        <div class="card"><div class="title" style="font-size:14px;">${state.custom?"La mia settimana":"Struttura 6 Giorni su 7 + Riposo"}</div>${dayRows}</div>
         <div class="card"><div class="title" style="font-size:14px;">Zone Cardiache (Tanaka · Età ${state.age})</div>${zoneRows}</div>
       `;
     }
@@ -3396,9 +3578,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       const ratio = push === 0 ? (pull > 0 ? `${pull}:0` : "0:0") : `${(pull / push).toFixed(1)}:1`;
       const pullPct = (pull + push) > 0 ? Math.round((pull / (pull + push)) * 100) : 0;
       const prs = [];
-      PLAN.forEach(d => d.exercises.forEach(ex => {
+      weeklySchedule().forEach(d => d.exercises.forEach(ex => {
         let maxW = 0; (state.lastLogs[ex.id+":"+getExSpec(ex,state.week).variant.id] || state.lastLogs[ex.id] || []).forEach(l => { const v = parseFloat(l.w) || 0; if (v > maxW) maxW = v; });
-        if (maxW > 0) prs.push({ n: getExSpec(ex, state.week).variant.name, w: maxW });
+        if (maxW > 0 && !prs.some(r=>r.n===getExSpec(ex,state.week).variant.name)) prs.push({ n: getExSpec(ex, state.week).variant.name, w: maxW });
       }));
       return `
         ${jumpDiary()}
@@ -3427,23 +3609,30 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       }).join("");
       return `
         <section class="card">
+          <h3>Scheda di allenamento</h3>
+          <p class="muted mt-2">Attiva · ${state.custom?"La mia scheda":"TygerGym Upper/Lower"}</p>
+          <button class="btn btn-primary btn-full mt-2" onclick="appActions.openBuilder()">${state.personal?"Modifica la mia scheda":"Crea scheda da zero"}</button>
+          ${state.personal?`<button class="btn btn-ghost btn-full mt-2" onclick="appActions.switchPlan(${!state.custom})">${state.custom?"Torna al programma TygerGym":"Attiva la mia scheda"}</button>`:""}
+        </section>
+        <section class="card">
           <h3>TygerGym · Versione ${release}</h3>
           <p id="releaseStatus" class="muted mt-2" role="status"></p>
           <button class="btn btn-ghost btn-full mt-2" onclick="appActions.checkRelease()">Verifica aggiornamenti</button>
         </section>
         <section class="card routine">
-          <h3>Inizio della settimana</h3>
+          <h3>${state.custom?"La mia settimana":"Inizio della settimana"}</h3>
+          <div ${state.custom?"hidden":""}>
           <p>Quale parte del corpo vuoi allenare il lunedì?</p>
           <div class="orderChoice" role="group" aria-label="Prima seduta del lunedì">
             <button aria-pressed="${!state.upperFirst}" onclick="appActions.setOrder(false)">Parte bassa</button>
             <button aria-pressed="${state.upperFirst}" onclick="appActions.setOrder(true)">Parte alta</button>
           </div>
-          <ul>${schedule}</ul>
-          <p>La scelta vale per tutte e quattro le settimane. Riscaldamento e cardio seguono la seduta.</p>
+          </div><ul>${schedule}</ul>
+          <p>${state.custom?"I giorni sono quelli scelti nella scheda personale.":"La scelta vale per tutte e quattro le settimane. Riscaldamento e cardio seguono la seduta."}</p>
           <button class="cycleLink" onclick="appActions.setTab('mese')">Settimana ${state.week} · ${WEEKS[state.week].short} →</button>
         </section>
         <div class="card">
-          <h3>Guida in cuffia</h3>
+          <h3 id="voiceCard">Guida in cuffia</h3>
           <p class="muted mt-2">Usa l’uscita audio del telefono. Con la dettatura attiva, il microfono ascolta dopo la domanda e la conferma. Il browser potrebbe inviare la voce al proprio servizio online. L’app conserva solo i risultati.</p>
           <button class="coachBtn primary mt-2" onclick="appActions.microphone()">${state.dictate?"Disattiva dettatura":"Attiva dettatura"}</button>
           <button class="coachBtn mt-2" onclick="appActions.testVoice()">Prova cuffie</button>
@@ -3471,6 +3660,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         </div>
         <div class="card" style="border-color:rgba(6,182,212,0.45);">
           <h3>TygerGym · Installa sul telefono</h3>
+          <details class="warmPlan"><summary>Android mostra ancora Forza 6D?</summary>
+          <p>Apri l’app dall’icona con Internet attivo, poi chiudi tutte le sue finestre. Lascia il telefono in carica e connesso al Wi-Fi. Chrome controlla il nome circa una volta al giorno. Se hai un semplice collegamento, ricrealo da Chrome. Conserva i dati del sito.</p></details>
           <p class="muted mt-2">Apri <a href="https://morpheus8888.github.io/postura-forza-6d/" style="color:var(--lime)">TygerGym</a> nel browser del telefono.</p>
           <p class="muted mt-2"><b>Android · Chrome</b><br>Menu ⋮ → Aggiungi a schermata Home → Installa.</p>
           <p class="muted mt-2"><b>iPhone · Safari</b><br>Condividi → Aggiungi alla schermata Home → Aggiungi. Se disponibile, attiva Apri come app web.</p>
@@ -3488,7 +3679,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     /* =========================================================================
        7. EXPOSE ACTIONS
     ========================================================================= */
-    const release=7;
+    const release=8;
     let available=0,deferred=0,checking=false,releaseStatus="";
     function showRelease(){
       el("updateNotice").hidden=p.active||available<=release||available===deferred;
@@ -3519,6 +3710,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     window.addEventListener("online",()=>checkRelease());
     document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkRelease()});
     window.appActions = {
+      openBuilder,showBuildDay,listMoves,changeMove,addMove,activatePlan,switchPlan,
       checkRelease(){checkRelease(true)},
       deferUpdate(){deferred=available;showRelease()},
       applyUpdate(){
