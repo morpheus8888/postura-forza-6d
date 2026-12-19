@@ -37,7 +37,7 @@ assert.deepEqual(new Set(Object.keys(refs)),unique);
 const checked=new Set();
 function check(x) {
   const ref=refs[x.id];
-  assert(["K","P","A"].includes(ref[0])&&ref[1].length>20&&ref.slice(2).length,x.name);
+  assert(["K","P","A","D"].includes(ref[0])&&ref[1].length>20&&ref.slice(2).length,x.name);
   const traceBounds=new THREE.Box3();
   v.animPlaying=true;
   v.pathPoints=[];
@@ -381,6 +381,57 @@ if (process.env.MUSCLES_GLB)
       vert = new THREE.Vector3();
     // Test the swept radius of each visible free cable or bar against the
     // rendered anatomical triangles. The segment ends have rounded caps.
+    // Probe the visible foot surfaces on both sides, including the first
+    // and last contacts. Restrict the vertex set to the lower legs at rest.
+    for(const id of ["m93","m103","m96"]){
+      const step=id!=="m96";
+      v.curVariant=variants.find(x=>x.id===id);
+      const period=step?5:4;
+      for(const side of [0,1]){
+        const lead=side?"Left":"Right",other=side?"Right":"Left";
+        Object.assign(p,{active:true,time:0,period,phase:"WORK",side,inManualPause:true});
+        v.updatePropsVisibility();v.animateRig(0);
+        const deck=new THREE.Box3().setFromObject(v.propRefs.step.children[0]);
+        assert.equal(v.propRefs.step.visible,step);
+        if(step)assert(Math.abs(deck.max.y-.2)<1e-6&&!v.propRefs.bench.visible);
+        const vertices=[...new Set(body.geometry.index.array.subarray(0,body.geometry.drawRange.count))]
+          .filter(j=>body.getVertexPosition(j,vert).applyMatrix4(body.matrixWorld).y<.39);
+        const start=pos(lead+"Foot"),hip=pos("Hips");
+        for(let i=0;i<40;i++){
+          p.time=i*period/40;
+          v.animateRig(0);v.drawTrace();
+          assert.equal(v.guideSide(),lead);
+          assert(pos(lead+"Foot").distanceTo(start)<.001,id+" appoggio");
+          const a=new THREE.Box3(),b=new THREE.Box3();
+          for(const j of vertices){
+            body.getVertexPosition(j,vert).applyMatrix4(body.matrixWorld);
+            const front=(vert.x>0)===!!side;
+            if(vert.y>(step?(front?.314:.49):.10))continue;
+            (front?a:b).expandByPoint(vert);
+            if(step&&vert.z>=deck.min.z&&vert.z<=deck.max.z)
+              assert(vert.y>=deck.max.y-.002,id+" intersezione gradino");
+          }
+          const close=(x,y)=>assert(Math.abs(x-y)<.003,id+" "+i+" "+x+" / "+y);
+          close(a.min.y,step?.20:0);
+          if(step){
+            assert(a.min.z>deck.min.z&&a.max.z<deck.max.z);
+            if(!i)close(b.min.y,0);
+            if(id==="m93"&&i===12){
+              close(b.min.y,.20);
+              assert(b.min.z>deck.min.z&&b.max.z<deck.max.z);
+              assert(pos("Hips").y>hip.y+.25);
+            }
+          }else{
+            close(b.min.y,0);
+            close(b.max.z,a.min.z);
+            assert(pos(other+"Foot").y>pos(lead+"Foot").y+.075);
+            if(i===20)assert(pos("Hips").z<hip.z-.20);
+          }
+        }
+      }
+    }
+    p.active=false;
+    console.log("OK · 240 pose dei piedi, appoggi e lato guida di step-up e B-Stance");
     const checkedLines=new Set();
     for(const x of variants){
       if(!["cable","bandface"].includes(x.prop)||checkedLines.has(x.id))continue;

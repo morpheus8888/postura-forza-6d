@@ -78,6 +78,23 @@ const path=require("node:path");
     assert(await page.evaluate(()=>p.phase==="READY"&&spokenText.at(-1).includes("47 gradi")));
     await click("#stop");await click("#modalOk");
     assert.equal(await page.evaluate(()=>sessionStorage.getItem("tyger.live")),null);
+    for(const id of ["m93","m103","m96"]){
+      const sequence=await page.evaluate(id=>{
+        appActions.jumpDay(5);appActions.play();appActions.skip();
+        p.exIdx=p.dayObj.exercises.findIndex(e=>e.variants.some(v=>v.id===id));
+        appActions.liveVariant(id);
+        const phases=[];
+        for(let i=0;i<6;i++){
+          const text=document.querySelector("#details").textContent;
+          phases.push([p.phase,text.split(" · ").at(-1)]);
+          if(p.phase==="WORK"&&!spokenText.at(-1).includes(p.side?"Sinistra":"Destra"))throw Error("voce "+id);
+          if(i!==5)appActions.skip();
+        }
+        return phases;
+      },id);
+      assert.deepEqual(sequence,[["READY","Destra"],["WORK","Destra"],["SIDE","Sinistra"],["WORK","Sinistra"],["REST_SET","Destra"],["WORK","Destra"]]);
+      await click("#stop");await click("#modalOk");
+    }
     const cues=await page.evaluate(()=>{
       appActions.jumpDay(5);appActions.play();appActions.skip();
       p.exIdx=p.dayObj.exercises.findIndex(e=>e.variants.some(v=>v.id==="m94"));

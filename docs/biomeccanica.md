@@ -36,7 +36,7 @@ Per gli attrezzi impugnati la mano distesa viene sostituita da una presa modella
 
 La linea verde segue l’intera escursione del punto tracciato, campionata in 65 istanti del ciclo. La punta indica il verso del movimento. Il tratteggio azzurro collega punti del modello e mostra la postura corrente. La prospettiva può accorciare il percorso sullo schermo.
 
-Il [registro delle fonti](fonti-esercizi.md) distingue studi biomeccanici, protocolli e gesti affini. Per controllare le citazioni esegui `node tests/fonti.cjs` con Playwright e Chromium. Il test apre le schede e controlla i riferimenti associati senza contattare gli editori.
+Il [registro delle fonti](fonti-esercizi.md) distingue studi biomeccanici, protocolli e protocolli adattati. Per controllare le citazioni esegui `node tests/fonti.cjs` con Playwright e Chromium. Il test apre le schede e controlla i riferimenti associati senza contattare gli editori.
 
 ## Ruota addominale
 
@@ -63,3 +63,11 @@ Il test misura l’orientamento della panca, gli appoggi fissi, la distanza late
 Per le alzate a 90° su panca si applica l’apertura prona con manubri della tabella 2 di [Cools et al.](https://pubmed.ncbi.nlm.nih.gov/17606671/). [Lim et al.](https://pubmed.ncbi.nlm.nih.gov/25642047/) includono la posizione a 90° senza carico aggiunto. Il modello mostra la panca a 0° e le braccia che partono verticali e si aprono fino all’orizzontale. L’altezza e la larghezza della panca sono adattate al modello per lasciare spazio ai dischi. Il test misura gli estremi di entrambe le braccia, la costanza del piano di movimento, la distanza dal pavimento e dal bordo della panca e l’appoggio del torace.
 
 Per il goblet squat dinamico il [protocollo di Brandt et al.](https://www.mdpi.com/2411-5142/10/4/395) indica 1,5 s di discesa e meno di 1 s di risalita con kettlebell. L’app conserva il manubrio della scheda e usa 0,9 s per la risalita. I restanti 1,6 s del ciclo di 4 s sono una pausa in piedi. Il test confronta le fasi con il movimento del bacino su due ripetizioni e verifica l’invio di un solo comando vocale al cambio di direzione. La latenza acustica dipende dal dispositivo. Il protocollo sul ritmo non certifica l’equivalenza fra i due attrezzi.
+
+## Step-up e stacco rumeno B-Stance
+
+[Mair et al.](https://doi.org/10.3390/jcm8010041) descrivono ripetizioni rapide su un gradino di 20 cm guidate a turno dai due lati. La scheda mantiene i manubri al posto del giubbotto dello studio e usa lo stesso rialzo nella variante controllata. Per lo step-up rapido riserva 1,5 s alla salita e 3,5 s al ritorno. Questi tempi ripartiscono i 5 s della scheda e non sono una misura effettuata dagli autori.
+
+Per il B-Stance, la [figura 1 di Mooney et al.](https://pmc.ncbi.nlm.nih.gov/articles/PMC13297019/#ejsc70204-fig-0001) descrive l’allineamento della punta arretrata con il tallone anteriore e l’arretramento del bacino. Lo studio usa un bilanciere. L’animazione conserva i due manubri. L’app non stima la quota di carico su ciascun piede.
+
+Il controllo con il modello anatomico campiona 40 pose per ciascuna delle tre varianti su entrambi i lati. Misura l’altezza del piano di appoggio, il contatto dei piedi e la distanza dal bordo del gradino. Per il B-Stance confronta le estremità dei piedi vicino al suolo, con tolleranza grafica di 3 mm. Il test di interfaccia segue la gamba annunciata e il lato mostrato dalla preparazione alla serie successiva.
