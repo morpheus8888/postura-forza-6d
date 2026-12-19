@@ -1783,7 +1783,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           {"id":"m28","name":"Farmer’s Walk","anim":"carry","prop":"dumbbells","photo":"Farmers_Walk","cue":"Passi regolari e pesi gestibili ai lati del corpo."}
         ]},
         {"id":"ul4_pushdown","main":false,"primary":false,"spinal":false,"pp":"push","mode":"accessory","baseSets":3,"intra":75,"inter":90,"reps":{"high":"12-15","mid":"10-12","low":"10-12"},"musclesP":["triceps_brachii"],"musclesS":[],variants:[
-          {"id":"m90","name":"Pushdown corda","anim":"push_minor","prop":"cable","cue":"Gomiti ai fianchi, distendi gli avambracci senza slancio.","photo":null}
+          {"id":"m90","name":"Pushdown corda","anim":"push_minor","prop":"cable","cue":"Avambracci orizzontali. Gomiti ai fianchi, distendi le braccia e torna lentamente.","photo":null}
         ]}
       ],cardio:machineCardio(4)},
       {"day":5,"short":"Ven","focus":"Lower C · Stacco e potenza","title":"Venerdì — Lower C · Stacco e potenza","isRest":false,exercises:[
@@ -1885,7 +1885,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       m46:["P","Spinta su panca a 30°. Lo studio confronta cinque inclinazioni, senza determinare la traiettoria individuale dei manubri.",33049982],
       m89:["K","Häberle, figura 1 e tabella 3, Elb_ext a resistenza costante. Un braccio al fianco, gomito a 90° e cavo alla sua altezza. L’arco orizzontale usa come riferimento l’escursione articolare media di 89,8° (DS 22,7°). Gli estremi sono illustrativi. Kurokawa descrive il ruolo di sottospinato e piccolo rotondo.",30534381,4059885,24613183],
       m28:["P","Cammino con pesi su entrambi i lati. Il modello mostra il ciclo del passo sul posto.",38665162,31820223],
-      m90:["P","Estensione del gomito con braccio vicino al busto. La revisione include la corda. L’apertura dei due capi è illustrativa.",35819335,37582807,26694502],
+      m90:["P","Boehler, figura 6. Piedi alla larghezza delle spalle, presa stretta e avambracci orizzontali. Gomiti fermi ai fianchi. Estendi le braccia, fermati brevemente e torna lentamente. La distanza tra le mani dipende dal modello.","https://minds.wisconsin.edu/bitstream/handle/1793/53487/BoehlerBrittany2011.pdf#page=13",35819335,37582807,26694502],
       m91:["K","Rincorsa e stacco bipodalico. Il modello abbrevia la rincorsa.",30429900],
       m102:["K","Rincorsa e stacco monopodalico. La traccia segue il bacino durante il salto.",30429900],
       m92:["K","Saltelli ripetuti. Lo studio esamina la meccanica articolare a diverse frequenze, non prescrive il ritmo della scheda.",33975280],
@@ -1910,6 +1910,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     const cardioId=plan=>plan.title.startsWith("Cyclette")?"cyclette":plan.title.startsWith("Stepper")?"stepper":"tapis";
     const sourceData=id=>motionRefs[id]||aerobicRefs[id];
     const bibliography={
+      "https://minds.wisconsin.edu/bitstream/handle/1793/53487/BoehlerBrittany2011.pdf#page=13":["Boehler (2011)","Electromyographic Analysis of the Triceps Brachii Muscle During a Variety of Triceps Exercises · Tesi di master, figura 6"],
       "12620784":["Wang et al. (2003)","Lower-extremity biomechanics during forward and lateral stepping activities in older adults."],
       "https://raw.githubusercontent.com/aguedaprojectugr/Fernandez_Gamez.B-Resistance-Exercise-Program-in-Cognitively-Normal-Older-Adults/e97eaabdcb99b5d7c6f3d5a915541f14865e37ab/English/File%20A5.%20Resistance%20exercise%20program%20of%20the%20AGUEDA%20trial%20Paper%20guide.pdf#page=10":["AGUEDA (2023)","Resistance exercise program of the AGUEDA trial · Paper guide A5, p. 10 · Standing face pull"],
       "38535412":["Rodrigues et al. (2023)","Comparing the Effects of Multicomponent and Concurrent Exercise Protocols on Muscle Strength in Older Adults."],
@@ -2664,7 +2665,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           const wrapped=new THREE.Mesh(new THREE.TorusGeometry(.072,.007,8,24),cord);
           wrapped.frustumCulled=false;
           cableCol.add(wrapped);
-          return {sign,column,wheel,wrapped,loops:[rod(.009,darkMetal),rod(.009,darkMetal)],feedLine:rod(.007,cord),line:rod(.007,cord),handle:rod(.018,padMat)};
+          return {sign,column,wheel,wrapped,stopper:rod(.026,accentMat),loops:[rod(.009,darkMetal),rod(.009,darkMetal)],feedLine:rod(.007,cord),line:rod(.007,cord),handle:rod(.018,padMat)};
         });
         const support=new THREE.Group();
         const kneePad=new THREE.Mesh(new THREE.BoxGeometry(.4,.075,.22),padMat);
@@ -2957,7 +2958,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         };
         const elbowArc=(side,k,angle,flare=.03)=>{
           const a=angle*rad;
-          aimAt(side+"Arm",side+"ForeArm",vec(flare*k,-upper,this.curVariant.id==="m90"?.027:0));
+          aimAt(side+"Arm",side+"ForeArm",vec(flare*k,-upper,0));
           aimAt(side+"ForeArm",side+"Hand",vec(0,-Math.cos(a),Math.sin(a)));
         };
         const arm=(s,x,y,z,hint=vec(0,-1,-1))=>this.reach(s,false,point(s+"Arm").add(vec(x,y,z)),hint);
@@ -3346,6 +3347,19 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           }
         }else if(anim==="push_minor"){
           if(/Curl|Pushdown/.test(name)){
+            if(this.curVariant.id==="m90"){
+              hip(standing,0);legs(ankle,0,Math.abs(point("LeftArm").x));
+              both((s,k)=>{
+                // Boehler, fig. 6. Horizontal forearms to full extension.
+                const axis=vec(.03*k,-upper,.052).normalize();
+                const start=vec(-.38*k,0,1).normalize();
+                const sweep=new THREE.Quaternion().setFromUnitVectors(start,axis);
+                const direction=start.applyQuaternion(new THREE.Quaternion().slerp(sweep,v));
+                aimAt(s+"Arm",s+"ForeArm",axis);
+                aimAt(s+"ForeArm",s+"Hand",direction);
+              });
+              return;
+            }
             hip(standing,0);legs();
             const down=name.includes("Pushdown")|| (name.includes("Superserie")&&this.subPhase===1);
             const angle=down?11+98*(1-v)*(name.includes("Superserie")?this.transition:1):11+119*v;
@@ -3613,7 +3627,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           }
           for(let i=0;i<2;i++){
             const grip=this.grasp[i];
-            if(!grip.hand.visible)continue;
+            if(!grip.hand.visible||this.curVariant.id==="m90")continue;
             const sign=i?-1:1,center=(i?_vB:_vA).clone();
             const axis=new THREE.Vector3(1,0,0);
             if(refs.bb.visible){
@@ -3621,7 +3635,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
               grip.hand.children[0].scale.set(1,.93,.93);
             }else{
               grip.hand.children[0].scale.setScalar(1);
-              if(refs.bell.visible||(refs.cableCol.visible&&this.curVariant.id==="m89"))axis.set(0,1,0);
+              if(refs.bell.visible||(refs.cableCol.visible&&["m89","m18"].includes(this.curVariant.id)))axis.set(0,1,0);
               else if(refs.cableCol.visible)axis.set(...(/Presa Neutra|Cavo Basso|Laterali/.test(this.curVariant.name)?[0,0,1]:[1,0,0]));
               else if(refs.grips.visible||refs.goblet.visible)axis.set(0,0,1);
               else axis.applyQuaternion((i?refs.dbR:refs.dbL).quaternion);
@@ -3635,7 +3649,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           if (this.propRefs.cableCol.visible) {
             const {name,prop}=this.curVariant;
             const lateral=name.includes("Laterali"),rotation=name.includes("Extrarotazioni");
-            const dual=lateral||rotation||name.includes("Incrociati");
+            const crossed=this.curVariant.id==="m18",pushdown=this.curVariant.id==="m90";
+            const dual=lateral||rotation||crossed;
             const triangle=name.includes("Cavo Basso");
             const straight=/Lat Machine|Pullover|Presa Ampia/.test(name);
             const lat=name.includes("Lat Machine");
@@ -3657,22 +3672,24 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             const branch=triangle?.18:name.includes("Face Pull")?.36:.315;
             const distance=Math.sqrt(Math.max(0,branch**2-_vA.distanceToSquared(_vB)/4));
             let joint=mid;
-            for(const {line} of stations)line.scale.x=line.scale.z=triangle?2.3:1;
+            for(const {line} of stations)line.scale.x=line.scale.z=triangle?2.3:pushdown?2.1:1;
             boom.visible=lat;
             const {rack,rung,elastic,cord}=this.cables;
             rack.visible=band;
             if(band)span(rung,new THREE.Vector3(-.22,y,1.18),new THREE.Vector3(.22,y,1.18));
             main.visible=!dual&&!band;bar.visible=straight;
             if(straight)span(bar,_vA,_vB);
-            for(const {sign,column,wheel,line,handle,wrapped,feedLine,loops} of stations){
+            for(const {sign,column,wheel,line,handle,wrapped,feedLine,loops,stopper} of stations){
               const hand=sign===1?_vA:_vB;
               handle.visible=!(lateral||rotation)||sign===(this.activeRight()?-1:1);
               column.visible=handle.visible&&prop==="cable"&&(dual||sign===1);
               column.position.set(dual?-.96*sign:0,0,lat?.83:origin.z);
-              if(dual)column.position.z+=sign*.028;
-              const attachment=lateral||rotation?hand.clone().add(new THREE.Vector3(0,0,lateral?.11:.085)):hand;
+              if(dual&&!crossed)column.position.z+=sign*.028;
+              // Stagger the D-ring eyes without tilting either wrist.
+              const attachment=crossed?hand.clone().add(new THREE.Vector3(0,sign*.022,.085)):
+                lateral||rotation?hand.clone().add(new THREE.Vector3(0,0,lateral?.11:.085)):hand;
               for(const [j,loop] of loops.entries()){
-                loop.visible=rotation&&handle.visible;
+                loop.visible=(rotation||crossed)&&handle.visible;
                 if(loop.visible)span(loop,hand.clone().addScaledVector(up,j?.074:-.074),attachment);
               }
               wrapped.visible=feedLine.visible=column.visible;
@@ -3723,9 +3740,20 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
                 line.scale.x=line.scale.z=1.65;
               }else if(line.visible)span(line,dual?exit:joint,attachment);
               const neutral=/Presa Neutra|Cavo Basso|Laterali/.test(name);
-              handle.rotation.set(neutral?Math.PI/2:0,0,neutral||rotation?0:Math.PI/2);
-              handle.scale.y=lateral?.22:.148;
+              handle.rotation.set(neutral?Math.PI/2:0,0,neutral||rotation||crossed?0:Math.PI/2);
+              handle.scale.y=lateral?.22:pushdown?.16:.148;
               handle.position.copy(hand);
+              stopper.visible=pushdown;
+              if(pushdown){
+                const axis=hand.clone().sub(joint).normalize();
+                handle.quaternion.copy(line.quaternion);
+                stopper.position.copy(hand).addScaledVector(axis,.091);
+                stopper.quaternion.copy(line.quaternion);
+                stopper.scale.y=.035;
+                const grip=this.grasp[sign===1?0:1];
+                grip.hand.children[0].scale.setScalar(1);
+                this.alignGrip(grip,hand,axis,sign===1?"Left":"Right");
+              }
             }
           }
         }
@@ -3972,7 +4000,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             if(variant.id==="m89"){this.controls.target.set(0,1.08,.14);this.camera.position.set(.03,3.38,1.96)}
             if(variant.id==="m86")this.camera.position.set(3.13,2.38,1.38);
             else if(/Face Pull/.test(variant.name))this.camera.position.set(2.54,2.42,2.55);
-            if(/Pullover|Pushdown|Pulley/.test(variant.name))this.camera.position.set(3.12,1.55,-1.23);
+            if(variant.id==="m90")this.camera.position.set(2.84,1.52,2.01);
+            else if(/Pullover|Pushdown|Pulley/.test(variant.name))this.camera.position.set(3.12,1.55,-1.23);
           }
           this.controls.update();
       },
@@ -4461,7 +4490,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     // The local Italian clips work even when the OS has no Italian speech engine.
     let audioContext,spoken=0,wake,clips,voiceWarning=false,loadingVoice=true;
     const sources=new Set(),buffers=new Map();
-    const voiceReady=fetch("./coach-it-v35.json").then(r=>r.ok?r.json():null)
+    const voiceReady=fetch("./coach-it-v36.json").then(r=>r.ok?r.json():null)
       .then(data=>clips=data).catch(()=>null).finally(()=>{loadingVoice=false});
     function unlockAudio(){
       try{
@@ -5307,7 +5336,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     /* =========================================================================
        7. EXPOSE ACTIONS
     ========================================================================= */
-    const release=35;
+    const release=36;
     let available=0,deferred=0,checking=false,releaseStatus="";
     function showRelease(){
       el("updateNotice").hidden=p.active||available<=release||available===deferred;

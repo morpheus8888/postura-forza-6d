@@ -231,7 +231,7 @@ function check(x) {
         const end=(mesh,sign)=>new THREE.Vector3(0,sign*mesh.scale.y/2,0).applyQuaternion(mesh.quaternion).add(mesh.position);
         for(const [j,{line,handle,wheel,column,wrapped,feedLine,loops}] of stations.entries()){
           const h=pos(j?"RightHand":"LeftHand");
-          assert(loops.every(loop=>loop.visible===(x.id==="m89"&&!j)),name+" maniglia");
+          assert(loops.every(loop=>loop.visible===(x.id==="m18"||x.id==="m89"&&!j)),name+" maniglia");
           const origin=wheel.position.clone().add(column.position);
           if(["m84","m89"].includes(x.id)&&j){
             assert(!handle.visible&&!column.visible&&!line.visible&&!wrapped.visible&&!feedLine.visible,name);
@@ -243,8 +243,8 @@ function check(x) {
             assert(end(bar,j?1:-1).distanceTo(h)<1e-5,name+" barra");
             assert(end(main,1).distanceTo(bar.position)<1e-5,name+" gancio");
           }else{
-            const attachment=x.id==="m84"?end(handle,1):x.id==="m89"?h.clone().add(new THREE.Vector3(0,0,.085)):h;
-            if(x.id==="m89")for(const [k,loop] of loops.entries()){
+            const attachment=x.id==="m18"?h.clone().add(new THREE.Vector3(0,j?-.022:.022,.085)):x.id==="m84"?end(handle,1):x.id==="m89"?h.clone().add(new THREE.Vector3(0,0,.085)):h;
+            if(["m18","m89"].includes(x.id))for(const [k,loop] of loops.entries()){
               assert(end(loop,1).distanceTo(attachment)<1e-5);
               assert(end(loop,-1).distanceTo(end(handle,k?1:-1))<1e-5);
             }
@@ -275,6 +275,28 @@ function check(x) {
             const arc=vertex(k).lerp(vertex(k+100),.5).applyQuaternion(wrapped.quaternion).add(wrapped.position);
             assert(arc.distanceTo(contact)<1e-5&&Math.abs(radius.length()-.072)<1e-5,name+" gola");
             assert(Math.abs(radius.dot(direction))<1e-5&&Math.abs(axis.dot(direction))<1e-5&&Math.abs(axis.dot(radius))<1e-5,name+" tangente");
+          }
+        }
+        if(x.id==="m18"){
+          const [a,b]=stations.map(s=>s.line);
+          const origin=end(a,-1),delta=end(a,1).sub(origin),point=new THREE.Vector3();
+          const ray=new THREE.Ray(origin,delta.normalize());
+          const gap=Math.sqrt(ray.distanceSqToSegment(end(b,-1),end(b,1),point));
+          assert(point.distanceTo(origin)<a.scale.y&&point.distanceTo(origin)>0,name+" incrocio");
+          const radii=[a,b].reduce((r,l)=>r+l.scale.x*l.geometry.parameters.radiusTop,0);
+          assert(gap-radii>.012,name+" distanza superfici "+(gap-radii));
+        }
+        if(x.id==="m90"){
+          pin("RightForeArm");
+          for(const [j,{line,handle,stopper}] of stations.entries()){
+            const side=j?"Right":"Left",hand=pos(side+"Hand"),upper=pos(side+"Arm"),el=pos(side+"ForeArm");
+            assert(Math.abs(pos(side+"Foot").x-upper.x)<.001,name+" piedi");
+            if(!i)assert(Math.abs(el.y-hand.y)<.001&&Math.abs(hand.x)<Math.abs(upper.x),name+" presa stretta");
+            if(i===90)assert(hand.clone().sub(el).angleTo(el.sub(upper))<.001,name+" distensione");
+            const axis=end(line,1).sub(end(line,-1)).normalize();
+            assert(stopper.visible&&Math.abs(stopper.position.clone().sub(hand).dot(axis)-.091)<.001);
+            assert(axis.angleTo(end(handle,1).sub(end(handle,-1)))<.001,name+" corda");
+            assert(axis.angleTo(new THREE.Vector3(1,0,0).applyQuaternion(v.grasp[j].hand.quaternion))<.001,name+" pugno");
           }
         }
         if(["m89","m90"].includes(x.id))pin("LeftForeArm");
@@ -311,7 +333,7 @@ function check(x) {
             m11:d.z<-.24&&elbow.x<.22,m43:d.z<-.24&&elbow.x>.36,
             m84:d.x>.35&&Math.abs(palm.y-pos("LeftArm").y)<.03,
             m18:d.x>.45&&d.y<-.15,m85:d.z<-.3&&d.x>.17,m86:d.z<-.3&&d.x>.17,
-            m89:d.x>.27,m90:d.y<-.27,m97:d.y<-.49
+            m89:d.x>.27,m90:d.y<-.25,m97:d.y<-.49
           };
           assert(valid[x.id],name+" direzione");
         }
@@ -736,7 +758,7 @@ if (process.env.MUSCLES_GLB)
     p.active=false;
     console.log("OK · 240 pose dei piedi, appoggi e lato guida di step-up e B-Stance");
     const checkedLines=new Set();
-    for(const x of [...variants].sort((a,b)=>Number(["m96","m94"].includes(b.id))-Number(["m96","m94"].includes(a.id)))){
+    for(const x of [...variants].sort((a,b)=>Number(["m90","m18","m96","m94"].includes(b.id))-Number(["m90","m18","m96","m94"].includes(a.id)))){
       if(!["cable","bandface","kettlebell","barbell"].includes(x.prop)||checkedLines.has(x.id))continue;
       checkedLines.add(x.id);
       const original=v.activeRight;
@@ -764,7 +786,7 @@ if (process.env.MUSCLES_GLB)
           seen[k]=i+1;
           body.getVertexPosition(k,points[k]??=new THREE.Vector3()).applyMatrix4(body.matrixWorld);
         }
-        const lines=[main,bar,...stations.map(s=>s.line),...stations.map(s=>s.feedLine),...stations.flatMap(s=>s.loops)];
+        const lines=[main,bar,...stations.map(s=>s.line),...stations.map(s=>s.feedLine),...stations.flatMap(s=>s.loops),...stations.map(s=>s.stopper)];
         if(x.id==="m94"){
           const bell=v.propRefs.bell;
           const radius=bell.children[0].geometry.parameters.radius;
@@ -793,7 +815,7 @@ if (process.env.MUSCLES_GLB)
           // there, and the full radius along the unobstructed section.
           const radius=line.geometry.parameters.radiusTop*line.scale.x;
           if((x.id==="m23"||x.prop==="barbell")&&n===3)line.quaternion=line.quaternion.clone().invert();
-          const trim=n>=4||n===0||["m84","m89"].includes(x.id)?0:.055,length=line.scale.y*line.geometry.parameters.height-trim*(n===1?2:1);
+          const trim=n>=4||n===0||["m84","m89","m18"].includes(x.id)?0:.055,length=line.scale.y*line.geometry.parameters.height-trim*(n===1?2:1);
           assert(radius>0&&length>0,x.name);
           const total=line.scale.y*line.geometry.parameters.height;
           const center=line.position;
