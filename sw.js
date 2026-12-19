@@ -1,11 +1,13 @@
-// Limit cache operations to this Pages project, even on shared origins.
+// Scope cache cleanup to this Pages project. Activating never reloads a workout.
 const prefix = 'forza6d:' + self.registration.scope + ':';
-const version = prefix + '2';
+const version = prefix + '3';
 const shell = ['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png','./apple-touch-icon.png']
   .map(path => new URL(path, self.registration.scope).href);
-self.addEventListener('install', event => event.waitUntil(
-  caches.open(version).then(cache => cache.addAll(shell))
-));
+self.addEventListener('install', event => event.waitUntil((async () => {
+  const cache = await caches.open(version);
+  await cache.addAll(shell.map(url => new Request(url, {cache:'reload'})));
+  await self.skipWaiting();
+})()));
 self.addEventListener('activate', event => event.waitUntil((async () => {
   for (const key of await caches.keys()) {
     if (key.startsWith(prefix) && key !== version) await caches.delete(key);
@@ -14,15 +16,21 @@ self.addEventListener('activate', event => event.waitUntil((async () => {
 })()));
 self.addEventListener('fetch', event => {
   const request = event.request;
-  if (request.method !== 'GET' || !shell.includes(request.url)) return;
+  const url = new URL(request.url);
+  if (request.mode === 'navigate') url.search = '';
+  if (request.method !== 'GET' || !shell.includes(url.href)) return;
+  const key = url.href === shell[1] ? shell[0] : url.href;
   event.respondWith((async () => {
     const cache = await caches.open(version);
     try {
-      const response = await fetch(request);
-      if (response.ok) await cache.put(request, response.clone()).catch(() => {});
-      return response;
+      const response = await fetch(request, {cache:'no-store'});
+      if (response.ok) {
+        await cache.put(key, response.clone()).catch(() => {});
+        return response;
+      }
+      return (await cache.match(key)) || response;
     } catch (error) {
-      const stored = await cache.match(request);
+      const stored = await cache.match(key);
       if (stored) return stored;
       throw error;
     }

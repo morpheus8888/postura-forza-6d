@@ -184,3 +184,7 @@ Il progetto è statico. Per usare GitHub Pages seleziona il ramo `main` e la car
 ## Licenza
 
 Il codice originale è distribuito con [licenza MIT](LICENSE). Font, icone, modello anatomico e risorse di terze parti mantengono le rispettive licenze. Le immagini del modello anatomico in `docs/` e gli adattamenti del modello seguono la licenza e l’attribuzione BodyParts3D indicate in [Fonti e riuso](#fonti-e-riuso).
+
+## Aggiornamenti
+
+In **Impostazioni** trovi la versione installata e **Verifica aggiornamenti**. Slancio controlla anche all’apertura, quando torna in primo piano e quando torna la connessione. Se c’è una versione nuova puoi scegliere **Aggiorna ora** o **Più tardi**. Durante la seduta l’avviso rimane nascosto. Per pubblicare una nuova versione incrementa insieme il numero in `version.json`, la costante `release` in `index.html` e la versione della cache in `sw.js`.

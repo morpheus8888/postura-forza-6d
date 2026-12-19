@@ -667,6 +667,10 @@ body.home #timerDock{padding:calc(16px + env(safe-area-inset-top)) 20px 14px}
 </style>
 </head>
 <body>
+  <aside id="updateNotice" hidden role="status" style="position:fixed;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:2000;width:min(94%,420px);text-align:center;background:#202624;color:white;border:1px solid var(--lime);border-radius:16px;padding:12px">
+    <strong id="newRelease"></strong>
+    <div class="grid-2 mt-2"><button class="btn btn-ghost btn-sm" onclick="appActions.deferUpdate()">Più tardi</button><button class="btn btn-primary btn-sm" onclick="appActions.applyUpdate()">Aggiorna ora</button></div>
+  </aside>
 <!--
 ISC License
 
@@ -3173,6 +3177,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       else if (state.tab === "mese") main.innerHTML = viewMese();
       else if (state.tab === "progressi") main.innerHTML = "<h2>Progressi</h2>"+viewProgressi();
       else main.innerHTML = "<h2>Impostazioni</h2>"+viewImpostazioni();
+      showRelease();
       const live=p.active&&p.phase!=="DONE",home=state.tab==="oggi"&&!p.active;
       document.body.classList.toggle("live",live);
       document.body.classList.toggle("warm",useDial());
@@ -3335,6 +3340,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         return `<li><span>${d.short}</span><div><strong>${type}</strong>${focus?`<small>${focus}</small>`:""}</div><span>${mode}</span></li>`;
       }).join("");
       return `
+        <section class="card">
+          <h3>Slancio · Versione ${release}</h3>
+          <p id="releaseStatus" class="muted mt-2" role="status"></p>
+          <button class="btn btn-ghost btn-full mt-2" onclick="appActions.checkRelease()">Verifica aggiornamenti</button>
+        </section>
         <section class="card routine">
           <h3>Inizio della settimana</h3>
           <p>Quale parte del corpo vuoi allenare il lunedì?</p>
@@ -3392,7 +3402,44 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     /* =========================================================================
        7. EXPOSE ACTIONS
     ========================================================================= */
+    const release=3;
+    let available=0,deferred=0,checking=false,releaseStatus="";
+    function showRelease(){
+      el("updateNotice").hidden=p.active||available<=release||available===deferred;
+      el("newRelease").textContent="Slancio "+available+" disponibile";
+      if(el("releaseStatus"))el("releaseStatus").textContent=releaseStatus;
+    }
+    async function checkRelease(manual=false){
+      if(manual)deferred=0;
+      if(checking){showRelease();return}
+      checking=true;
+      releaseStatus="Controllo in corso…";
+      showRelease();
+      const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),8000);
+      try{
+        const response=await fetch("./version.json?t="+Date.now(),{cache:"no-store",signal:controller.signal});
+        if(!response.ok)throw Error();
+        const {version}=await response.json();
+        if(!Number.isSafeInteger(version)||version<release)throw Error();
+        available=version;
+        releaseStatus=version>release?"Versione "+version+" disponibile.":"Slancio è aggiornato.";
+      }catch{
+        releaseStatus="Verifica non riuscita. Controlla la connessione e riprova.";
+      }finally{
+        clearTimeout(timeout);checking=false;showRelease();
+      }
+    }
+    window.addEventListener("pageshow",()=>checkRelease());
+    window.addEventListener("online",()=>checkRelease());
+    document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkRelease()});
     window.appActions = {
+      checkRelease(){checkRelease(true)},
+      deferUpdate(){deferred=available;showRelease()},
+      applyUpdate(){
+        if(p.active||available<=release)return;
+        if(!navigator.onLine)return toast("Connettiti per aggiornare Slancio.");
+        location.replace("./?update="+available+"-"+Date.now());
+      },
       play(){startWorkout(state.day,state.week)},
       pause60:togglePause,skip:advance,tempo:setTempo,microphone:enableMic,
       testVoice(){if(!state.voice||!window.speechSynthesis)return toast("Guida vocale disattivata o non disponibile");speakIT("Prova cuffie. Serie uno di quattro. Via.")},
@@ -3486,7 +3533,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         el("ovSub").textContent="Puoi continuare con timer e guida vocale.";
       });
       if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "127.0.0.1" || location.hostname === "localhost")) {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
+        navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).catch(() => {});
       }
     });
   </script>
