@@ -1878,7 +1878,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       m71:["P","Flessione del ginocchio da seduti con anca flessa. Confronto con la posizione prona.",33009197],
       m37:["P","Flessione del ginocchio in posizione prona. Confronto con la posizione seduta.",33009197],
       m87:["P","Estensioni su panca romana. Gli studi esaminano stabilizzazione del bacino e inclinazione variabile. I 45° descrivono l’attrezzo.",19229445,12195070],
-      m88:["D","Sollevamento dei talloni da seduti, ginocchia flesse circa a 90° e bacino in appoggio. Kinoshita studia una gamba con resistenza. La dimostrazione è bilaterale senza carico aggiunto.",38156065],
+      m88:["P","Gökaslan e colleghi descrivono la variante bilaterale da seduti senza pesi. Gambe perpendicolari al suolo, mani sulle cosce e avampiedi a terra. Solleva e riabbassa entrambi i talloni. La durata e le ripetizioni seguono la scheda.",40760610,38156065],
       m29:["K","Cammino con carico da un lato. La traccia mostra il passo, non la forza sul tronco.",34051700,38665162],
       m68:["P","Spinta sopra la testa con manubri. Lo studio confronta attrezzi e attivazione muscolare.",29997723],
       m100:["P","Alzata laterale alla macchina inclusa nella revisione sulle modalità di carico. La geometria del macchinario è illustrativa. Il secondo studio esamina la scapola durante l’elevazione.",37582807,38501436],
@@ -1977,6 +1977,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     "Voudouris et al. (2023)",
     "The Effects of a Short-Term Combined Exercise Program on Liver Steatosis Indices and the Lipidemic and Glycemic Profile in NAFLD Individuals: A Pilot Study."
   ],
+  "40760610":["Gökaslan et al. (2025)","Effects of soleus push-up exercise on systemic immune-inflammatory index and blood lipid profile in coronary artery disease."],
   "38156065": [
     "Kinoshita et al. (2023)",
     "Triceps surae muscle hypertrophy is greater after standing versus seated calf-raise training."
@@ -2396,6 +2397,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           joint(side+"Leg",side+"UpLeg",k*.36,-1.69,-.03);
           joint(side+"Foot",side+"Leg",k*.36,-3.04,-.14);
         }
+        // Posterior plantar landmark measured in the local foot frame.
+        this.heelMarker=new THREE.Object3D();
+        this.heelMarker.name="LeftHeel";
+        this.heelMarker.position.set(-.016,-.063,-.033);
+        this.bones.mixamorigLeftFoot.add(this.heelMarker);
         // One GPU draw call for the animated anatomy. The original, individually
         // selectable meshes stay intact for the atlas and raycasting.
         const count=meshes.reduce((n,m)=>n+m.geometry.attributes.position.count,0);
@@ -2974,7 +2980,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         }else if(anim==="calfseat"){
           hip(.46,0);
           legs(ankle+.048*v,.413+.029*v);
-          both((s,k)=>{pitch(s+"Foot",19*v);arm(s,-.055*k,-.405,.293)});
+          both((s,k)=>{
+            pitch(s+"Foot",19*v);
+            const hipJoint=point(s+"UpLeg"),knee=point(s+"Leg");
+            const wrist=hipJoint.clone().lerp(knee,.52);
+            wrist.y+=.094;
+            this.reach(s,false,wrist,vec(k*.22,-1,-1));
+            pitch(s+"Hand",-90-Math.atan2(knee.y-hipJoint.y,knee.z-hipJoint.z)/rad);
+            bone(s+"Hand").rotateY(Math.PI);
+          });
         }else if(anim==="pressa"||anim==="seatedcurl"){
           hip(.576,0,-6);
           const curl=anim==="seatedcurl";
@@ -3327,7 +3341,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         if(["m19","m84","m89"].includes(this.curVariant.id)||(/Bird-Dog|B-Stance|monopodalico/i.test(name)&&anim!=="hip_thrust"))return this.activeRight()
           ? this.bones.mixamorigRightHand : this.bones.mixamorigLeftHand;
         if(this.propRefs.cableCol?.visible||anim==="row")return this.bones.mixamorigLeftHand;
-        if(anim==="calfseat"||anim==="calf")return this.bones.mixamorigLeftFoot;
+        if(anim==="calfseat"||anim==="calf")return this.heelMarker;
         if(anim==="back_ext" || /Nordic|Push-Up|Trazioni|Good Morning/.test(name))
           return this.bones.mixamorigNeck;
         if(["jump","approach","pogo","squat","lunge","hip_thrust"].includes(anim))return this.bones.mixamorigHips;
@@ -5220,7 +5234,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     /* =========================================================================
        7. EXPOSE ACTIONS
     ========================================================================= */
-    const release=30;
+    const release=31;
     let available=0,deferred=0,checking=false,releaseStatus="";
     function showRelease(){
       el("updateNotice").hidden=p.active||available<=release||available===deferred;

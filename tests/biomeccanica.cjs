@@ -120,9 +120,17 @@ function check(x) {
     }
     if(anim==="calfseat"){
       pin("Hips");pin("Neck");
-      const knee=pos("LeftLeg"),foot=pos("LeftFoot");
-      const degrees=pos("LeftUpLeg").sub(knee).angleTo(foot.sub(knee))*180/Math.PI;
-      assert(Math.abs(degrees-90)<6,name+" ginocchio "+degrees);
+      for(const side of ["Left","Right"]){
+        const knee=pos(side+"Leg"),foot=pos(side+"Foot"),hip=pos(side+"UpLeg");
+        const shin=foot.clone().sub(knee);
+        const degrees=hip.clone().sub(knee).angleTo(shin)*180/Math.PI;
+        assert(Math.abs(degrees-90)<6,name+" ginocchio "+degrees);
+        assert(shin.angleTo(new THREE.Vector3(0,-1,0))*180/Math.PI<5,name+" tibia");
+        const wrist=pos(side+"Hand"),rest=hip.lerp(knee,.52);
+        assert(Math.abs(wrist.y-rest.y-.094)<.001,name+" polso");
+        if(i===90)assert(foot.y>.115,name+" salita");
+        if(i%200===0)assert(foot.y<.071,name+" ritorno");
+      }
     }
     if(x.id==="m99"){
       const {bench,incBench,dbL,dbR}=v.propRefs;
@@ -566,7 +574,10 @@ if (process.env.MUSCLES_GLB)
       const drawn=[...new Set(body.geometry.index.array.subarray(0,body.geometry.drawRange.count))];
       const soles=drawn.filter(j=>body.getVertexPosition(j,vert).applyMatrix4(body.matrixWorld).y<.12);
       const hips=scene.children.filter(m=>m.name==="gluteus-maximus");
+      const plantar=scene.children.find(m=>m.name==="flexor-digitorum-brevis");
+      let heelStart;
       for(let i=0;i<=24;i++){
+
         v.animTime=7.2*i/24;v.animateRig(0);
         const low=[Infinity,Infinity];
         for(const j of soles){
@@ -575,7 +586,44 @@ if (process.env.MUSCLES_GLB)
           low[side]=Math.min(low[side],vert.y);
         }
         assert(low.every(y=>Math.abs(y)<.003),id+" suolo "+low);
+        const heel=v.traceJoint().getWorldPosition(new THREE.Vector3());
+        let posterior=Infinity;
+        for(let j=0;j<plantar.geometry.attributes.position.count;j++){
+          body.getVertexPosition(plantar.userData.first+j,vert).applyMatrix4(body.matrixWorld);
+          if(vert.x>0&&vert.z<posterior)posterior=vert.z;
+        }
+        assert(Math.abs(heel.z-posterior)<.002,id+" tallone");
+        body.getVertexPosition(plantar.userData.first+264,vert).applyMatrix4(body.matrixWorld);
+        assert(heel.distanceTo(vert)<.002,id+" traccia sul piede");
+        heelStart??=heel;
+        if(i===11)assert(heel.y-heelStart.y>.06,id+" escursione tallone");
+        if(i===24)assert(heel.distanceTo(heelStart)<.001,id+" ritorno tallone");
         if(id==="m88"){
+          // Compare palm and quadriceps surface samples in 1 cm cells.
+          const top=new Map(),gaps=[Infinity,Infinity],toes=[Infinity,Infinity];
+          for(const group of [/^vastus-|^rectus-femoris$/, /-hand$|^palmar-interossei$|^(abductor|flexor)-pollicis-brevis$/]){
+            for(const m of scene.children.filter(m=>group.test(m.name))){
+              const palm=!/^(vastus-|rectus-femoris)/.test(m.name);
+              for(let j=0;j<m.geometry.attributes.position.count;j++){
+                body.getVertexPosition(m.userData.first+j,vert).applyMatrix4(body.matrixWorld);
+                const key=Math.round(vert.x*100)*1000+Math.round(vert.z*100);
+                if(!palm)top.set(key,Math.max(vert.y,top.get(key)??-Infinity));
+                else if(top.has(key)){
+                  const k=Number(vert.x>0);
+                  gaps[k]=Math.min(gaps[k],vert.y-top.get(key));
+                }
+              }
+            }
+          }
+          for(const j of soles){
+            body.getVertexPosition(j,vert).applyMatrix4(body.matrixWorld);
+            if(vert.z>pos(vert.x>0?"LeftFoot":"RightFoot").z+.075){
+              const k=Number(vert.x>0);
+              toes[k]=Math.min(toes[k],vert.y);
+            }
+          }
+          assert(gaps.every(g=>Math.abs(g)<.006),id+" mani "+gaps);
+          assert(toes.every(g=>Math.abs(g)<.004),id+" avampiedi "+toes);
           let gap=Infinity;
           for(const m of hips)for(let j=0;j<m.geometry.attributes.position.count;j++){
             body.getVertexPosition(m.userData.first+j,vert).applyMatrix4(body.matrixWorld);
