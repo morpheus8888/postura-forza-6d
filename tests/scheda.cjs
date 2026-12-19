@@ -78,9 +78,9 @@ const path=require("node:path");
     assert(await page.evaluate(()=>p.phase==="READY"&&spokenText.at(-1).includes("47 gradi")));
     await click("#stop");await click("#modalOk");
     assert.equal(await page.evaluate(()=>sessionStorage.getItem("tyger.live")),null);
-    for(const id of ["m93","m103","m96","m19","m84"]){
+    for(const id of ["m93","m103","m96","m19","m84","m89"]){
       const sequence=await page.evaluate(id=>{
-        appActions.jumpDay(["m19","m84"].includes(id)?2:5);appActions.play();appActions.skip();
+        appActions.jumpDay(id==="m89"?4:["m19","m84"].includes(id)?2:5);appActions.play();appActions.skip();
         p.exIdx=p.dayObj.exercises.findIndex(e=>e.variants.some(v=>v.id===id));
         appActions.liveVariant(id);
         const phases=[];

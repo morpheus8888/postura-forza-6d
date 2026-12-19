@@ -191,10 +191,11 @@ function check(x) {
       else{
         assert(v.propRefs.cableCol.visible);
         const end=(mesh,sign)=>new THREE.Vector3(0,sign*mesh.scale.y/2,0).applyQuaternion(mesh.quaternion).add(mesh.position);
-        for(const [j,{line,handle,wheel,column,wrapped,feedLine}] of stations.entries()){
+        for(const [j,{line,handle,wheel,column,wrapped,feedLine,loops}] of stations.entries()){
           const h=pos(j?"RightHand":"LeftHand");
+          assert(loops.every(loop=>loop.visible===(x.id==="m89"&&!j)),name+" maniglia");
           const origin=wheel.position.clone().add(column.position);
-          if(x.id==="m84"&&j){
+          if(["m84","m89"].includes(x.id)&&j){
             assert(!handle.visible&&!column.visible&&!line.visible&&!wrapped.visible&&!feedLine.visible,name);
             continue;
           }
@@ -204,7 +205,11 @@ function check(x) {
             assert(end(bar,j?1:-1).distanceTo(h)<1e-5,name+" barra");
             assert(end(main,1).distanceTo(bar.position)<1e-5,name+" gancio");
           }else{
-            const attachment=["m84","m89"].includes(x.id)?end(handle,1):h;
+            const attachment=x.id==="m84"?end(handle,1):x.id==="m89"?h.clone().add(new THREE.Vector3(0,0,.085)):h;
+            if(x.id==="m89")for(const [k,loop] of loops.entries()){
+              assert(end(loop,1).distanceTo(attachment)<1e-5);
+              assert(end(loop,-1).distanceTo(end(handle,k?1:-1))<1e-5);
+            }
             assert(end(line,1).distanceTo(attachment)<1e-5,name+" estremità");
             if(main.visible)assert(end(line,-1).distanceTo(end(main,1))<1e-5,name+" rinvio");
             if(main.visible)assert(Math.abs(line.scale.y-(x.id==="m11"?.18:name.includes("Face Pull")?.36:.315))<.001,name+" lunghezza corda");
@@ -267,7 +272,7 @@ function check(x) {
       const r = v.propRefs,
         db = j ? r.dbR : r.dbL;
       const closed =
-        db.visible || r.bb.visible || r.grips.visible || r.goblet.visible || (r.cableCol.visible&&(x.id!=="m84"||!j));
+        db.visible || r.bb.visible || r.grips.visible || r.goblet.visible || (r.cableCol.visible&&(!["m84","m89"].includes(x.id)||!j));
       assert.equal(hand.visible, closed, name + " presa");
       if (!closed) continue;
       if (i)
@@ -389,7 +394,7 @@ function check(x) {
   assert(traceBounds.getSize(new THREE.Vector3()).length()>.02,name+" traiettoria immobile");
 }
 for (const x of variants) check(x);
-for(const id of ["m84","m19"]){
+for(const id of ["m84","m19","m89"]){
   const original=v.activeRight;
   v.curVariant=variants.find(x=>x.id===id);
   for(const right of [true,false,true]){
@@ -403,7 +408,14 @@ for(const id of ["m84","m19"]){
       const hand=pos(side+"Hand"),fixed=pos(idle+"Hand");
       rest??=fixed;
       assert(rest.distanceTo(fixed)<.001);
-      if(i===(id==="m19"?108:90))assert(Math.abs(hand.y-pos(side+"Arm").y)<.002);
+      if(id==="m89"){
+        const elbow=pos(side+"ForeArm"),fore=hand.clone().sub(elbow),upper=pos(side+"Arm").sub(elbow);
+        assert(Math.abs(fore.angleTo(upper)-Math.PI/2)<.001&&Math.abs(fore.y)<.001);
+        const angle=Math.atan2(fore.x*(right?-1:1),fore.z)*180/Math.PI;
+        if(!i||i===90)assert(Math.abs(angle-(i?47.8:-42))<.01);
+        const line=v.cables.stations[right?1:0].line;
+        assert(Math.abs(line.position.y-elbow.y)<.001);
+      }else if(i===(id==="m19"?108:90))assert(Math.abs(hand.y-pos(side+"Arm").y)<.002);
       if(id==="m19"){
         assert.equal(v.propRefs.dbR.visible,right);
         assert.equal(v.propRefs.dbL.visible,!right);
@@ -423,7 +435,7 @@ function verifyProjection(){
   v.controls={target,update(){v.camera.lookAt(target);v.camera.updateMatrixWorld()}};
   let views=0;
   const original=v.activeRight;
-  for(const x of variants)for(const right of (["m19","m84"].includes(x.id)?[true,false]:[false])){
+  for(const x of variants)for(const right of (["m19","m84","m89"].includes(x.id)?[true,false]:[false])){
     v.activeRight=()=>right;
     v.curVariant=x;v.updatePropsVisibility();v.frameExercise(x);
     v.animPlaying=true;
@@ -452,8 +464,8 @@ function verifyProjection(){
     }
   }
   v.activeRight=original;
-  assert.equal(views,219);
-  console.log("OK · 67 voci e lato opposto per le 6 alzate × 3 formati, limiti della traccia e proporzioni del dettaglio");
+  assert.equal(views,222);
+  console.log("OK · 67 voci e lato opposto per le 6 alzate e le extrarotazioni × 3 formati, limiti della traccia e proporzioni del dettaglio");
   v.controls=null;v.animPlaying=false;
 }
 verifyProjection();
@@ -602,7 +614,7 @@ if (process.env.MUSCLES_GLB)
       if(!["cable","bandface"].includes(x.prop)||checkedLines.has(x.id))continue;
       checkedLines.add(x.id);
       const original=v.activeRight;
-      for(const right of (x.id==="m84"?[false,true]:[false])){
+      for(const right of (["m84","m89"].includes(x.id)?[false,true]:[false])){
       v.activeRight=()=>right;
       v.curVariant=x;v.updatePropsVisibility();
       const {stations,main,bar}=v.cables;
@@ -626,7 +638,7 @@ if (process.env.MUSCLES_GLB)
           seen[k]=i+1;
           body.getVertexPosition(k,points[k]??=new THREE.Vector3()).applyMatrix4(body.matrixWorld);
         }
-        const lines=[main,bar,...stations.map(s=>s.line),...stations.map(s=>s.feedLine)];
+        const lines=[main,bar,...stations.map(s=>s.line),...stations.map(s=>s.feedLine),...stations.flatMap(s=>s.loops)];
         if(x.id==="m23"){
           // The fixed bar extends past both hands. Split it at each grip.
           const shaft=v.propRefs.bb.children[0],half=shaft.scale.y*shaft.geometry.parameters.height/2;
@@ -674,7 +686,7 @@ if (process.env.MUSCLES_GLB)
       v.activeRight=original;
     }
     assert.equal(checkedLines.size,12);
-    console.log("OK · 12 varianti e lato opposto al cavo × 33 pose, cavi e barre rispetto al corpo e alla testa");
+    console.log("OK · 12 varianti e lato opposto di alzate ed extrarotazioni × 33 pose, cavi e barre rispetto al corpo e alla testa");
     for (const x of variants) {
       v.curVariant = x;
       v.updatePropsVisibility();

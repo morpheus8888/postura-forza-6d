@@ -44,10 +44,11 @@ Il modello parte con le mani sotto le spalle. I controlli misurano entrambi i la
 
 ## Cavi, corde e barre
 
-Con `MUSCLES_GLB` impostato, il test campiona 33 istanti per ciascuna delle 12 varianti e ripete il controllo sul lato opposto per le alzate laterali al cavo. Confronta gli assi dei tratti visibili con i triangoli della superficie anatomica e della testa. Sul tratto libero verifica anche lo spessore con un cilindro a estremità arrotondate. Dove il segmento termina nel pugno, gli ultimi 55 mm ricadono nell’area della presa e si verifica solo l’asse. Per le trazioni la barra è suddivisa in tre segmenti alle due impugnature.
+Con `MUSCLES_GLB` impostato, il test campiona 33 istanti per ciascuna delle 12 varianti e ripete il controllo sul lato opposto per le alzate laterali e le extrarotazioni al cavo. Confronta gli assi dei tratti visibili con i triangoli della superficie anatomica e della testa. Sul tratto libero verifica anche lo spessore con un cilindro a estremità arrotondate. Dove il segmento termina nel pugno, gli ultimi 55 mm ricadono nell’area della presa e si verifica solo l’asse. Per le trazioni la barra è suddivisa in tre segmenti alle due impugnature.
 
 - Le alzate in piedi al cavo e con manubrio seguono la [figura 2 di Larsen et al.](https://doi.org/10.3389/fphys.2025.1611468). Un braccio sale nel piano frontale dal fianco fino a 90° con il gomito esteso. Il test controlla la mano ferma, la presa e la traccia durante i cambi di lato. Il ritmo e la dose seguono la scheda. La versione da seduti resta bilaterale.
-- Le alzate laterali agganciano il cavo all’estremità anteriore della presa. Nelle extrarotazioni l’aggancio è sopra il pugno.
+- Le alzate laterali agganciano il cavo all’estremità anteriore della presa.
+- Le extrarotazioni seguono la condizione Elb_ext con carico costante di [Häberle et al., figura 1 e tabella 3](https://doi.org/10.1186/s13102-018-0111-7). La prova controlla entrambi i lati, braccio al fianco, gomito flesso a 90°, cavo orizzontale e aggancio a 8,5 cm davanti al pugno. I due raccordi dell’impugnatura entrano nella prova di collisione. L’angolo dell’avambraccio sul piano orizzontale passa da −42° a +47,8°. Gli estremi sono scelte grafiche. La differenza riprende la media di 89,8° (deviazione standard 22,7°) misurata per la rotazione gleno-omerale. La proiezione dell’avambraccio non misura in modo indipendente il moto della scapola e non determina un obiettivo individuale.
 - Nel pushdown la stazione è più distante e il gomito rimane fermo poco davanti al fianco.
 - Nel pulley largo la barra si arresta davanti al torace. Nelle trazioni assistite la barra è fissa e il supporto segue le ginocchia. L’altezza del mento è stimata dal profilo della testa.
 

@@ -1651,6 +1651,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       trapezius:       { it: "Trapezio", rx: /trapezius/i },
       rhomboids:       { it: "Romboidi & Cuffia", rx: /rhomboid|infraspinatus|teres.?minor|supraspinatus/i },
       latissimus_dorsi:{ it: "Gran Dorsale", rx: /latissimus|teres.?major/i },
+      externalRotators: { it: "Sottospinato e piccolo rotondo", rx: /infraspinatus|teres.?minor/i },
       deltoid:         { it: "Deltoidi", rx: /deltoid/i },
       pectoralis_major:{ it: "Pettorali", rx: /pectoralis.major/i },
       rectus_abdominis:{ it: "Core / Addome", rx: /rectus.?abdominis|^(external|internal).oblique/i },
@@ -1775,8 +1776,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         {"id":"ul4_chest","main":true,"primary":false,"spinal":false,"pp":"push","mode":"strength","baseSets":3,"intra":105,"inter":90,"reps":{"high":"10-12","mid":"8-10","low":"6-8"},"musclesP":["pectoralis_major"],"musclesS":["deltoid","triceps_brachii"],variants:[
           {"id":"m46","name":"Spinte Manubri Panca 30° Leggere","anim":"push_minor","prop":"incline_bench","photo":"Incline_Dumbbell_Press","cue":"Volume minoritario: scapole addotte e depresse, non anteporre le spalle."}
         ]},
-        {"id":"ul4_rotation","main":false,"primary":false,"spinal":false,"pp":"shoulder","mode":"accessory","baseSets":3,"intra":75,"inter":90,"reps":{"high":"12-15","mid":"10-12","low":"10-12"},"musclesP":["deltoid"],"musclesS":[],variants:[
-          {"id":"m89","name":"Extrarotazioni al cavo","anim":"face_pull","prop":"cable","cue":"Gomiti vicini ai fianchi, ruota gli avambracci verso l’esterno.","photo":null}
+        {"id":"ul4_rotation","main":false,"primary":false,"spinal":false,"pp":"shoulder","mode":"accessory","baseSets":3,"intra":75,"inter":90,"reps":{"high":"12-15","mid":"10-12","low":"10-12"},"musclesP":["externalRotators"],"musclesS":["deltoid"],variants:[
+          {"id":"m89","name":"Extrarotazioni al cavo","anim":"face_pull","prop":"cable","cue":"Gomito al fianco a 90°, cavo alla stessa altezza. Ruota verso l’esterno e ritorna.","photo":null}
         ]},
         {"id":"ul4_walk","main":false,"primary":false,"spinal":false,"pp":"core","mode":"accessory","baseSets":3,"intra":75,"inter":90,"reps":{"high":"40s","mid":"40s","low":"40s"},"musclesP":["forearms","trapezius"],"musclesS":["rectus_abdominis"],variants:[
           {"id":"m28","name":"Farmer’s Walk","anim":"carry","prop":"dumbbells","photo":"Farmers_Walk","cue":"Passi regolari e pesi gestibili ai lati del corpo."}
@@ -1882,7 +1883,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       m68:["P","Spinta sopra la testa con manubri. Lo studio confronta attrezzi e attivazione muscolare.",29997723],
       m100:["P","Alzata laterale alla macchina inclusa nella revisione sulle modalità di carico. La geometria del macchinario è illustrativa. Il secondo studio esamina la scapola durante l’elevazione.",37582807,38501436],
       m46:["P","Spinta su panca a 30°. Lo studio confronta cinque inclinazioni, senza determinare la traiettoria individuale dei manubri.",33049982],
-      m89:["D","Rotazione esterna contro resistenza con gomito vicino al fianco. La vista bilaterale è una semplificazione.",4059885,30534381],
+      m89:["K","Häberle, figura 1 e tabella 3, Elb_ext a resistenza costante. Un braccio al fianco, gomito a 90° e cavo alla sua altezza. L’arco orizzontale usa come riferimento l’escursione articolare media di 89,8° (DS 22,7°). Gli estremi sono illustrativi. Kurokawa descrive il ruolo di sottospinato e piccolo rotondo.",30534381,4059885,24613183],
       m28:["P","Cammino con pesi su entrambi i lati. Il modello mostra il ciclo del passo sul posto.",38665162,31820223],
       m90:["P","Estensione del gomito con braccio vicino al busto. La revisione include la corda. L’apertura dei due capi è illustrativa.",35819335,37582807,26694502],
       m91:["K","Rincorsa e stacco bipodalico. Il modello abbrevia la rincorsa.",30429900],
@@ -2060,6 +2061,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     "Hindle et al. (2019)",
     "The Biomechanics and Applications of Strongman Exercises: a Systematic Review."
   ],
+  "24613183":["Kurokawa et al. (2014)","Muscle activity pattern of the shoulder external rotators differs in adduction and abduction: an analysis using positron emission tomography."],
   "30534381": [
     "Häberle et al. (2018)",
     "Comparison of the kinematics and kinetics of shoulder exercises performed with constant and elastic resistance."
@@ -2654,7 +2656,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           const wrapped=new THREE.Mesh(new THREE.TorusGeometry(.072,.007,8,24),cord);
           wrapped.frustumCulled=false;
           cableCol.add(wrapped);
-          return {sign,column,wheel,wrapped,feedLine:rod(.007,cord),line:rod(.007,cord),handle:rod(.018,padMat)};
+          return {sign,column,wheel,wrapped,loops:[rod(.009,darkMetal),rod(.009,darkMetal)],feedLine:rod(.007,cord),line:rod(.007,cord),handle:rod(.018,padMat)};
         });
         const support=new THREE.Group();
         const kneePad=new THREE.Mesh(new THREE.BoxGeometry(.4,.075,.22),padMat);
@@ -2811,9 +2813,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         r.grips.visible=name.includes("Push-Up");
         r.goblet.visible=name.includes("Goblet");
         r.matrix.visible = (p === "matrix");
-        const both=(r.cableCol.visible&&this.curVariant.id!=="m84")||r.bb.visible||r.grips.visible||r.goblet.visible;
+        const singleGrip=["m84","m89"].includes(this.curVariant.id);
+        const both=(r.cableCol.visible&&!singleGrip)||r.bb.visible||r.grips.visible||r.goblet.visible;
         const closed=[both||r.dbL.visible,both||r.dbR.visible];
-        if(this.curVariant.id==="m84")closed[this.activeRight()?1:0]=true;
+        if(singleGrip)closed[this.activeRight()?1:0]=true;
         this.setClosedHands(...closed);
         this.grasp.forEach(({hand,wrist},i)=>hand.visible=wrist.visible=closed[i]);
       },
@@ -3207,8 +3210,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
               aimAt(s+"ForeArm",s+"Hand",foreDir);
             }
             else if(name.includes("Extrarotazioni")){
-              const a=(-28+83*v)*rad;
-              aimAt(s+"Arm",s+"ForeArm",vec(.085*k,-1,0));
+              if(s!==activeSide)return arm(s,k*.074,-.537,-.035);
+              const a=(-42+89.8*v)*rad;
+              aimAt(s+"Arm",s+"ForeArm",vec(0,-1,0));
               aimAt(s+"ForeArm",s+"Hand",vec(k*Math.sin(a),0,Math.cos(a)));
             }
             else if(name.includes("Incrociati")){
@@ -3310,7 +3314,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         const {name,anim}=this.curVariant;
         // A fixed contact point (hands on the floor, feet on the support)
         // cannot describe the movement. Follow the moving segment instead.
-        if(["m19","m84"].includes(this.curVariant.id)||(/Bird-Dog|B-Stance|monopodalico/i.test(name)&&anim!=="hip_thrust"))return this.activeRight()
+        if(["m19","m84","m89"].includes(this.curVariant.id)||(/Bird-Dog|B-Stance|monopodalico/i.test(name)&&anim!=="hip_thrust"))return this.activeRight()
           ? this.bones.mixamorigRightHand : this.bones.mixamorigLeftHand;
         if(this.propRefs.cableCol?.visible||anim==="row")return this.bones.mixamorigLeftHand;
         if(anim==="calfseat"||anim==="calf")return this.bones.mixamorigLeftFoot;
@@ -3549,8 +3553,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             const triangle=name.includes("Cavo Basso");
             const straight=/Lat Machine|Pullover|Presa Ampia/.test(name);
             const lat=name.includes("Lat Machine");
+            const midElbow=rotation?this.bones[this.activeRight()?"mixamorigRightForeArm":"mixamorigLeftForeArm"].getWorldPosition(new THREE.Vector3()).y:0;
             const y=lat?2.16:/Incrociati|Pushdown|Pullover/.test(name)?2.04:
-              lateral?this.bones.mixamorigLeftArm.getWorldPosition(new THREE.Vector3()).y-this.bones.mixamorigLeftForeArm.position.length()-this.bones.mixamorigLeftHand.position.length():/Pulley/.test(name)?.68:rotation?1.14:1.55;
+              lateral?this.bones.mixamorigLeftArm.getWorldPosition(new THREE.Vector3()).y-this.bones.mixamorigLeftForeArm.position.length()-this.bones.mixamorigLeftHand.position.length():/Pulley/.test(name)?.68:rotation?midElbow:1.55;
             const {main,bar,stations,boom,footrests}=this.cables;
             for(const plate of footrests)plate.visible=name.includes("Pulley");
             const up=new THREE.Vector3(0,1,0);
@@ -3559,7 +3564,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
               mesh.scale.y=a.distanceTo(b);
               mesh.quaternion.setFromUnitVectors(up,b.clone().sub(a).normalize());
             };
-            const origin=new THREE.Vector3(0,y,lat?.16:lateral?1.08:rotation?.48:name.includes("Pushdown")?1.1:1.15);
+            const origin=new THREE.Vector3(0,y,lat?.16:lateral?1.08:rotation?.34:name.includes("Pushdown")?1.1:1.15);
             const mid=_vA.clone().lerp(_vB,.5);
             // Keep both rope branches at a fixed length as the hands separate.
             const branch=triangle?.18:name.includes("Face Pull")?.36:.315;
@@ -3569,14 +3574,17 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             boom.visible=lat;
             main.visible=!dual;bar.visible=straight;
             if(straight)span(bar,_vA,_vB);
-            for(const {sign,column,wheel,line,handle,wrapped,feedLine} of stations){
+            for(const {sign,column,wheel,line,handle,wrapped,feedLine,loops} of stations){
               const hand=sign===1?_vA:_vB;
-              handle.visible=!lateral||sign===(this.activeRight()?-1:1);
+              handle.visible=!(lateral||rotation)||sign===(this.activeRight()?-1:1);
               column.visible=handle.visible&&prop==="cable"&&(dual||sign===1);
               column.position.set(dual?-.96*sign:0,0,lat?.83:origin.z);
               if(dual)column.position.z+=sign*.028;
-              const attachment=lateral?hand.clone().add(new THREE.Vector3(0,0,.11)):
-                rotation?hand.clone().add(new THREE.Vector3(0,.074,0)):hand;
+              const attachment=lateral||rotation?hand.clone().add(new THREE.Vector3(0,0,lateral?.11:.085)):hand;
+              for(const [j,loop] of loops.entries()){
+                loop.visible=rotation&&handle.visible;
+                if(loop.visible)span(loop,hand.clone().addScaledVector(up,j?.074:-.074),attachment);
+              }
               wrapped.visible=feedLine.visible=column.visible;
               let exit=origin;
               wheel.position.set(0,y,0);
@@ -3586,7 +3594,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
                 const u=up.clone().multiplyScalar(lateral||rotation||name.includes("Pulley")?-1:1);
                 const back=h.clone().negate(),axis=back.clone().cross(u);
                 const R=.072; // groove radius plus the radius of the cable
-                const feed=column.position.clone().setY(y+(dual?sign*.012:0)-u.y*R);
+                const feed=column.position.clone().setY(y+(dual&&!rotation?sign*.012:0)-u.y*R);
                 const center=lat?origin.clone().addScaledVector(back,R):feed.clone().addScaledVector(h,R);
                 wheel.position.copy(center).sub(column.position);
                 wheel.quaternion.setFromUnitVectors(up,axis);
@@ -3725,7 +3733,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
       applyAtlasHighlights(){
         if(!this.atlasMeshes.length || !this.curEx)return;
-        const oneArm=this.vizTab==="anim"&&["m84","m19"].includes(this.curVariant?.id);
+        const oneArm=this.vizTab==="anim"&&["m84","m19","m89"].includes(this.curVariant?.id);
         const right=this.activeRight(),restColor=new THREE.Color(0x9ca6a8);
         const matches=(list,n)=>list?.some(k=>MUSCLE_INFO[k]?.rx.test(n));
         const active=this.soloMuscle?[this.soloMuscle]:this.curEx.musclesP;
@@ -3861,6 +3869,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             if(/Laterali|Incrociati|Extrarotazioni/.test(variant.name)){
               this.controls.target.z=.12;this.camera.position.set(.88,1.64,-3.52);
             }
+            if(variant.id==="m89"){this.controls.target.set(0,1.08,.14);this.camera.position.set(.03,3.38,1.96)}
             if(/Face Pull/.test(variant.name))this.camera.position.set(2.54,2.42,2.55);
             if(/Pullover|Pushdown|Pulley/.test(variant.name))this.camera.position.set(3.12,1.55,-1.23);
           }
@@ -4242,7 +4251,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       const vid = state.variants[ex.id] || ex.variants[0].id;
       const variant = ex.variants.find(v => v.id === vid) || ex.variants[0];
       if(ex.mode==="plyo"&&wp.deload)reps=ex.id==="ul5_pogo"?"4":"2";
-      if(["m84","m19"].includes(variant.id)&&!reps.includes("/lato"))reps+="/lato";
+      if(["m84","m19","m89"].includes(variant.id)&&!reps.includes("/lato"))reps+="/lato";
       if(variant.id==="m102")reps=(wp.deload?"1":"2")+"/lato";
       const dose=ex.doses?.[w];
       if(dose?.reps)reps=dose.reps+reps.replace(/^[0-9-]+/,"");
@@ -4351,7 +4360,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     // The local Italian clips work even when the OS has no Italian speech engine.
     let audioContext,spoken=0,wake,clips,voiceWarning=false,loadingVoice=true;
     const sources=new Set(),buffers=new Map();
-    const voiceReady=fetch("./coach-it-v25.json").then(r=>r.ok?r.json():null)
+    const voiceReady=fetch("./coach-it-v29.json").then(r=>r.ok?r.json():null)
       .then(data=>clips=data).catch(()=>null).finally(()=>{loadingVoice=false});
     function unlockAudio(){
       try{
@@ -5197,7 +5206,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     /* =========================================================================
        7. EXPOSE ACTIONS
     ========================================================================= */
-    const release=28;
+    const release=29;
     let available=0,deferred=0,checking=false,releaseStatus="";
     function showRelease(){
       el("updateNotice").hidden=p.active||available<=release||available===deferred;
