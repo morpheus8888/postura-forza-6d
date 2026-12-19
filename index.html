@@ -7,10 +7,10 @@
   <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Slancio" />
-  <title>Slancio</title>
+  <meta name="apple-mobile-web-app-title" content="TygerGym" />
+  <title>TygerGym</title>
   <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230b0f17'/%3E%3Cpath d='M136 336V176m240 160V176M96 296v-80m320 80v-80M136 256h240' stroke='%2310B981' stroke-width='36' stroke-linecap='round'/%3E%3Ccircle cx='256' cy='256' r='28' fill='%23ef4444'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/png" href="./icon-192.png">
 
   <!-- Three.js r169 ES Modules via unpkg -->
   <script type="importmap">
@@ -664,9 +664,22 @@ body.home #timerDock{padding:calc(16px + env(safe-area-inset-top)) 20px 14px}
 @media(max-width:365px){#transport .row button{padding-inline:8px;gap:4px;font-size:13px}.home #timerDock{padding-inline:14px}.brandName{font-size:16px}.home .app-shell{padding-inline:10px}.heroInfo{padding:10px}.heroInfo strong{font-size:13px}.home #details{font-size:12px}.viz-tab{font-size:11px}}
 .atlas-static-note{display:none!important}.credits{color:#b4bebe;font-size:11px;margin:10px 0}.credits a{color:inherit}.home #stageSubbar{padding:0 12px}.live #stageSection{position:relative}
 .live #stageSection::after{content:"●  Primari     ●  Secondari";white-space:pre;position:absolute;bottom:2px;left:50%;transform:translateX(-50%);font-size:11px;background:linear-gradient(90deg,#ff8071 47%,#ffc26a 48%);background-clip:text;color:transparent;pointer-events:none}
+#tygerIntro{position:fixed;inset:0;z-index:99999;background:#111415;color:#fff;display:grid;place-content:center;justify-items:center;gap:20px;border:0;width:100%;height:100%;padding:0;cursor:pointer;animation:tygerOut .28s 1.24s ease-in both}
+#tygerIntro img{background:white;padding:7px;border-radius:50%;animation:tygerIn .56s cubic-bezier(.2,.82,.22,1.14) both}
+#tygerIntro strong{display:flex;font:italic 800 36px/1.2 Manrope,sans-serif;letter-spacing:-1.6px}
+#tygerIntro span{animation:tygerWord .42s .24s cubic-bezier(.16,1,.3,1) both}
+#tygerIntro span+span{color:var(--lime);animation-delay:.38s;--start:22px}
+@keyframes tygerIn{from{opacity:0;transform:scale(.72)}to{opacity:1;transform:scale(1)}}
+@keyframes tygerWord{from{opacity:0;transform:translateX(var(--start,-22px))}to{opacity:1;transform:none}}
+@keyframes tygerOut{from{opacity:1}to{opacity:0;visibility:hidden}}
+@media(prefers-reduced-motion:reduce){#tygerIntro{display:none}#tygerIntro *{animation:none}}
 </style>
 </head>
 <body>
+  <button id="tygerIntro" aria-label="Salta intro TygerGym" onclick="this.remove()" onanimationend="if(event.target===this)this.remove()">
+    <img src="./tiger-gym.jpg" alt="" width="144" height="144" fetchpriority="high">
+    <strong><span>Tyger</span><span>Gym</span></strong>
+  </button>
   <aside id="updateNotice" hidden role="status" style="position:fixed;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:2000;width:min(94%,420px);text-align:center;background:#202624;color:white;border:1px solid var(--lime);border-radius:16px;padding:12px">
     <strong id="newRelease"></strong>
     <div class="grid-2 mt-2"><button class="btn btn-ghost btn-sm" onclick="appActions.deferUpdate()">Più tardi</button><button class="btn btn-primary btn-sm" onclick="appActions.applyUpdate()">Aggiorna ora</button></div>
@@ -900,7 +913,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </symbol></svg>
 
 <header id="timerDock">
-  <div id="brand"><div class="brandName"><svg class="lucide" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><use href="#ic-dumbbell"/></svg>Slancio</div>
+  <div id="brand"><div class="brandName"><img src="./tiger-gym.jpg" width="32" height="32" alt="" style="border-radius:50%">TygerGym</div>
     <button id="audioSetup" onclick="appActions.setTab('impostazioni')"></button></div>
   <div id="weekstrip"></div>
   <div id="sessionClock"><span>Tempo attivo <b id="elapsed"></b></span><span>Fine prevista <b id="finishAt"></b></span></div>
@@ -2525,7 +2538,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         this.curVariant = variant;
         this.soloMuscle = null;
         this.animTime = 0; this.pathPoints=[]; if(this.pathLine){this.pathLine.visible=false;this.pathLine.geometry.setDrawRange(0,0)}
-        document.getElementById("hudVizTitle").textContent = titleOverride || variant?.name || ex?.target || "Slancio";
+        document.getElementById("hudVizTitle").textContent = titleOverride || variant?.name || ex?.target || "TygerGym";
         this.applyAtlasHighlights();
         this.updatePropsVisibility();
 
@@ -3341,7 +3354,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       }).join("");
       return `
         <section class="card">
-          <h3>Slancio · Versione ${release}</h3>
+          <h3>TygerGym · Versione ${release}</h3>
           <p id="releaseStatus" class="muted mt-2" role="status"></p>
           <button class="btn btn-ghost btn-full mt-2" onclick="appActions.checkRelease()">Verifica aggiornamenti</button>
         </section>
@@ -3384,8 +3397,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           </div>
         </div>
         <div class="card" style="border-color:rgba(6,182,212,0.45);">
-          <h3>Slancio · Installa sul telefono</h3>
-          <p class="muted mt-2">Apri <a href="https://morpheus8888.github.io/postura-forza-6d/" style="color:var(--lime)">Slancio</a> nel browser del telefono.</p>
+          <h3>TygerGym · Installa sul telefono</h3>
+          <p class="muted mt-2">Apri <a href="https://morpheus8888.github.io/postura-forza-6d/" style="color:var(--lime)">TygerGym</a> nel browser del telefono.</p>
           <p class="muted mt-2"><b>Android · Chrome</b><br>Menu ⋮ → Aggiungi a schermata Home → Installa.</p>
           <p class="muted mt-2"><b>iPhone · Safari</b><br>Condividi → Aggiungi alla schermata Home → Aggiungi. Se disponibile, attiva Apri come app web.</p>
           <p class="muted mt-2">I dati restano sul dispositivo. Usa il backup JSON per trasferirli.</p>
@@ -3402,11 +3415,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     /* =========================================================================
        7. EXPOSE ACTIONS
     ========================================================================= */
-    const release=3;
+    const release=4;
     let available=0,deferred=0,checking=false,releaseStatus="";
     function showRelease(){
       el("updateNotice").hidden=p.active||available<=release||available===deferred;
-      el("newRelease").textContent="Slancio "+available+" disponibile";
+      el("newRelease").textContent="TygerGym "+available+" disponibile";
       if(el("releaseStatus"))el("releaseStatus").textContent=releaseStatus;
     }
     async function checkRelease(manual=false){
@@ -3422,7 +3435,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         const {version}=await response.json();
         if(!Number.isSafeInteger(version)||version<release)throw Error();
         available=version;
-        releaseStatus=version>release?"Versione "+version+" disponibile.":"Slancio è aggiornato.";
+        releaseStatus=version>release?"Versione "+version+" disponibile.":"TygerGym è aggiornato.";
       }catch{
         releaseStatus="Verifica non riuscita. Controlla la connessione e riprova.";
       }finally{
@@ -3437,7 +3450,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       deferUpdate(){deferred=available;showRelease()},
       applyUpdate(){
         if(p.active||available<=release)return;
-        if(!navigator.onLine)return toast("Connettiti per aggiornare Slancio.");
+        if(!navigator.onLine)return toast("Connettiti per aggiornare TygerGym.");
         location.replace("./?update="+available+"-"+Date.now());
       },
       play(){startWorkout(state.day,state.week)},

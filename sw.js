@@ -1,7 +1,7 @@
 // Scope cache cleanup to this Pages project. Activating never reloads a workout.
 const prefix = 'forza6d:' + self.registration.scope + ':';
-const version = prefix + '3';
-const shell = ['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png','./apple-touch-icon.png']
+const version = prefix + '4';
+const shell = ['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png','./apple-touch-icon.png','./tiger-gym.jpg']
   .map(path => new URL(path, self.registration.scope).href);
 self.addEventListener('install', event => event.waitUntil((async () => {
   const cache = await caches.open(version);

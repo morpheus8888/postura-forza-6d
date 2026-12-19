@@ -1,8 +1,8 @@
-# Slancio
+# TygerGym
 
 **[Apri l’app sul telefono](https://morpheus8888.github.io/postura-forza-6d/)** · [Installazione](#installazione) · [Scheda settimanale](#scheda-settimanale) · [Dati e backup](#dati-e-backup)
 
-Slancio è una web app gratuita in italiano per seguire una seduta in palestra con il telefono in vista o le cuffie. Premi **Play** per avviare il riscaldamento. La voce annuncia esercizio, ripetizioni, recuperi e cambi di lato. Il timer mostra il tempo rimanente e l’ora di fine prevista. Al termine di ogni esercizio puoi dettare i risultati, confermarli o inserirli a mano.
+TygerGym è una web app gratuita in italiano per seguire una seduta in palestra con il telefono in vista o le cuffie. Premi **Play** per avviare il riscaldamento. La voce annuncia esercizio, ripetizioni, recuperi e cambi di lato. Il timer mostra il tempo rimanente e l’ora di fine prevista. Al termine di ogni esercizio puoi dettare i risultati, confermarli o inserirli a mano.
 
 <p>
   <img src="docs/scheda.png" width="30%" alt="Scheda con dimostrazione 3D del goblet squat">
@@ -18,7 +18,7 @@ Le dimostrazioni 3D e le tracce del movimento aiutano a visualizzare gli eserciz
 
 ## Installazione
 
-Apri [Slancio](https://morpheus8888.github.io/postura-forza-6d/) nel browser del telefono. Non occorre un account GitHub.
+Apri [TygerGym](https://morpheus8888.github.io/postura-forza-6d/) nel browser del telefono. Non occorre un account GitHub.
 
 - **Android con Chrome** — Apri il menu ⋮, scegli **Aggiungi a schermata Home** e **Installa**. Su alcune versioni compare direttamente **Installa app**.
 - **iPhone con Safari** — Tocca **Condividi**, poi **Aggiungi alla schermata Home**. Attiva **Apri come app web** se presente e tocca **Aggiungi**.
@@ -42,7 +42,7 @@ Le animazioni mostrano un movimento di riferimento. L’app non osserva l’esec
 
 ## Come usare l’app
 
-Dalla cartella del progetto avvia `python3 -m http.server 8000 --bind 127.0.0.1` e apri [Slancio sul computer](http://127.0.0.1:8000/index.html). Sul telefono usa un indirizzo HTTPS per il microfono. Per ritrovare i dati torna sullo stesso browser e indirizzo, porta inclusa.
+Dalla cartella del progetto avvia `python3 -m http.server 8000 --bind 127.0.0.1` e apri [TygerGym sul computer](http://127.0.0.1:8000/index.html). Sul telefono usa un indirizzo HTTPS per il microfono. Per ritrovare i dati torna sullo stesso browser e indirizzo, porta inclusa.
 
 ### Ordine delle sedute
 
@@ -173,7 +173,7 @@ Prima di creare nuovi movimenti, cercare una risorsa esistente con variante, att
 - Manrope e icone Lucide sono incorporati nell’HTML con i testi di licenza.
 
 ### Verifica e installazione
-[Esito della verifica generale di Slancio](docs/verifica.md)
+[Esito della verifica generale di TygerGym](docs/verifica.md)
 
 Il [test di regressione](tests/seduta.cjs) richiede Node, `playwright-core` e Chromium. Imposta `CHROMIUM` al percorso del browser e avvia `node tests/seduta.cjs`. Per includere il 3D installa anche `three@0.169.0` e imposta `MUSCLES_GLB` al percorso locale del modello originale. Il test usa un profilo temporaneo, timer accelerati e voce simulata. Verificare separatamente microfono, cuffie e permessi sul telefono.
 
@@ -181,10 +181,14 @@ Il [test di regressione](tests/seduta.cjs) richiede Node, `playwright-core` e Ch
 
 Il progetto è statico. Per usare GitHub Pages seleziona il ramo `main` e la cartella radice nelle impostazioni Pages del repository. Mantieni insieme `index.html`, `manifest.json`, `sw.js` e le tre icone PNG. Aggiorna i link al sito nella tua copia. Per invalidare la cache incrementa la versione in `sw.js`.
 
+## Identità visiva
+
+Il logo proviene dal [profilo di Tiger Gym](https://www.instagram.com/tigergym_025/). Il logo e le icone derivate sono esclusi dalla licenza del codice. Per pubblicare una copia usa un logo tuo. Includi anche `tiger-gym.jpg` e `version.json` nella distribuzione.
+
 ## Licenza
 
 Il codice originale è distribuito con [licenza MIT](LICENSE). Font, icone, modello anatomico e risorse di terze parti mantengono le rispettive licenze. Le immagini del modello anatomico in `docs/` e gli adattamenti del modello seguono la licenza e l’attribuzione BodyParts3D indicate in [Fonti e riuso](#fonti-e-riuso).
 
 ## Aggiornamenti
 
-In **Impostazioni** trovi la versione installata e **Verifica aggiornamenti**. Slancio controlla anche all’apertura, quando torna in primo piano e quando torna la connessione. Se c’è una versione nuova puoi scegliere **Aggiorna ora** o **Più tardi**. Durante la seduta l’avviso rimane nascosto. Per pubblicare una nuova versione incrementa insieme il numero in `version.json`, la costante `release` in `index.html` e la versione della cache in `sw.js`.
+In **Impostazioni** trovi la versione installata e **Verifica aggiornamenti**. TygerGym controlla anche all’apertura, quando torna in primo piano e quando torna la connessione. Se c’è una versione nuova puoi scegliere **Aggiorna ora** o **Più tardi**. Durante la seduta l’avviso rimane nascosto. Per pubblicare una nuova versione incrementa insieme il numero in `version.json`, la costante `release` in `index.html` e la versione della cache in `sw.js`.

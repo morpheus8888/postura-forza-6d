@@ -1,4 +1,4 @@
-# Verifica di Slancio
+# Verifica di TygerGym
 
 **Esito** — I percorsi provati in Chromium sono passati. Restano aperte la prova su telefono con cuffie, la validazione dei movimenti e la misurazione delle prestazioni mobili.
 
