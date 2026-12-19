@@ -1867,8 +1867,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       m21:["P","Alzata laterale da seduti con manubri. Il primo studio include questa variante. Il secondo descrive l’arco di abduzione in piedi.",42245754,40692697],
       m16:["P","Apertura orizzontale alla macchina. Lo studio confronta le impugnature, senza vincolare il modello di macchina.",23302754],
       m18:["P","Evans, pp. 26–27. Carrucole alte davanti al corpo, mani davanti alle spalle opposte. Apri ad arco leggermente verso il basso fino a formare una T. Liao e Voudouris includono il gesto nei protocolli. Zhu studia i manubri. Altezza esatta e sfalsamento delle prese sono scelte grafiche.","https://books.google.com/books/about/Bodybuilding_Anatomy.html?id=tkBBvgAACAAJ",35052334,37887399,41964926],
-      m50:["K","Zhu, figure 2 e 4a. Con busto flesso, le braccia partono verticali e si aprono ai lati. In chiusura il modello riprende i 90° di apertura e i 35° di flessione del gomito. L’inclinazione del busto è illustrativa.",41964926],
-      m85:["K","Zhu, figure 2 e 4b. In piedi, tira verso il viso separando le mani. Il modello usa come riferimenti finali 74° di abduzione e 130° di flessione del gomito. La curva intermedia è ricostruita.",41964926],
+      m50:["K","Zhu, figure 2 e 4a. Con busto flesso, le braccia partono verticali e si aprono ai lati. Il modello segue le curve del grafico fino a 90° di apertura e 35° di flessione del gomito. L’inclinazione del busto è illustrativa.",41964926],
+      m85:["K","Zhu, figure 2 e 4b. In piedi, tira verso il viso separando le mani. La flessione del gomito segue il grafico fino a 130°. La spalla arriva a 74° di apertura. Il percorso della mano è ricostruito tenendo conto della lunghezza della corda.",41964926],
       m86:["P","AGUEDA, guida A5, pagina 10. Piedi alla larghezza delle anche, presa prona e braccia tese. Ancora l’elastico all’altezza del naso. Tira verso il viso tenendo le spalle basse e i gomiti alla loro altezza fino a piegarli a 90°. La tensione non è simulata.",37960912,"https://raw.githubusercontent.com/aguedaprojectugr/Fernandez_Gamez.B-Resistance-Exercise-Program-in-Cognitively-Normal-Older-Adults/e97eaabdcb99b5d7c6f3d5a915541f14865e37ab/English/File%20A5.%20Resistance%20exercise%20program%20of%20the%20AGUEDA%20trial%20Paper%20guide.pdf#page=10"],
       m52:["P","Flessione del gomito con avambraccio in presa neutra. Lo studio confronta tre prese.",36976950],
       m0:["P","Stacco rumeno bilaterale con manubri nel primo protocollo. La cerniera d’anca è confrontata con lo studio cinetico sul bilanciere. La presa neutra è illustrativa.",22992430,30662500],
@@ -2187,6 +2187,18 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       const n=sourceData(variant.id).length-2;
       button.textContent=n===1?"Fonte":"Fonti ("+n+")";
       button.setAttribute("aria-label","Fonti per "+variant.name);
+    }
+    // Zhu Fig. 2, approximate readings at tenths of the outward phase.
+    // Invert the default cosine easing so time is not remapped twice.
+    function zhuAngles(v,pull){
+      const t=10*Math.acos(THREE.MathUtils.clamp(1-2*v,-1,1))/Math.PI;
+      const i=Math.min(9,Math.floor(t)),u=t-i;
+      function sample(a){
+        const d=a[i+1]-a[i],m=i?(a[i+1]-a[i-1])/2:0,n=i<9?(a[i+2]-a[i])/2:0;
+        return a[i]+u*(m+u*(3*d-2*m-n+u*(m+n-2*d)));
+      }
+      return pull?[sample([0,4,12,20,28,36,44,52,59,68,74]),sample([0,6,20,34,48,61,73,89,101,116,130])]:
+        [sample([0,5,16,25,35,43,53,62,71,82,90]),sample([0,2,5,9,13,16,20,24,27,31,35])];
     }
     function movementTiming({id,name="",anim="",cue=""},period){
         const lowerFirst=["rdl","squat","lunge","pressa","roll"].includes(anim)&&!name.includes("Step-Up")||
@@ -3193,10 +3205,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             // Zhu et al., Figs. 2 and 4. Sweep the arm out from vertical
             // and let the forearm trail the humerus in the same plane.
             hip(.797,-.251,78);legs(.069,0,.151);
+            const [opening,bend]=zhuAngles(v,false);
             both((s,k)=>{
               const direction=a=>vec(k*Math.sin(a),-Math.cos(a),0);
-              aimAt(s+"Arm",s+"ForeArm",direction(90*v*rad));
-              aimAt(s+"ForeArm",s+"Hand",direction((90-35)*v*rad));
+              aimAt(s+"Arm",s+"ForeArm",direction(opening*rad));
+              aimAt(s+"ForeArm",s+"Hand",direction((opening-bend)*rad));
             });
             return;
           }
@@ -3276,13 +3289,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
               // Zhu et al. Fig. 2, standing face pull. Orient the upper arm
               // from a forward reach to 74° in the frontal plane. Rotate
               // the forearm about the elbow through 130° of flexion.
-              const sweep=(-10+100*(.68*v+.32*v*v))*rad,drop=(-12+28*v*v)*rad;
+              const [opening,bend]=zhuAngles(v,true);
+              const progress=opening/74;
+              const sweep=(-10+100*(.68*progress+.32*progress*progress))*rad,drop=(-12+28*progress*progress)*rad;
               const upperDir=vec(k*Math.sin(sweep)*Math.cos(drop),-Math.sin(drop),Math.cos(sweep)*Math.cos(drop));
               const inward=vec(-k*Math.cos(sweep),0,Math.sin(sweep));
               const raised=vec(k*Math.sin(sweep)*Math.sin(drop),Math.cos(drop),Math.cos(sweep)*Math.sin(drop));
-              const twist=62*rad*THREE.MathUtils.smoothstep(v,.08,1);
+              const twist=62*rad*THREE.MathUtils.smoothstep(progress,.46,1);
               const normal=inward.multiplyScalar(Math.cos(twist)).addScaledVector(raised,Math.sin(twist));
-              const flexion=130*rad*v;
+              const flexion=bend*rad;
               const foreDir=upperDir.clone().multiplyScalar(Math.cos(flexion)).addScaledVector(normal,Math.sin(flexion));
               aimAt(s+"Arm",s+"ForeArm",upperDir);
               aimAt(s+"ForeArm",s+"Hand",foreDir);
@@ -5341,7 +5356,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     /* =========================================================================
        7. EXPOSE ACTIONS
     ========================================================================= */
-    const release=37;
+    const release=38;
     let available=0,deferred=0,checking=false,releaseStatus="";
     function showRelease(){
       el("updateNotice").hidden=p.active||available<=release||available===deferred;

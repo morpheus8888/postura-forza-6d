@@ -83,6 +83,15 @@ function check(x) {
         const fore=pos(side+"Hand").sub(pos(side+"ForeArm"));
         const flexion=arm.angleTo(fore)*180/Math.PI;
         if(!i)assert(flexion<.1,name+" partenza");
+        if(x.id!=="m86"&&i>0&&i<=81){
+          // Independent readings at 20, 40, 60 and 80% of the pull.
+          const j=[16,32,49,65].indexOf(i);
+          if(j>=0){
+            const target=(pull?[20,48,73,101]:[5,13,20,27])[j];
+            assert(Math.abs(flexion-target)<2,name+" gomito "+i+" "+flexion);
+            if(!pull)assert(Math.abs(Math.atan2(Math.abs(arm.x),-arm.y)*180/Math.PI-[16,35,53,71][j])<2,name+" apertura "+i);
+          }
+        }
         if(x.id==="m86"){
           assert(Math.abs(arm.y)<.001,name+" altezza gomito");
           assert(Math.abs(pos(side+"Foot").x-pos(side+"UpLeg").x)<.002,name+" appoggio");

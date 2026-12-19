@@ -91,12 +91,14 @@ Per la variante a corpo libero misura anche la distanza di ciascuna mano dalla b
 
 ## Face pull e alzate a busto flesso
 
-Le figure 2 e 4 di [Zhu et al.](https://doi.org/10.37190/abb/217836) riportano gli angoli articolari e le posizioni iniziali e finali per dieci partecipanti. Il modello usa come riferimento i valori terminali del grafico. La flessione del gomito è zero a braccio esteso.
+Le figure 2 e 4 di [Zhu et al.](https://doi.org/10.37190/abb/217836) riportano gli angoli articolari e le posizioni iniziali e finali per dieci partecipanti. Il modello interpola undici letture approssimate della figura 2 a intervalli del 10% della tirata. La flessione del gomito è zero a braccio esteso.
 
 | Movimento | Apertura finale | Flessione finale del gomito |
 | --- | ---: | ---: |
 | Alzate a busto flesso con manubri | 90° | 35° |
 | Face pull al cavo | 74° | 130° |
+
+Per le alzate a busto flesso il modello interpola i due angoli. Per il face pull interpola la flessione del gomito e usa la progressione relativa dell’abduzione per orientare l’omero in tre dimensioni. La rotazione dell’avambraccio lascia spazio alla corda. Il tempo è adattato alla scheda e il ritorno ripercorre la curva in senso inverso. Il test misura su ciascun braccio la flessione al 20%, 40%, 60% e 80% circa della tirata e, per le alzate, anche l’apertura. La tolleranza di 2° tiene conto della lettura grafica e del campionamento temporale.
 
 Il test calcola l’apertura dal segmento spalla–gomito nel piano verticale frontale del modello al termine della tirata. Misura la flessione tra omero e avambraccio su entrambi i lati. La tolleranza numerica di 0,2° controlla la riproduzione dei valori nel software. Non è una precisione clinica né un intervallo raccomandato. Il percorso intermedio è calcolato sullo scheletro digitale e non replica i dati individuali dei partecipanti.
 
