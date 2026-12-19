@@ -664,22 +664,71 @@ body.home #timerDock{padding:calc(16px + env(safe-area-inset-top)) 20px 14px}
 @media(max-width:365px){#transport .row button{padding-inline:8px;gap:4px;font-size:13px}.home #timerDock{padding-inline:14px}.brandName{font-size:16px}.home .app-shell{padding-inline:10px}.heroInfo{padding:10px}.heroInfo strong{font-size:13px}.home #details{font-size:12px}.viz-tab{font-size:11px}}
 .atlas-static-note{display:none!important}.credits{color:#b4bebe;font-size:11px;margin:10px 0}.credits a{color:inherit}.home #stageSubbar{padding:0 12px}.live #stageSection{position:relative}
 .live #stageSection::after{content:"●  Primari     ●  Secondari";white-space:pre;position:absolute;bottom:2px;left:50%;transform:translateX(-50%);font-size:11px;background:linear-gradient(90deg,#ff8071 47%,#ffc26a 48%);background-clip:text;color:transparent;pointer-events:none}
-#tygerIntro{position:fixed;inset:0;z-index:99999;background:#111415;color:#fff;display:grid;place-content:center;justify-items:center;gap:20px;border:0;width:100%;height:100%;padding:0;cursor:pointer;animation:tygerOut .28s 1.24s ease-in both}
+#tygerIntro{position:fixed;inset:0;z-index:99999;background:#111415;color:#fff;display:grid;place-content:center;justify-items:center;gap:20px;border:0;width:100%;height:100%;padding:0;cursor:pointer;overflow:hidden}
+#tygerIntro video{position:absolute;left:50%;top:43%;height:100%;width:auto;transform:translate(-50%,-34%);mask-image:linear-gradient(transparent,#000 17%,#000 73%,transparent 91%);transition:opacity .48s ease;pointer-events:none}
+#tygerIntro:not(.reveal) :is(img,strong){visibility:hidden;animation:none}
+#tygerIntro:not(.reveal) span{animation:none}
+#tygerIntro.reveal{animation:tygerOut .28s 1.05s ease-in both}
+#tygerIntro.reveal video{opacity:0}
+#tygerIntro strong{position:relative}
+
 #tygerIntro img{background:white;padding:0;border-radius:50%;animation:tygerIn .56s cubic-bezier(.2,.82,.22,1.14) both}
 #tygerIntro strong{display:flex;font:italic 800 36px/1.2 Manrope,sans-serif;letter-spacing:-1.6px}
 #tygerIntro span{animation:tygerWord .42s .24s cubic-bezier(.16,1,.3,1) both}
 #tygerIntro span+span{color:var(--lime);animation-delay:.38s;--start:22px}
-@keyframes tygerIn{from{opacity:0;transform:scale(.72)}to{opacity:1;transform:scale(1)}}
+@keyframes tygerIn{from{opacity:0;transform:scale(1.34)}to{opacity:1;transform:scale(1)}}
 @keyframes tygerWord{from{opacity:0;transform:translateX(var(--start,-22px))}to{opacity:1;transform:none}}
 @keyframes tygerOut{from{opacity:1}to{opacity:0;visibility:hidden}}
 @media(prefers-reduced-motion:reduce){#tygerIntro{display:none}#tygerIntro *{animation:none}}
 </style>
 </head>
 <body>
-  <button id="tygerIntro" aria-label="Salta intro TygerGym" onclick="this.remove()" onanimationend="if(event.target===this)this.remove()">
+  <button id="tygerIntro" aria-label="Salta intro TygerGym" >
+    <video muted playsinline disablepictureinpicture aria-hidden="true"></video>
     <img src="./tyger-192.png" alt="" width="144" height="144" fetchpriority="high">
     <strong><span>Tyger</span><span>Gym</span></strong>
   </button>
+  <script>
+    (()=>{
+      const intro=document.getElementById("tygerIntro"),video=intro.querySelector("video");
+      if(matchMedia("(prefers-reduced-motion: reduce)").matches){intro.remove();return}
+      const controller=new AbortController();
+      let url,timer;
+      function finish(){
+        clearTimeout(timer);
+        controller.abort();
+        video.pause();
+        if(url)URL.revokeObjectURL(url);
+        intro.remove();
+      }
+      function reveal(){
+        if(!intro.isConnected||intro.classList.contains("reveal"))return;
+        clearTimeout(timer);
+        intro.classList.add("reveal");
+        timer=setTimeout(finish,1450);
+      }
+      intro.onclick=finish;
+      intro.onanimationend=e=>{if(e.target===intro)finish()};
+      video.onended=video.onerror=reveal;
+      video.ontimeupdate=()=>{if(video.currentTime>=4.15)reveal()};
+      video.onplaying=()=>{
+        if(intro.classList.contains("reveal"))return;
+        clearTimeout(timer);
+        timer=setTimeout(reveal,3000);
+      };
+      timer=setTimeout(reveal,900);
+      fetch("./tyger.webm",{signal:controller.signal}).then(response=>{
+        if(!response.ok)throw Error();
+        return response.blob();
+      }).then(blob=>{
+        if(!intro.isConnected||intro.classList.contains("reveal"))return;
+        video.src=url=URL.createObjectURL(blob);
+        video.muted=true;
+        video.playbackRate=1.8;
+        return video.play();
+      }).catch(reveal);
+    })();
+  </script>
   <aside id="updateNotice" hidden role="status" style="position:fixed;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:2000;width:min(94%,420px);text-align:center;background:#202624;color:white;border:1px solid var(--lime);border-radius:16px;padding:12px">
     <strong id="newRelease"></strong>
     <div class="grid-2 mt-2"><button class="btn btn-ghost btn-sm" onclick="appActions.deferUpdate()">Più tardi</button><button class="btn btn-primary btn-sm" onclick="appActions.applyUpdate()">Aggiorna ora</button></div>
@@ -3415,7 +3464,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     /* =========================================================================
        7. EXPOSE ACTIONS
     ========================================================================= */
-    const release=5;
+    const release=6;
     let available=0,deferred=0,checking=false,releaseStatus="";
     function showRelease(){
       el("updateNotice").hidden=p.active||available<=release||available===deferred;
