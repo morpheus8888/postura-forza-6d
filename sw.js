@@ -1,6 +1,6 @@
 // Limit cache operations to this Pages project, even on shared origins.
 const prefix = 'forza6d:' + self.registration.scope + ':';
-const version = prefix + '1';
+const version = prefix + '2';
 const shell = ['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png','./apple-touch-icon.png']
   .map(path => new URL(path, self.registration.scope).href);
 self.addEventListener('install', event => event.waitUntil(

@@ -20,7 +20,7 @@ node tests/biomeccanica.cjs
 MUSCLES_GLB=/percorso/muscles.glb node tests/biomeccanica.cjs
 ```
 
-- Lo [script](../tests/biomeccanica.cjs) campiona due cicli in anteprima per 44 voci della scheda, incluse le ripetizioni tra giornate. Sono 401 pose per voce, 17.644 in totale. Segnala salti di almeno 55 mm o 25° fra campioni distanti 36 ms.
+- Lo [script](../tests/biomeccanica.cjs) campiona due cicli in anteprima per 67 voci della scheda, comprese quelle ripetute. Controlla da 401 a 1001 pose per voce.
 - Per gli appoggi selezionati la deriva deve restare sotto 1 mm. Per pressa e curl il tracciato segue il piede in movimento.
 - Con il file GLB si controllano il pavimento e i cuscini delle panche piane e inclinate. Per questi ultimi il test trasforma i vertici animati nello spazio del cuscino e verifica un punto ogni sette in 17 istanti con tolleranza di 5 mm. Il controllo riguarda rematore in appoggio, hip thrust, leg curl sdraiato e spinte inclinate.
 

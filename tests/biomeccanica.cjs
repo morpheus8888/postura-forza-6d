@@ -23,7 +23,7 @@ const pos = (k) =>
   v.bones["mixamorig" + k].getWorldPosition(new THREE.Vector3());
 const assert = require("node:assert/strict");
 const variants = plan.flatMap((d) => d.exercises.flatMap((e) => e.variants));
-assert.equal(variants.length, 44);
+assert.equal(variants.length, 67);
 function check(x) {
   v.curVariant = x;
   v.updatePropsVisibility();
@@ -36,8 +36,9 @@ function check(x) {
     const drift = point.distanceTo(fixed.get(joint));
     assert(drift < 0.001, name + " " + joint + " drift " + drift);
   };
-  for (let i = 0; i <= 400; i++) {
-    v.animTime = (14.4 * i) / 400;
+  const samples=["jump","approach","pogo"].includes(anim)?1000:400;
+  for (let i = 0; i <= samples; i++) {
+    v.animTime = (14.4 * i) / samples;
     v.animateRig(0);
     for (const [j, { hand, wrist }] of v.grasp.entries()) {
       const r = v.propRefs,
@@ -132,7 +133,7 @@ function check(x) {
         ["rdl", "squat", "hip_thrust"].includes(anim) ||
         /Bulgari|Nordic|Push-Up|45°/.test(name)
       ) {
-        if (s === "Left" || !name.includes("Monopodalico")) pin(s + "Foot");
+        if (s === "Left" || !/monopodalico/i.test(name)) pin(s + "Foot");
       }
       if (/Trazioni|Push-Up/.test(name)) pin(s + "Hand");
       if (s === "Left" && name.includes("Push-Up")) {
@@ -177,7 +178,7 @@ for (const side of [0, 1]) {
   assert.equal(v.grasp[side ? 1 : 0].hand.visible, false);
 }
 p.active = false;
-console.log("OK · 44 varianti × 401 pose, continuità e vincoli di appoggio");
+console.log("OK · 67 varianti con 401–1001 pose, continuità e vincoli di appoggio");
 if (process.env.MUSCLES_GLB)
   (async () => {
     const { GLTFLoader } = await import(
@@ -232,6 +233,7 @@ if (process.env.MUSCLES_GLB)
           }
         }
       }
+      const drawn = new Set(body.geometry.index.array.subarray(0,body.geometry.drawRange.count));
       let low = 1,
         key;
       for (let i of [0, 1.8, 3.55, 5.1, 10.2]) {
@@ -240,6 +242,7 @@ if (process.env.MUSCLES_GLB)
         for (let m of scene.children) {
           let first = m.userData.first;
           for (let j = 0; j < m.geometry.attributes.position.count; j += 21) {
+            if(!drawn.has(first+j))continue;
             body
               .getVertexPosition(first + j, vert)
               .applyMatrix4(body.matrixWorld);

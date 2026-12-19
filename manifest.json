@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Postura & Forza 6D",
-  "short_name": "Forza 6D",
-  "description": "Allenamento Upper/Lower con voce, timer e animazioni 3D.",
+  "name": "Slancio",
+  "short_name": "Slancio",
+  "description": "Forza, salto verticale e allenamento Upper/Lower con voce, timer e animazioni 3D.",
   "lang": "it",
   "scope": "./",
   "start_url": "./",

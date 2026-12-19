@@ -77,7 +77,7 @@ const fixture = source.replace(
             v.animPlaying = true;
             for (let d = 1; d <= 6; d++) {
               appActions.selectDay(d);
-              for (let i = 0; i < 4; i++) {
+              for (let i = 0; i < 6; i++) {
                 appActions.previewEx(i);
                 const ex = v.curEx;
                 for (const variant of ex.variants) {
@@ -98,7 +98,7 @@ const fixture = source.replace(
             }
             return count;
           }),
-          44,
+          67,
         );
       }
       await page.evaluate((active) => {
@@ -114,7 +114,7 @@ const fixture = source.replace(
         appActions.skip();
         appActions.pause60();
       });
-      assert.equal(await page.evaluate(() => test.p.duration), 72);
+      assert.equal(await page.evaluate(() => test.p.duration), 24);
       if (!dictation && !process.env.MUSCLES_GLB) {
         for (const [width, height] of [
           [320, 568],
@@ -207,7 +207,7 @@ const fixture = source.replace(
         days,
         Array.from({ length: 7 }, (_, i) => [
           i === 6 ? "REST" : "DONE",
-          i === 6 ? 0 : 4,
+          i === 6 ? 0 : 6,
         ]),
       );
       await page.evaluate(() => {
@@ -277,16 +277,9 @@ const fixture = source.replace(
                 const zones = [...new Set(p.cIntervals.map((i) => i.z))]
                   .sort()
                   .join();
-                const wanted =
-                  week === 4
-                    ? day % 2
-                      ? "Z1"
-                      : "Z1,Z2"
-                    : day % 2
-                      ? "Z1,Z2"
-                      : day === 4
-                        ? "Z1,Z2,Z3"
-                        : "Z2,Z3";
+                const wanted=week===4?([2,6].includes(day)?"Z1,Z2":"Z1"):["","Z1,Z2","Z1,Z2,Z3","Z1,Z2","Z1,Z2","Z1","Z2,Z3"][day];
+                const sets=p.dayObj.exercises.reduce((a,e)=>a+e.baseSets,0);
+                if(p.dayObj.exercises.length!==6||sets!==18)throw Error("Volume");
                 if (zones !== wanted || p.warm[0].name !== "Cyclette")
                   throw Error("Zone o riscaldamento");
                 if (p.cIntervals.reduce((sum, i) => sum + i.s, 0) !== 1200)
@@ -302,9 +295,9 @@ const fixture = source.replace(
                   day !== 7 &&
                   (p.warm[2].name !== p.dayObj.exercises[0].variants[0].name ||
                     !p.cardio.title.includes(
-                      day % 2
+                      day%2 || day===4
                         ? "Cyclette"
-                        : day === 4
+                        : day === 2
                           ? "Stepper"
                           : "Tapis roulant",
                     ))
@@ -348,7 +341,7 @@ const fixture = source.replace(
                   if (
                     p.phase === "WORK" &&
                     day === 1 &&
-                    p.exIdx === 0 &&
+                    p.exIdx === 1 &&
                     week === 1
                   ) {
                     p.time = 9 * p.period;
@@ -381,7 +374,7 @@ const fixture = source.replace(
                   throw Error("Durata seduta " + day);
                 if (
                   p.phase !== "DONE" ||
-                  p.results.length !== (day === 7 ? 0 : 4)
+                  p.results.length !== (day === 7 ? 0 : 6)
                 )
                   throw Error("Riepilogo");
                 count++;
@@ -445,7 +438,7 @@ const fixture = source.replace(
     assert.deepEqual(errors, []);
     console.log(
       "OK · 7 giorni, timer, dettatura simulata, inserimento manuale, bozze, storico" +
-        (process.env.MUSCLES_GLB ? ", 44 varianti 3D" : ""),
+        (process.env.MUSCLES_GLB ? ", 67 varianti 3D" : ""),
     );
   } finally {
     await browser.close();

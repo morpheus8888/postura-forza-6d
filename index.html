@@ -7,8 +7,8 @@
   <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Postura 6D" />
-  <title>Postura &amp; Forza 6D — 3D Live</title>
+  <meta name="apple-mobile-web-app-title" content="Slancio" />
+  <title>Slancio</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230b0f17'/%3E%3Cpath d='M136 336V176m240 160V176M96 296v-80m320 80v-80M136 256h240' stroke='%2310B981' stroke-width='36' stroke-linecap='round'/%3E%3Ccircle cx='256' cy='256' r='28' fill='%23ef4444'/%3E%3C/svg%3E" />
 
@@ -896,7 +896,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </symbol></svg>
 
 <header id="timerDock">
-  <div id="brand"><div class="brandName"><svg class="lucide" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><use href="#ic-dumbbell"/></svg>Postura &amp; Forza</div>
+  <div id="brand"><div class="brandName"><svg class="lucide" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><use href="#ic-dumbbell"/></svg>Slancio</div>
     <button id="audioSetup" onclick="appActions.setTab('impostazioni')"></button></div>
   <div id="weekstrip"></div>
   <div id="sessionClock"><span>Tempo attivo <b id="elapsed"></b></span><span>Fine prevista <b id="finishAt"></b></span></div>
@@ -1062,7 +1062,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     ========================================================================= */
     const WEEKS = {
       1: { num: 1, short: "Adattam.", name: "Sett. 1 · Adattamento Tecnico", rpe: "7–7.5", dPrim: 0, dSec: 0, repMode: "high", restAdd: 0, deload: false, desc: "Controllo motorio, allineamento toracico e apprendimento varianti." },
-      2: { num: 2, short: "Accumulo", name: "Sett. 2 · Accumulo Volume", rpe: "7.5–8", dPrim: 1, dSec: 0, repMode: "mid", restAdd: 0, deload: false, desc: "Una serie in più sul primo esercizio di ogni giornata." },
+      2: { num: 2, short: "Accumulo", name: "Sett. 2 · Accumulo Volume", rpe: "7.5–8", dPrim: 1, dSec: 0, repMode: "mid", restAdd: 0, deload: false, desc: "Una serie in più sul movimento principale di forza, senza aumentare i salti." },
       3: { num: 3, short: "Intensif.", name: "Sett. 3 · Intensificazione Forza", rpe: "8–8.5", dPrim: 0, dSec: 0, repMode: "low", restAdd: 15, deload: false, desc: "15 secondi in più sui fondamentali. Nessun aumento automatico dei carichi." },
       4: { num: 4, short: "Deload", name: "Sett. 4 · Scarico Attivo (Deload)", rpe: "6.5–7", dPrim: -1, dSec: -1, repMode: "mid", restAdd: 0, deload: true, desc: "Meno serie e cardio facile in zona 1 o 2." }
     };
@@ -1084,120 +1084,169 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
        3. 6-DAY WORKOUT PLAN + 20-MIN CARDIO ZONES
     ========================================================================= */
     const PLAN = [
-      {day:1,short:"Lun",focus:"Lower A · Quadricipiti e glutei",title:"Lunedì — Lower A · Quadricipiti e glutei",isRest:false,exercises:[
-        {"id":"ul1_squat","main":true,"primary":true,"spinal":false,"pp":"legs","baseSets":4,"intra":135,"inter":120,"reps":{"high":"10-12","mid":"8-10","low":"8-10"},"musclesP":["quadriceps","gluteus_maximus"],"musclesS":["erector_spinae"],variants:[
+      {"day":1,"short":"Lun","focus":"Lower A · Salto e quadricipiti","title":"Lunedì — Lower A · Salto e quadricipiti","isRest":false,exercises:[
+        {"id":"ul1_cmj","main":false,"primary":false,"spinal":false,"pp":"legs","mode":"plyo","period":8,"baseSets":3,"intra":100,"inter":90,"reps":{"high":"3","mid":"3","low":"3"},"musclesP":["quadriceps","gluteus_maximus","calves"],"musclesS":[],variants:[
+          {"id":"m80","name":"Salto verticale con slancio","anim":"jump","prop":"none","cue":"Salta solo senza dolore. Atterra in controllo. Chiudi la serie se perdi altezza o stabilità.","photo":null},
+          {"id":"m81","name":"Salto verticale mani ai fianchi","anim":"jump","prop":"none","cue":"Salta solo senza dolore. Atterra in controllo. Chiudi la serie se perdi altezza o stabilità.","photo":null}
+        ]},
+        {"id":"ul1_squat","main":true,"primary":true,"spinal":false,"pp":"legs","mode":"strength","baseSets":3,"intra":105,"inter":90,"reps":{"high":"10-12","mid":"8-10","low":"8-10"},"musclesP":["quadriceps","gluteus_maximus"],"musclesS":["erector_spinae"],variants:[
           {"id":"m32","name":"Goblet Squat con manubrio","anim":"squat","prop":"dumbbells","photo":"Goblet_Squat","cue":"Manubrio vicino al petto. Usa un carico comodo e scendi solo senza dolore."},
           {"name":"Squat a corpo libero","anim":"squat","prop":"none","cue":"Mani davanti al petto e piedi stabili. Scendi solo senza dolore.","photo":null,"id":"m72"}
         ]},
-        {"id":"ul1_press","main":true,"primary":false,"spinal":false,"pp":"legs","baseSets":3,"intra":135,"inter":120,"reps":{"high":"10-12","mid":"8-10","low":"8-10"},"musclesP":["quadriceps","gluteus_maximus"],"musclesS":["hamstrings"],variants:[
+        {"id":"ul1_press","main":true,"primary":false,"spinal":false,"pp":"legs","mode":"strength","baseSets":3,"intra":105,"inter":90,"reps":{"high":"10-12","mid":"8-10","low":"8-10"},"musclesP":["quadriceps","gluteus_maximus"],"musclesS":["hamstrings"],variants:[
           {"name":"Pressa orizzontale","anim":"pressa","prop":"pressa","cue":"Schiena appoggiata e piedi sulla pedana. Evita carichi dolorosi e blocchi delle ginocchia.","photo":null,"id":"m67"}
         ]},
-        {"id":"ul1_hip","main":false,"primary":false,"spinal":false,"pp":"legs","baseSets":3,"intra":90,"inter":120,"reps":{"high":"12-15","mid":"10-12","low":"10-12"},"musclesP":["gluteus_maximus"],"musclesS":["hamstrings"],variants:[
+        {"id":"ul1_hip","main":false,"primary":false,"spinal":false,"pp":"legs","mode":"accessory","baseSets":3,"intra":75,"inter":90,"reps":{"high":"12-15","mid":"10-12","low":"10-12"},"musclesP":["gluteus_maximus"],"musclesS":["hamstrings"],variants:[
           {"id":"m4","name":"Hip Thrust Bilanciere","anim":"hip_thrust","prop":"hip_bench","photo":"Barbell_Hip_Thrust","cue":"Estensione completa d'anca."},
           {"id":"m55","name":"Glute Bridge Bilanciere","anim":"hip_thrust","prop":"hip_bench","photo":"Barbell_Glute_Bridge","cue":"Controllo eccentrico pieno."}
         ]},
-        {"id":"ul1_calf","main":false,"primary":false,"spinal":false,"pp":"legs","baseSets":3,"intra":90,"inter":120,"reps":{"high":"12-15","mid":"10-12","low":"10-12"},"musclesP":["calves"],"musclesS":[],variants:[
-          {"name":"Calf Raise Manubri","anim":"calf","prop":"dumbbells","cue":"Solleva i talloni in controllo e riappoggiali senza rimbalzi.","photo":null,"id":"m69"}
+        {"id":"ul1_calf","main":false,"primary":false,"spinal":false,"pp":"legs","mode":"accessory","baseSets":3,"intra":75,"inter":90,"reps":{"high":"12-15","mid":"10-12","low":"10-12"},"musclesP":["calves"],"musclesS":[],variants:[
+          {"name":"Calf Raise Manubri","anim":"calf","prop":"dumbbells","cue":"Solleva i talloni in controllo e riappoggiali senza rimbalzi.","photo":null,"id":"m69"},
+          {"id":"m106","name":"Calf Raise a corpo libero","anim":"calf","prop":"none","cue":"Sali sulle punte e scendi in controllo.","photo":null}
         ]},
+        {"id":"ul1_wheel","main":false,"primary":false,"spinal":false,"pp":"core","mode":"strength","baseSets":3,"intra":75,"inter":90,"reps":{"high":"8","mid":"8","low":"8"},"musclesP":["rectus_abdominis"],"musclesS":[],variants:[
+          {"id":"m82","name":"Ab wheel in ginocchio","anim":"roll","prop":"wheel","cue":"Avanza solo finché controlli il tronco. Evita di inarcare la schiena.","photo":null},
+          {"id":"m83","name":"Ab wheel · corsa corta","anim":"roll","prop":"wheel","cue":"Usa un arco breve e torna in controllo.","photo":null}
+        ]}
       ],cardio:machineCardio(1)},
-      {day:2,short:"Mar",focus:"Upper A · Dorso e deltoidi posteriori",title:"Martedì — Upper A · Dorso e deltoidi posteriori",isRest:false,exercises:[
-        {"id":"ul2_row","main":true,"primary":true,"spinal":false,"pp":"pull","baseSets":4,"intra":135,"inter":120,"reps":{"high":"10-12","mid":"8-10","low":"6-8"},"musclesP":["latissimus_dorsi","rhomboids","trapezius"],"musclesS":["deltoid","biceps_brachii"],variants:[
+      {"day":2,"short":"Mar","focus":"Upper A · Dorso e spalle","title":"Martedì — Upper A · Dorso e spalle","isRest":false,exercises:[
+        {"id":"ul2_lat","main":true,"primary":true,"spinal":false,"pp":"pull","mode":"strength","baseSets":3,"intra":105,"inter":90,"reps":{"high":"10-12","mid":"8-10","low":"6-8"},"musclesP":["latissimus_dorsi"],"musclesS":["biceps_brachii","trapezius"],variants:[
+          {"id":"m23","name":"Trazioni Assistite","anim":"lat_pull","prop":"cable","photo":"Pullups","cue":"Apertura toracica in cima, evita di chiudere le spalle."},
+          {"id":"m22","name":"Lat Machine Presa Neutra","anim":"lat_pull","prop":"cable","photo":"Close-Grip_Front_Lat_Pulldown","cue":"Deprimi le scapole prima di tirare."}
+        ]},
+        {"id":"ul2_row","main":true,"primary":false,"spinal":false,"pp":"pull","mode":"strength","baseSets":3,"intra":105,"inter":90,"reps":{"high":"10-12","mid":"8-10","low":"6-8"},"musclesP":["latissimus_dorsi","rhomboids","trapezius"],"musclesS":["deltoid","biceps_brachii"],variants:[
           {"id":"m10","name":"Rematore Petto in Appoggio","anim":"row","prop":"incline_bench","photo":"Dumbbell_Incline_Row","cue":"Petto fermo sulla panca, fermo 1,5s in chiusura scapolare."},
           {"id":"m11","name":"Pulley Cavo Basso","anim":"row","prop":"cable","photo":"Seated_Cable_Rows","cue":"Torace aperto."},
           {"id":"m43","name":"Pulley Presa Ampia","anim":"row","prop":"cable","photo":"Seated_Cable_Rows","cue":"Gomiti larghi, adduci le scapole senza slanci."}
         ]},
-        {"id":"ul2_lat","main":true,"primary":false,"spinal":false,"pp":"pull","baseSets":3,"intra":135,"inter":120,"reps":{"high":"10-12","mid":"8-10","low":"6-8"},"musclesP":["latissimus_dorsi"],"musclesS":["biceps_brachii","trapezius"],variants:[
-          {"id":"m22","name":"Lat Machine Presa Neutra","anim":"lat_pull","prop":"cable","photo":"Close-Grip_Front_Lat_Pulldown","cue":"Deprimi le scapole prima di tirare."},
-          {"id":"m23","name":"Trazioni Assistite","anim":"lat_pull","prop":"cable","photo":"Pullups","cue":"Apertura toracica in cima, evita di chiudere le spalle."}
+        {"id":"ul2_lateral","main":false,"primary":false,"spinal":false,"pp":"shoulder","mode":"accessory","baseSets":3,"intra":75,"inter":90,"reps":{"high":"12-15","mid":"10-12","low":"10-12"},"musclesP":["deltoid"],"musclesS":["trapezius"],variants:[
+          {"id":"m84","name":"Alzate Laterali al cavo","anim":"lateral_raise","prop":"cable","cue":"Polso neutro e salita controllata.","photo":null},
+          {"id":"m19","name":"Alzate Laterali Manubri","anim":"lateral_raise","prop":"dumbbells","photo":"Side_Lateral_Raise","cue":"Discesa lenta di 3 secondi."},
+          {"id":"m21","name":"Alzate Laterali Seduto","anim":"lateral_raise","prop":"dumbbells","photo":"Seated_Side_Lateral_Raise","cue":"Zero slanci di gambe, discesa controllata."}
         ]},
-        {"id":"ul2_rear","main":false,"primary":false,"spinal":false,"pp":"pull","baseSets":3,"intra":90,"inter":120,"reps":{"high":"12-15","mid":"10-12","low":"10-12"},"musclesP":["deltoid"],"musclesS":["trapezius","rhomboids"],variants:[
+        {"id":"ul2_rear","main":false,"primary":false,"spinal":false,"pp":"pull","mode":"accessory","baseSets":3,"intra":75,"inter":90,"reps":{"high":"12-15","mid":"10-12","low":"10-12"},"musclesP":["deltoid"],"musclesS":["trapezius","rhomboids"],variants:[
           {"id":"m16","name":"Rear Delt Macchina Matrix","anim":"rear_delt","prop":"matrix","photo":"Reverse_Machine_Flyes","cue":"Petto aderente allo schienale, zero elevazione spalle."},
           {"id":"m18","name":"Cavi Incrociati Alti","anim":"face_pull","prop":"cable","photo":"Cable_Rear_Delt_Fly","cue":"Apri in diagonale deprimendo le scapole."},
           {"id":"m50","name":"Alzate 90° Manubri","anim":"row","prop":"incline_bench","photo":"Seated_Bent-Over_Rear_Delt_Raise","cue":"Movimento lento e controllato."}
         ]},
-        {"id":"ul2_curl","main":false,"primary":false,"spinal":false,"pp":"pull","baseSets":2,"intra":90,"inter":120,"reps":{"high":"12-15","mid":"10-12","low":"10-12"},"musclesP":["biceps_brachii"],"musclesS":["forearms"],variants:[
-          {"id":"m52","name":"Hammer Curl Manubri","anim":"push_minor","prop":"dumbbells","photo":"Hammer_Curls","cue":"Postura eretta senza dondolare."}
+        {"id":"ul2_face","main":false,"primary":false,"spinal":false,"pp":"pull","mode":"accessory","baseSets":3,"intra":75,"inter":90,"reps":{"high":"12-15","mid":"10-12","low":"10-12"},"musclesP":["deltoid","trapezius","rhomboids"],"musclesS":[],variants:[
+          {"id":"m85","name":"Face Pull al cavo","anim":"face_pull","prop":"cable","cue":"Porta la corda verso la fronte e separa le mani.","photo":null},
+          {"id":"m86","name":"Face Pull con elastico","anim":"face_pull","prop":"bandface","cue":"Elastico ancorato ad altezza viso. Evita slanci.","photo":null}
         ]},
+        {"id":"ul2_curl","main":false,"primary":false,"spinal":false,"pp":"pull","mode":"accessory","baseSets":3,"intra":75,"inter":90,"reps":{"high":"12-15","mid":"10-12","low":"10-12"},"musclesP":["biceps_brachii"],"musclesS":["forearms"],variants:[
+          {"id":"m52","name":"Hammer Curl Manubri","anim":"push_minor","prop":"dumbbells","photo":"Hammer_Curls","cue":"Postura eretta senza dondolare."}
+        ]}
       ],cardio:machineCardio(2)},
-      {day:3,short:"Mer",focus:"Lower B · Glutei e femorali",title:"Mercoledì — Lower B · Glutei e femorali",isRest:false,exercises:[
-        {"id":"ul3_rdl","main":true,"primary":true,"spinal":true,"pp":"legs","baseSets":4,"intra":135,"inter":120,"reps":{"high":"10-12","mid":"8-10","low":"8-10"},"musclesP":["hamstrings","gluteus_maximus"],"musclesS":["erector_spinae","forearms"],variants:[
+      {"day":3,"short":"Mer","focus":"Lower B · Glutei e femorali","title":"Mercoledì — Lower B · Glutei e femorali","isRest":false,exercises:[
+        {"id":"ul3_rdl","main":true,"primary":true,"spinal":true,"pp":"legs","mode":"strength","baseSets":3,"intra":105,"inter":90,"reps":{"high":"10-12","mid":"8-10","low":"8-10"},"musclesP":["hamstrings","gluteus_maximus"],"musclesS":["erector_spinae","forearms"],variants:[
           {"id":"m0","name":"Stacco Rumeno Manubri Presa Neutra","anim":"rdl","prop":"dumbbells","photo":"Stiff-Legged_Dumbbell_Deadlift","cue":"Presa neutra ai lati delle cosce, dorsali serrati, colonna toracica estesa."},
           {"id":"m1","name":"Stacco Rumeno Bilanciere","anim":"rdl","prop":"barbell","photo":"Romanian_Deadlift","cue":"Cerniera d'anca pulita senza arrotondare il dorso."}
         ]},
-        {"id":"ul3_hip","main":true,"primary":false,"spinal":false,"pp":"legs","baseSets":3,"intra":135,"inter":120,"reps":{"high":"10-12","mid":"8-10","low":"8-10"},"musclesP":["gluteus_maximus"],"musclesS":["hamstrings"],variants:[
-          {"id":"m4","name":"Hip Thrust Bilanciere","anim":"hip_thrust","prop":"hip_bench","photo":"Barbell_Hip_Thrust","cue":"Estensione completa d'anca."},
-          {"id":"m55","name":"Glute Bridge Bilanciere","anim":"hip_thrust","prop":"hip_bench","photo":"Barbell_Glute_Bridge","cue":"Controllo eccentrico pieno."}
+        {"id":"ul3_reverse","main":true,"primary":false,"spinal":false,"pp":"legs","mode":"strength","baseSets":3,"intra":105,"inter":90,"reps":{"high":"8/lato","mid":"8/lato","low":"8/lato"},"musclesP":["quadriceps","gluteus_maximus"],"musclesS":[],variants:[
+          {"id":"m58","name":"Affondi Indietro Manubri","anim":"lunge","prop":"dumbbells","photo":"Dumbbell_Lunges","cue":"Passo indietro controllato. Riduci la profondità e fermati se compare dolore."},
+          {"id":"m107","name":"Affondi Indietro a corpo libero","anim":"lunge","prop":"none","cue":"Passo indietro corto e controllato. Evita movimenti dolorosi.","photo":null}
         ]},
-        {"id":"ul3_leg","main":false,"primary":false,"spinal":false,"pp":"legs","baseSets":3,"intra":90,"inter":120,"reps":{"high":"12-15","mid":"10-12","low":"10-12"},"musclesP":["hamstrings"],"musclesS":["calves"],variants:[
+        {"id":"ul3_leg","main":false,"primary":false,"spinal":false,"pp":"legs","mode":"accessory","baseSets":3,"intra":75,"inter":90,"reps":{"high":"12-15","mid":"10-12","low":"10-12"},"musclesP":["hamstrings"],"musclesS":["calves"],variants:[
           {"name":"Leg Curl seduto","anim":"seatedcurl","prop":"seatedcurl","cue":"Schiena appoggiata. Fletti le ginocchia in controllo senza forzare.","photo":null,"id":"m71"},
           {"id":"m37","name":"Leg Curl sdraiato","anim":"leg_curl","prop":"hip_bench","photo":"Lying_Leg_Curls","cue":"Bacino stabile. Fletti le ginocchia senza slanci."}
         ]},
-        {"id":"ul3_side","main":false,"primary":false,"spinal":false,"pp":"core","baseSets":2,"intra":90,"inter":120,"reps":{"high":"30s/lato","mid":"30s/lato","low":"30s/lato"},"musclesP":["rectus_abdominis","forearms"],"musclesS":["trapezius","gluteus_medius"],variants:[
-          {"id":"m29","name":"Suitcase Carry Unilaterale","anim":"carry","prop":"dumbbells","photo":"Farmers_Walk","cue":"Spalle in bolla senza inclinarti lateralmente."}
+        {"id":"ul3_extension","main":false,"primary":false,"spinal":true,"pp":"legs","mode":"strength","baseSets":3,"intra":75,"inter":90,"reps":{"high":"10","mid":"10","low":"10"},"musclesP":["erector_spinae","gluteus_maximus"],"musclesS":[],variants:[
+          {"id":"m87","name":"Estensioni busto su panca 45°","anim":"back_ext","prop":"roman_chair","cue":"Fai perno sulle anche e fermati in linea con le gambe, senza iperestendere.","photo":null}
         ]},
+        {"id":"ul3_soleus","main":false,"primary":false,"spinal":false,"pp":"legs","mode":"accessory","baseSets":3,"intra":75,"inter":90,"reps":{"high":"12-15","mid":"10-12","low":"10-12"},"musclesP":["calves"],"musclesS":[],variants:[
+          {"id":"m88","name":"Calf Raise Seduto","anim":"calfseat","prop":"none","cue":"Solleva i talloni con le ginocchia piegate, senza premere sulle rotule.","photo":null}
+        ]},
+        {"id":"ul3_side","main":false,"primary":false,"spinal":false,"pp":"core","mode":"accessory","baseSets":3,"intra":75,"inter":90,"reps":{"high":"30s/lato","mid":"30s/lato","low":"30s/lato"},"musclesP":["rectus_abdominis","forearms"],"musclesS":["trapezius","gluteus_medius"],variants:[
+          {"id":"m29","name":"Suitcase Carry Unilaterale","anim":"carry","prop":"dumbbells","photo":"Farmers_Walk","cue":"Spalle in bolla senza inclinarti lateralmente."}
+        ]}
       ],cardio:machineCardio(3)},
-      {day:4,short:"Gio",focus:"Upper B · Spalle e petto alto",title:"Giovedì — Upper B · Spalle e petto alto",isRest:false,exercises:[
-        {"id":"ul4_over","main":true,"primary":true,"spinal":true,"pp":"push","baseSets":4,"intra":135,"inter":120,"reps":{"high":"10-12","mid":"8-10","low":"6-8"},"musclesP":["deltoid"],"musclesS":["triceps_brachii","trapezius"],variants:[
+      {"day":4,"short":"Gio","focus":"Upper B · Spalle e petto alto","title":"Giovedì — Upper B · Spalle e petto alto","isRest":false,exercises:[
+        {"id":"ul4_over","main":true,"primary":true,"spinal":true,"pp":"push","mode":"strength","baseSets":3,"intra":105,"inter":90,"reps":{"high":"10-12","mid":"8-10","low":"6-8"},"musclesP":["deltoid"],"musclesS":["triceps_brachii","trapezius"],variants:[
           {"name":"Shoulder Press Manubri","anim":"overhead","prop":"dumbbells","cue":"Spingi verso l’alto senza inarcare la schiena. Rientra lentamente.","photo":null,"id":"m68"}
         ]},
-        {"id":"ul4_chest","main":true,"primary":false,"spinal":false,"pp":"push","baseSets":3,"intra":135,"inter":120,"reps":{"high":"10-12","mid":"8-10","low":"6-8"},"musclesP":["pectoralis_major"],"musclesS":["deltoid","triceps_brachii"],variants:[
+        {"id":"ul4_lateral","main":false,"primary":false,"spinal":false,"pp":"shoulder","mode":"accessory","baseSets":3,"intra":75,"inter":90,"reps":{"high":"12-15","mid":"10-12","low":"10-12"},"musclesP":["deltoid"],"musclesS":["trapezius"],variants:[
+          {"id":"m100","name":"Alzate laterali alla macchina","anim":"lateral_raise","prop":"latmachine","cue":"Regola il sedile e spingi sui cuscinetti con i gomiti.","photo":null},
+          {"id":"m19","name":"Alzate Laterali Manubri","anim":"lateral_raise","prop":"dumbbells","photo":"Side_Lateral_Raise","cue":"Discesa lenta di 3 secondi."},
+          {"id":"m21","name":"Alzate Laterali Seduto","anim":"lateral_raise","prop":"dumbbells","photo":"Seated_Side_Lateral_Raise","cue":"Zero slanci di gambe, discesa controllata."},
+          {"id":"m84","name":"Alzate Laterali al cavo","anim":"lateral_raise","prop":"cable","cue":"Polso neutro e salita controllata.","photo":null}
+        ]},
+        {"id":"ul4_chest","main":true,"primary":false,"spinal":false,"pp":"push","mode":"strength","baseSets":3,"intra":105,"inter":90,"reps":{"high":"10-12","mid":"8-10","low":"6-8"},"musclesP":["pectoralis_major"],"musclesS":["deltoid","triceps_brachii"],variants:[
           {"id":"m46","name":"Spinte Manubri Panca 30° Leggere","anim":"push_minor","prop":"incline_bench","photo":"Incline_Dumbbell_Press","cue":"Volume minoritario: scapole addotte e depresse, non anteporre le spalle."}
         ]},
-        {"id":"ul4_lateral","main":false,"primary":false,"spinal":false,"pp":"shoulder","baseSets":3,"intra":90,"inter":120,"reps":{"high":"12-15","mid":"10-12","low":"10-12"},"musclesP":["deltoid"],"musclesS":["trapezius"],variants:[
-          {"id":"m19","name":"Alzate Laterali Manubri","anim":"lateral_raise","prop":"dumbbells","photo":"Side_Lateral_Raise","cue":"Discesa lenta di 3 secondi."},
-          {"id":"m21","name":"Alzate Laterali Seduto","anim":"lateral_raise","prop":"dumbbells","photo":"Seated_Side_Lateral_Raise","cue":"Zero slanci di gambe, discesa controllata."}
+        {"id":"ul4_rotation","main":false,"primary":false,"spinal":false,"pp":"shoulder","mode":"accessory","baseSets":3,"intra":75,"inter":90,"reps":{"high":"12-15","mid":"10-12","low":"10-12"},"musclesP":["deltoid"],"musclesS":[],variants:[
+          {"id":"m89","name":"Extrarotazioni al cavo","anim":"face_pull","prop":"cable","cue":"Gomiti vicini ai fianchi, ruota gli avambracci verso l’esterno.","photo":null}
         ]},
-        {"id":"ul4_walk","main":false,"primary":false,"spinal":false,"pp":"core","baseSets":2,"intra":90,"inter":120,"reps":{"high":"40s","mid":"40s","low":"40s"},"musclesP":["forearms","trapezius"],"musclesS":["rectus_abdominis"],variants:[
+        {"id":"ul4_walk","main":false,"primary":false,"spinal":false,"pp":"core","mode":"accessory","baseSets":3,"intra":75,"inter":90,"reps":{"high":"40s","mid":"40s","low":"40s"},"musclesP":["forearms","trapezius"],"musclesS":["rectus_abdominis"],variants:[
           {"id":"m28","name":"Farmer’s Walk","anim":"carry","prop":"dumbbells","photo":"Farmers_Walk","cue":"Passi regolari e pesi gestibili ai lati del corpo."}
         ]},
+        {"id":"ul4_pushdown","main":false,"primary":false,"spinal":false,"pp":"push","mode":"accessory","baseSets":3,"intra":75,"inter":90,"reps":{"high":"12-15","mid":"10-12","low":"10-12"},"musclesP":["triceps_brachii"],"musclesS":[],variants:[
+          {"id":"m90","name":"Pushdown corda","anim":"push_minor","prop":"cable","cue":"Gomiti ai fianchi, distendi gli avambracci senza slancio.","photo":null}
+        ]}
       ],cardio:machineCardio(4)},
-      {day:5,short:"Ven",focus:"Lower C · Gambe e glutei",title:"Venerdì — Lower C · Gambe e glutei",isRest:false,exercises:[
-        {"id":"ul5_press","main":true,"primary":true,"spinal":false,"pp":"legs","baseSets":4,"intra":135,"inter":120,"reps":{"high":"10-12","mid":"8-10","low":"8-10"},"musclesP":["quadriceps","gluteus_maximus"],"musclesS":["hamstrings"],variants:[
-          {"name":"Pressa orizzontale","anim":"pressa","prop":"pressa","cue":"Schiena appoggiata e piedi sulla pedana. Evita carichi dolorosi e blocchi delle ginocchia.","photo":null,"id":"m67"}
+      {"day":5,"short":"Ven","focus":"Lower C · Stacco e potenza","title":"Venerdì — Lower C · Stacco e potenza","isRest":false,exercises:[
+        {"id":"ul5_approach","main":false,"primary":false,"spinal":false,"pp":"legs","mode":"plyo","period":10,"baseSets":3,"intra":100,"inter":90,"reps":{"high":"3","mid":"3","low":"3"},"musclesP":["quadriceps","gluteus_maximus","calves"],"musclesS":[],variants:[
+          {"id":"m91","name":"Salto con rincorsa · due piedi","anim":"approach","prop":"none","cue":"Rincorsa breve, stacco a due piedi. Salta solo senza dolore. Atterra in controllo. Chiudi la serie se perdi altezza o stabilità.","photo":null},
+          {"id":"m102","name":"Salto con rincorsa · un piede","anim":"approach","prop":"none","cue":"Stacco sulla gamba indicata e atterraggio stabile. Salta solo senza dolore. Atterra in controllo. Chiudi la serie se perdi altezza o stabilità.","photo":null}
         ]},
-        {"id":"ul5_single","main":true,"primary":false,"spinal":false,"pp":"legs","baseSets":3,"intra":135,"inter":120,"reps":{"high":"8/lato","mid":"8/lato","low":"8/lato"},"musclesP":["quadriceps","gluteus_maximus"],"musclesS":["gluteus_medius"],variants:[
-          {"name":"Pressa orizzontale a una gamba","anim":"pressa","prop":"pressa","cue":"Usa un carico leggero e un movimento confortevole. Mantieni il bacino stabile.","photo":null,"id":"m70"},
-          {"id":"m58","name":"Affondi Indietro Manubri","anim":"lunge","prop":"dumbbells","photo":"Dumbbell_Lunges","cue":"Passo indietro controllato. Riduci la profondità e fermati se compare dolore."}
+        {"id":"ul5_pogo","main":false,"primary":false,"spinal":false,"pp":"legs","mode":"plyo","period":0.5,"baseSets":3,"intra":100,"inter":90,"reps":{"high":"6","mid":"6","low":"6"},"musclesP":["calves"],"musclesS":[],variants:[
+          {"id":"m92","name":"Pogo jump basso","anim":"pogo","prop":"none","cue":"Piccoli rimbalzi controllati. Fermati se perdi reattività o senti dolore.","photo":null}
         ]},
-        {"id":"ul5_leg","main":false,"primary":false,"spinal":false,"pp":"legs","baseSets":3,"intra":90,"inter":120,"reps":{"high":"12-15","mid":"10-12","low":"10-12"},"musclesP":["hamstrings"],"musclesS":["calves"],variants:[
+        {"id":"ul5_step","main":false,"primary":false,"spinal":false,"pp":"legs","mode":"power","period":5,"baseSets":3,"intra":105,"inter":90,"reps":{"high":"4/lato","mid":"4/lato","low":"4/lato"},"musclesP":["gluteus_maximus","quadriceps"],"musclesS":[],variants:[
+          {"id":"m93","name":"Step-Up rapido su rialzo basso","anim":"lunge","prop":"lunge_bench","cue":"Spingi con il piede sul rialzo. Sali rapidamente e controlla la discesa.","photo":null},
+          {"id":"m103","name":"Step-Up controllato su rialzo basso","anim":"lunge","prop":"lunge_bench","cue":"Sali e scendi senza slancio, piede interamente appoggiato.","photo":null}
+        ]},
+        {"id":"ul5_speed","main":false,"primary":false,"spinal":false,"pp":"legs","mode":"power","period":4,"baseSets":3,"intra":105,"inter":90,"reps":{"high":"5","mid":"5","low":"5"},"musclesP":["quadriceps","gluteus_maximus"],"musclesS":[],variants:[
+          {"id":"m94","name":"Goblet Squat dinamico","anim":"squat","prop":"dumbbells","cue":"Carico leggero. Risali rapidamente mantenendo i piedi a terra.","photo":null},
+          {"id":"m101","name":"Squat dinamico a corpo libero","anim":"squat","prop":"none","cue":"Controlla la discesa e risali rapidamente senza saltare.","photo":null}
+        ]},
+        {"id":"ul5_balance","main":false,"primary":true,"spinal":true,"pp":"legs","mode":"strength","baseSets":3,"intra":75,"inter":90,"reps":{"high":"6/lato","mid":"6/lato","low":"6/lato"},"musclesP":["gluteus_maximus","hamstrings"],"musclesS":[],variants:[
+          {"id":"m95","name":"Stacco Rumeno monopodalico","anim":"rdl","prop":"dumbbells","cue":"Estendi la gamba libera indietro. Mantieni il bacino stabile.","photo":null},
+          {"id":"m96","name":"Stacco Rumeno B-Stance","anim":"rdl","prop":"dumbbells","cue":"Usa il piede posteriore come appoggio leggero.","photo":null}
+        ]},
+        {"id":"ul5_leg","main":false,"primary":false,"spinal":false,"pp":"legs","mode":"accessory","baseSets":3,"intra":75,"inter":90,"reps":{"high":"12-15","mid":"10-12","low":"10-12"},"musclesP":["hamstrings"],"musclesS":["calves"],variants:[
           {"name":"Leg Curl seduto","anim":"seatedcurl","prop":"seatedcurl","cue":"Schiena appoggiata. Fletti le ginocchia in controllo senza forzare.","photo":null,"id":"m71"},
           {"id":"m37","name":"Leg Curl sdraiato","anim":"leg_curl","prop":"hip_bench","photo":"Lying_Leg_Curls","cue":"Bacino stabile. Fletti le ginocchia senza slanci."}
-        ]},
-        {"id":"ul5_bridge","main":false,"primary":false,"spinal":false,"pp":"legs","baseSets":2,"intra":90,"inter":120,"reps":{"high":"12-15","mid":"10-12","low":"10-12"},"musclesP":["gluteus_maximus"],"musclesS":["hamstrings"],variants:[
-          {"id":"m55","name":"Glute Bridge Bilanciere","anim":"hip_thrust","prop":"hip_bench","photo":"Barbell_Glute_Bridge","cue":"Controllo eccentrico pieno."},
-          {"id":"m4","name":"Hip Thrust Bilanciere","anim":"hip_thrust","prop":"hip_bench","photo":"Barbell_Hip_Thrust","cue":"Estensione completa d'anca."}
-        ]},
+        ]}
       ],cardio:machineCardio(5)},
-      {day:6,short:"Sab",focus:"Upper C · Dorso e spalle",title:"Sabato — Upper C · Dorso e spalle",isRest:false,exercises:[
-        {"id":"ul6_pulley","main":true,"primary":true,"spinal":false,"pp":"pull","baseSets":4,"intra":135,"inter":120,"reps":{"high":"10-12","mid":"8-10","low":"6-8"},"musclesP":["latissimus_dorsi","rhomboids","trapezius"],"musclesS":["deltoid","biceps_brachii"],variants:[
-          {"id":"m43","name":"Pulley Presa Ampia","anim":"row","prop":"cable","photo":"Seated_Cable_Rows","cue":"Gomiti larghi, adduci le scapole senza slanci."},
-          {"id":"m11","name":"Pulley Cavo Basso","anim":"row","prop":"cable","photo":"Seated_Cable_Rows","cue":"Torace aperto."},
-          {"id":"m10","name":"Rematore Petto in Appoggio","anim":"row","prop":"incline_bench","photo":"Dumbbell_Incline_Row","cue":"Petto fermo sulla panca, fermo 1,5s in chiusura scapolare."}
-        ]},
-        {"id":"ul6_pull","main":true,"primary":false,"spinal":false,"pp":"pull","baseSets":3,"intra":135,"inter":120,"reps":{"high":"10-12","mid":"8-10","low":"6-8"},"musclesP":["latissimus_dorsi"],"musclesS":["biceps_brachii","trapezius"],variants:[
-          {"id":"m23","name":"Trazioni Assistite","anim":"lat_pull","prop":"cable","photo":"Pullups","cue":"Apertura toracica in cima, evita di chiudere le spalle."},
-          {"id":"m22","name":"Lat Machine Presa Neutra","anim":"lat_pull","prop":"cable","photo":"Close-Grip_Front_Lat_Pulldown","cue":"Deprimi le scapole prima di tirare."}
-        ]},
-        {"id":"ul6_lateral","main":false,"primary":false,"spinal":false,"pp":"shoulder","baseSets":3,"intra":90,"inter":120,"reps":{"high":"12-15","mid":"10-12","low":"10-12"},"musclesP":["deltoid"],"musclesS":["trapezius"],variants:[
+      {"day":6,"short":"Sab","focus":"Upper C · Spalle e dorso","title":"Sabato — Upper C · Spalle e dorso","isRest":false,exercises:[
+        {"id":"ul6_lateral","main":false,"primary":true,"spinal":false,"pp":"shoulder","mode":"accessory","baseSets":3,"intra":75,"inter":90,"reps":{"high":"12-15","mid":"10-12","low":"10-12"},"musclesP":["deltoid"],"musclesS":["trapezius"],variants:[
           {"id":"m19","name":"Alzate Laterali Manubri","anim":"lateral_raise","prop":"dumbbells","photo":"Side_Lateral_Raise","cue":"Discesa lenta di 3 secondi."},
-          {"id":"m21","name":"Alzate Laterali Seduto","anim":"lateral_raise","prop":"dumbbells","photo":"Seated_Side_Lateral_Raise","cue":"Zero slanci di gambe, discesa controllata."}
+          {"id":"m21","name":"Alzate Laterali Seduto","anim":"lateral_raise","prop":"dumbbells","photo":"Seated_Side_Lateral_Raise","cue":"Zero slanci di gambe, discesa controllata."},
+          {"id":"m84","name":"Alzate Laterali al cavo","anim":"lateral_raise","prop":"cable","cue":"Polso neutro e salita controllata.","photo":null}
         ]},
-        {"id":"ul6_rear","main":false,"primary":false,"spinal":false,"pp":"pull","baseSets":3,"intra":90,"inter":120,"reps":{"high":"12-15","mid":"10-12","low":"10-12"},"musclesP":["deltoid"],"musclesS":["trapezius","rhomboids"],variants:[
+        {"id":"ul6_pull","main":true,"primary":false,"spinal":false,"pp":"pull","mode":"strength","baseSets":3,"intra":105,"inter":90,"reps":{"high":"10-12","mid":"8-10","low":"6-8"},"musclesP":["latissimus_dorsi"],"musclesS":["biceps_brachii","trapezius"],variants:[
+          {"id":"m104","name":"Lat Machine presa prona","anim":"lat_pull","prop":"cable","cue":"Porta la barra davanti al petto, senza oscillare.","photo":null},
+          {"id":"m22","name":"Lat Machine Presa Neutra","anim":"lat_pull","prop":"cable","photo":"Close-Grip_Front_Lat_Pulldown","cue":"Deprimi le scapole prima di tirare."},
+          {"id":"m23","name":"Trazioni Assistite","anim":"lat_pull","prop":"cable","photo":"Pullups","cue":"Apertura toracica in cima, evita di chiudere le spalle."}
+        ]},
+        {"id":"ul6_highrow","main":true,"primary":false,"spinal":false,"pp":"pull","mode":"strength","baseSets":3,"intra":105,"inter":90,"reps":{"high":"10","mid":"10","low":"10"},"musclesP":["rhomboids","trapezius","deltoid"],"musclesS":[],variants:[
+          {"id":"m105","name":"Rematore alto in Appoggio","anim":"row","prop":"incline_bench","cue":"Petto in appoggio, tira verso la parte alta del torace.","photo":null},
+          {"id":"m43","name":"Pulley Presa Ampia","anim":"row","prop":"cable","photo":"Seated_Cable_Rows","cue":"Gomiti larghi, adduci le scapole senza slanci."}
+        ]},
+        {"id":"ul6_pullover","main":false,"primary":false,"spinal":false,"pp":"pull","mode":"accessory","baseSets":3,"intra":75,"inter":90,"reps":{"high":"12-15","mid":"10-12","low":"10-12"},"musclesP":["latissimus_dorsi"],"musclesS":[],variants:[
+          {"id":"m97","name":"Pullover al cavo","anim":"lat_pull","prop":"cable","cue":"Porta le mani verso le cosce mantenendo i gomiti appena flessi.","photo":null}
+        ]},
+        {"id":"ul6_rear","main":false,"primary":false,"spinal":false,"pp":"pull","mode":"accessory","baseSets":3,"intra":75,"inter":90,"reps":{"high":"12-15","mid":"10-12","low":"10-12"},"musclesP":["deltoid"],"musclesS":["trapezius","rhomboids"],variants:[
+          {"id":"m99","name":"Alzate a 90° su Panca","anim":"row","prop":"incline_bench","cue":"Petto in appoggio. Apri le braccia ai lati senza slancio.","photo":null},
           {"id":"m16","name":"Rear Delt Macchina Matrix","anim":"rear_delt","prop":"matrix","photo":"Reverse_Machine_Flyes","cue":"Petto aderente allo schienale, zero elevazione spalle."},
-          {"id":"m18","name":"Cavi Incrociati Alti","anim":"face_pull","prop":"cable","photo":"Cable_Rear_Delt_Fly","cue":"Apri in diagonale deprimendo le scapole."},
-          {"id":"m50","name":"Alzate 90° Manubri","anim":"row","prop":"incline_bench","photo":"Seated_Bent-Over_Rear_Delt_Raise","cue":"Movimento lento e controllato."}
+          {"id":"m18","name":"Cavi Incrociati Alti","anim":"face_pull","prop":"cable","photo":"Cable_Rear_Delt_Fly","cue":"Apri in diagonale deprimendo le scapole."}
         ]},
+        {"id":"ul6_yraise","main":false,"primary":false,"spinal":false,"pp":"pull","mode":"accessory","baseSets":3,"intra":75,"inter":90,"reps":{"high":"12-15","mid":"10-12","low":"10-12"},"musclesP":["trapezius","deltoid"],"musclesS":[],variants:[
+          {"id":"m98","name":"Y-Raise su Panca inclinata","anim":"row","prop":"incline_bench","cue":"Carico leggero. Solleva le braccia a Y senza compensare con la schiena.","photo":null}
+        ]}
       ],cardio:machineCardio(6)},
-      {day:7,short:"Dom",focus:"Riposo",title:"Domenica — Riposo",isRest:true,exercises:[],cardio:null}
+      {"day":7,"short":"Dom","focus":"Riposo","title":"Domenica — Riposo","isRest":true,exercises:[
+
+      ],cardio:null}
     ];
 
     function machineCardio(day,easy=false){
-      const bike=day%2===1,step=day===4;
+      const bike=day%2===1||day===4,step=day===2;
       const mode=bike?"Cyclette":step?"Stepper":"Tapis roulant";
       const cue=bike?"Pedala con resistenza leggera e ritmo fluido.":step?"Passi controllati e resistenza leggera. Evita di spingere sui corrimano.":"Corsa in piano. Regola il ritmo senza inseguire i BPM.";
       const intervals=[];
       const add=(minutes,z,label)=>intervals.push({s:minutes*60,z:"Z"+z,l:mode+" · "+label});
-      if(easy){
+      if(day===5){add(5,1,"avvio");add(10,1,"pedalata facile");add(5,1,"rallenta")}else if(easy){
         add(5,1,"avvio facile");add(10,bike?1:2,bike?"pedalata facile":step?"passo regolare":"corsa facile");add(5,1,"rallenta");
       }else if(bike){
         add(4,1,"avvio");add(12,2,"pedalata regolare");add(4,1,"rallenta");
@@ -1205,8 +1254,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         add(4,1,"avvio");
         for(let i=1;i<=3;i++){add(3,2,"passo regolare");add(1,3,"passo sostenuto "+i+" di 3")}
         add(4,1,"rallenta");
-      }else if(day===2){
-        add(5,2,"corsa facile");add(10,3,"corsa sostenuta");add(5,2,"corsa facile");
       }else{
         add(4,2,"corsa facile");
         for(let i=1;i<=4;i++){add(1,3,"corsa sostenuta "+i+" di 4");add(2,2,"recupero in corsa")}
@@ -1618,7 +1665,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         rPost.position.set(0,.268,-.15);rPost.scale.y=.74;
         rPost.rotation.x = THREE.MathUtils.degToRad(38);
         const rPad = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.14, 0.24), padMat);
-        rPad.position.set(0,.554,.044);
+        rPad.position.set(0,.46,.012);
         roman.add(rPost, rPad);
         this.propsGroup.add(roman);
 
@@ -1677,7 +1724,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         hack.position.set(0,.728,-.466);hack.rotation.x=Math.PI/4;
         const band=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3()]),ropeMat);
         this.propsGroup.add(hack,band);
-        this.propRefs = { legPad,hack,band,grips,goblet,seat,dbL, dbR, bb, bench, incBench, roman, cableCol, ropeL, ropeR, matrix };
+        const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.11,.11,.064,32),accentMat);
+        wheel.rotation.z=Math.PI/2;bb.add(wheel);
+        this.propRefs = { wheel,legPad,hack,band,grips,goblet,seat,dbL, dbR, bb, bench, incBench, roman, cableCol, ropeL, ropeR, matrix };
       },
 
       activeRight(){return p.active && (p.phase==="WORK"||p.phase==="SIDE") && !p.side},
@@ -1702,21 +1751,23 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         for(const db of [r.dbL,r.dbR]){
           db.children[1].visible=db.children[2].visible=!this.trapFrame.visible;
         }
-        r.bb.visible = /Bilanciere|Hip Thrust Pesante|T-Bar/.test(name);
+        r.bb.visible = anim==="roll" || /Bilanciere|Hip Thrust Pesante|T-Bar/.test(name);
         r.bench.rotation.y=Math.PI/2;
         r.bench.position.set(.42,0,-.45);
         if(anim==="leg_curl"){r.bench.rotation.y=0;r.bench.position.set(0,0,.39)}
         if(anim==="hip_thrust"){r.bench.position.set(.42,-.066,-.598)}
         if(anim==="leg_curl")r.bench.position.y=-.046;
-        if(name.includes("Step-Up"))r.bench.position.z=.29;
+        if(name.includes("Step-Up"))r.bench.position.set(.42,-.24,.29);
         r.bench.visible=(p==="hip_bench" && !/Bridge|Nordic/.test(name)) || p==="lunge_bench";
+        r.incBench.children[0].scale.x=name.includes("Y-Raise")?.69:1;
         r.incBench.visible=/Appoggio|Y-Raise|Spinte Manubri|T-Bar|90° su Panca/.test(name);
         r.roman.visible=p==="roman_chair" && !/Bird|Superman/.test(name);
-        r.cableCol.visible=p==="cable" && !/Band|Trazioni/.test(name);
+        r.cableCol.visible=(p==="cable"||p==="bandface") && !/Band|Trazioni/.test(name);
         r.bb.visible ||= name.includes("Trazioni");
-        r.bb.children[1].visible=r.bb.children[2].visible=!name.includes("Trazioni")&&!this.tLever.visible;
-        r.bb.children[0].scale.y=this.tLever.visible?.43:name.includes("Trazioni")? .68:1;
-        r.seat.visible=/Lat Machine|Seduto|Pulley|Chest Press/.test(name) && anim!=="leg_curl";
+        r.wheel.visible=anim==="roll";
+        r.bb.children[1].visible=r.bb.children[2].visible=anim!=="roll"&&!name.includes("Trazioni")&&!this.tLever.visible;
+        r.bb.children[0].scale.y=anim==="roll"?.19:this.tLever.visible?.43:name.includes("Trazioni")? .68:1;
+        r.seat.visible=p==="latmachine"||/Lat Machine|Seduto|Pulley|Chest Press/.test(name) && anim!=="leg_curl";
         r.hack.visible=name.includes("Hack Squat");
         r.band.visible=name.includes("Band Pull");
         r.legPad.visible=anim==="leg_curl"||anim==="seatedcurl";
@@ -1737,6 +1788,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         const {name="",cue="",anim}=this.curVariant||{};
         const cyc=(tSec/7.2)%1;
         const period=p.active && p.phase==="WORK" ? p.period : 7.2/this.animSpeed;
+        if(["jump","pogo","approach"].includes(anim)){
+          const t=Math.min(1,cyc*(p.active&&p.phase==="WORK"?period/(anim==="approach"?3:anim==="pogo"?.5:2):1));
+          this.jumpTime=t;
+          return {v:t,cyc,label:t<.38?"PREPARA":t<.64?"STACCO":t<.83?"ATTERRA":"RECUPERA"};
+        }
         const lowerFirst=["rdl","squat","lunge","pressa"].includes(anim)&&!name.includes("Step-Up")||
           /Nordic|Push-Up|Estensioni/.test(name);
         const hold=Number(cue.match(/(\d+(?:,\d+)?)s\b/)?.[1]?.replace(",",".")||0);
@@ -1747,11 +1803,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         const smooth=t=>.5-.5*Math.cos(Math.PI*t);
         const going=cyc<first,stopped=!going && cyc<first+peak;
         let v=going?smooth(cyc/first):stopped?1:smooth((1-cyc)/(1-first-peak));
+        if(name.includes("dinamico"))v=cyc<.58?smooth(cyc/.58):1-smooth(Math.min(1,(cyc-.58)/.24));
+        if(name.includes("Step-Up rapido"))v=cyc<.39?smooth(cyc/.39):smooth((1-cyc)/.61);
         // Two movements share a neutral pose, so joins never switch posture in a single frame.
         if(/Superserie|\+ Rear Delt/.test(name)){
           const t=THREE.MathUtils.clamp((cyc-.16)/.68,0,1);
           v=smooth(t<.5?t*2:2-2*t);
         }
+        if(name.includes("dinamico"))return {v,cyc,label:cyc<.58?"SCENDI":cyc<.82?"SPINGI":"FERMO"};
+        if(name.includes("Step-Up rapido"))return {v,cyc,label:cyc<.39?"SPINGI":"SCENDI"};
         const label=stopped?"FERMO":going===lowerFirst?"ECCENTRICA":"CONCENTRICA";
         return {v,label,cyc};
       },
@@ -1830,7 +1890,38 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         const activeSide=p.active && p.phase==="WORK"
           ? (p.side?"Left":"Right") : "Left";
         const bench=this.propRefs.incBench;
-        if(anim==="pressa"||anim==="seatedcurl"){
+        if(["jump","pogo","approach"].includes(anim)){
+          const t=this.jumpTime,pogo=anim==="pogo",run=anim==="approach";
+          const ramp=(a,b)=>THREE.MathUtils.smoothstep(t,a,b);
+          const bend=ramp(.12,.26)-ramp(.26,.39)+.74*(ramp(.63,.74)-ramp(.74,.97));
+          const flight=THREE.MathUtils.clamp((t-.39)/.24,0,1);
+          const air=4*flight*(1-flight),height=air*(pogo?.062:.253);
+          const travel=run?-.59*(1-ramp(0,.27)+ramp(.8,1)):0;
+          const depth=bend*(pogo?.045:.195);
+          hip(standing-depth+height,travel-depth*.52,bend*(pogo?4:24));
+          both((s,k)=>{
+            const stride=run?Math.sin(2*Math.PI*(ramp(0,.27)+ramp(.8,1)))*k:0;
+            const knee=run&&name.includes("un piede")&&s!==activeSide?ramp(.22,.45)-ramp(.47,.65):0;
+            this.reach(s,true,vec(.115*k,ankle+height+.07*Math.max(0,stride)+.29*knee,travel+.13*stride+.21*knee),vec(0,0,1));
+            pitch(s+"Foot",air*24);
+            const a=pogo?.1:2.86*(ramp(.26,.48)-ramp(.55,.82))-.68*bend;
+            if(name.includes("fianchi"))arm(s,k*.015,-.385,.045,vec(k,0,-1));
+            else arm(s,k*.074,-.522*Math.cos(a),.522*Math.sin(a),vec(k,0,-1));
+          });
+        }else if(anim==="roll"){
+          const u=name.includes("corta")?.55*v:v,lean=60+9*u;
+          hip(0,0,lean);
+          both(s=>rot(s+"Leg",90-lean-4.66));
+          pin("LeftLeg",vec(.36*1.78/6.58618,.082,0));
+          both((s,k)=>{
+            pitch(s+"Foot",165);
+            this.reach(s,false,vec(.108*k,.11,.9+.39*u),vec(k,0,-1));
+          });
+        }else if(anim==="calfseat"){
+          hip(.58+.039*v,0);
+          legs(ankle+.048*v,.39);
+          both((s,k)=>{pitch(s+"Foot",19*v);arm(s,-.055*k,-.405,.293)});
+        }else if(anim==="pressa"||anim==="seatedcurl"){
           hip(.576,0,-6);
           const curl=anim==="seatedcurl";
           this.plate.position.set(name.includes("una gamba")?(activeSide==="Left"?.135:-.135):0,.525,.857-.235*v);
@@ -1879,6 +1970,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           hip(rootY+.0108*Math.cos(lean*rad),rootZ+.0108*Math.sin(lean*rad),lean);
           rot("Neck",-lean*.08);
           both((s,k)=>{
+            if(name.includes("monopodalico")&&s!==activeSide){
+              rot(s+"UpLeg",0);rot(s+"Leg",5);pitch(s+"Foot",lean);
+              arm(s,.065*k,-.53,.03);return;
+            }
             const stagger=name.includes("B-Stance") && s!==activeSide;
             this.reach(s,true,vec(.112*k,stagger? .147:ankle,stagger?-.235:0),vec(0,0,1));
             if(stagger)bone(s+"Foot").rotateX(35*rad);
@@ -1929,12 +2024,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           const stride=split||step?1:THREE.MathUtils.smoothstep(v,0,.62);
           const reverse=name.includes("Indietro");
           const lift=step?THREE.MathUtils.smoothstep(v,.18,.98):v;
-          hip(step? .746+.603*lift:(split? .802-.316*v:.866-.372*v),
+          hip(step? .793+.332*lift:(split? .802-.316*v:.866-.372*v),
             step?-.17+.425*lift:(split? .052+.015*v:THREE.MathUtils.lerp(reverse? .35:-.44,.05,stride)),8+9*v);
           both((s,k)=>{
             const front=s===activeSide;
-            let y=step?(front? .549:ankle+.48*THREE.MathUtils.smoothstep(v,.10,.95)):front?ankle:split? .549:ankle+.106*stride;
-            let z=step?(front? .255:-.43+.648*THREE.MathUtils.smoothstep(v,.35,1)):front? .35:-.44;
+            let y=step?(front? .336:ankle+.267*THREE.MathUtils.smoothstep(v,.04,.65)+.076*Math.sin(Math.PI*v)):front?ankle:split? .549:ankle+.106*stride;
+            let z=step?(front? .255:-.36+.61*THREE.MathUtils.smoothstep(v,.32,1)):front? .35:-.44;
             if(!step&&!split&&front!==reverse){
               z=THREE.MathUtils.lerp(reverse? .35:-.44,z,stride);
               y+=.07*Math.sin(Math.PI*stride);
@@ -1989,7 +2084,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           both((s,k)=>{
             if(name.includes("Y-Raise")){
               const a=v*2.15;
-              arm(s,k*(.044+.225*v),-.478*Math.cos(a),.478*Math.sin(a),vec(0,-1,0));
+              arm(s,k*(.108+.173*v),-.478*Math.cos(a),.478*Math.sin(a),vec(k,-.4,0));
             }
             else if(/90|Rear Delt/.test(name)){
               const arc=.14+v*1.38;
@@ -2011,7 +2106,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             else arm(s,k*.528*Math.sin(.11+v*1.52),0,.528*Math.cos(.11+v*1.52),vec(0,-1,-.28));
           });
         }else if(anim==="lateral_raise"){
-          if(name.includes("Seduto")){hip(.58,0);legs(.07,.39)}
+          if(name.includes("Seduto")||this.curVariant.prop==="latmachine"){hip(.58,0);legs(.07,.39)}
           else{hip(standing,0);legs()}
           const a=.14+v*1.37;
           both((s,k)=>arm(s,k*.499*Math.sin(a),-.531*Math.cos(a),.182*Math.sin(a),vec(k,.18,-1)));
@@ -2076,9 +2171,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         // cannot describe the movement. Follow the moving segment instead.
         if(/Bird-Dog/.test(name))return p.active && p.phase==="WORK" && !p.side
           ? this.bones.mixamorigRightHand : this.bones.mixamorigLeftHand;
+        if(anim==="calfseat")return this.bones.mixamorigLeftFoot;
         if(anim==="back_ext" || /Nordic|Push-Up|Trazioni|Good Morning/.test(name))
           return this.bones.mixamorigNeck;
-        if(["squat","lunge","hip_thrust"].includes(anim))return this.bones.mixamorigHips;
+        if(["jump","approach","pogo","squat","lunge","hip_thrust"].includes(anim))return this.bones.mixamorigHips;
         if(anim==="pressa")return this.activeRight()?this.bones.mixamorigRightFoot:this.bones.mixamorigLeftFoot;
         if(anim==="seatedcurl"||anim==="leg_curl" || (anim==="carry" && !name.includes("Scrollate")))
           return this.bones.mixamorigRightFoot;
@@ -2403,9 +2499,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             this.controls.target.y=.39;this.camera.position.set(2.45,.95,.81);
           }
           if(variant.anim==="overhead")this.controls.target.y=1.04;
+          if(variant.anim==="roll"){this.controls.target.set(0,.45,.5);this.camera.position.set(2.4,.95,1.05)}
           if(variant.anim==="lunge")this.camera.position.set(2.53,1.25,1.06);
           if(/Y-Raise|90°/.test(variant.name))this.camera.position.set(1.86,1.65,-1.92);
-          if(/Step-Up|Trazioni/.test(variant.name)){
+          if(/Step-Up|Trazioni|Salto|Pogo/.test(variant.name)){
             this.controls.target.y=1.16;this.camera.position.set(2.96,1.41,1.52);
           }
           this.controls.update();
@@ -2424,7 +2521,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         this.curVariant = variant;
         this.soloMuscle = null;
         this.animTime = 0; this.pathPoints=[]; if(this.pathLine){this.pathLine.visible=false;this.pathLine.geometry.setDrawRange(0,0)}
-        document.getElementById("hudVizTitle").textContent = titleOverride || variant?.name || ex?.target || "Postura & Forza 6D";
+        document.getElementById("hudVizTitle").textContent = titleOverride || variant?.name || ex?.target || "Slancio";
         this.applyAtlasHighlights();
         this.updatePropsVisibility();
 
@@ -2521,7 +2618,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     const getAutoWeek = () => Math.min(4, Math.floor((new Date().getDate() - 1) / 7) + 1);
 
     const defState = {
-      dictate:false,tempo:{},upperFirst:false,
+      jumps:[],dictate:false,tempo:{},upperFirst:false,
       tab: "oggi", age: 30, day: getTodayDay(), week: getAutoWeek(),
       previewExIdx: 0, audio: true, voice: true, vib: true, rpeGuard: true,
       variants: {}, lastLogs: {}, history: []
@@ -2545,8 +2642,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           (r.confirmed&&!integer(r.sets,1,30))))throw Error("Risultati non validi");
       }
       const restored={...structuredClone(defState),...data};
+      if(!Array.isArray(restored.jumps)||restored.jumps.some(j=>!record(j)||!Number.isFinite(Date.parse(j.date))||
+        !["fermo","uno","due"].includes(j.type)||![j.height,j.reach,j.touch].every(n=>Number.isFinite(n)&&n>0&&n<=500)||j.touch<=j.reach||j.reach<j.height))throw Error("Misure salto non valide");
       restored.upperFirst=data.upperFirst===true;
-      if(!integer(restored.previewExIdx,0,3))restored.previewExIdx=0;
+      if(!integer(restored.previewExIdx,0,5))restored.previewExIdx=0;
       if(!["oggi","mese","progressi","impostazioni"].includes(restored.tab))restored.tab="oggi";
       return restored;
     }
@@ -2573,10 +2672,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     const getExSpec = (ex, w) => {
       const wp = WEEKS[w] || WEEKS[1];
       const sets = Math.max(2, ex.baseSets + (ex.primary ? wp.dPrim : wp.dSec));
-      const reps = ex.reps[wp.repMode] || ex.reps.mid;
+      let reps = ex.reps[wp.repMode] || ex.reps.mid;
       const intra = ex.intra + (ex.main ? wp.restAdd : 0);
       const vid = state.variants[ex.id] || ex.variants[0].id;
       const variant = ex.variants.find(v => v.id === vid) || ex.variants[0];
+      if(ex.mode==="plyo"&&wp.deload)reps=ex.id==="ul5_pogo"?"4":"2";
+      if(variant.id==="m102")reps=(wp.deload?"1":"2")+"/lato";
       return { sets, reps, intra, inter: ex.inter, rpe: ex.pp==="legs"&&!wp.deload?"6–7":wp.rpe, variant };
     };
     const fmt = s => `${String(Math.floor(Math.max(0, s) / 60)).padStart(2, "0")}:${String(Math.floor(Math.max(0, s) % 60)).padStart(2, "0")}`;
@@ -2619,7 +2720,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     const exercises = () => p.dayObj.exercises;
     const current = () => exercises()[p.exIdx];
     const spec = (ex=current()) => getExSpec(ex,p.week);
-    const tempo = ex => Math.min(12, Math.max(2, Number(state.tempo?.[ex.id]) || (ex.main ? 5 : 4)));
+    const tempo = ex => ex.period || Math.min(12, Math.max(2, Number(state.tempo?.[ex.id]) || (ex.main ? 5 : 4)));
     function setTempo(id,delta) {
       const ex=PLAN.flatMap(d=>d.exercises).find(e=>e.id===id);
       state.tempo ??= {};
@@ -2667,17 +2768,22 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       if(day.isRest)return [];
       const first=getExSpec(day.exercises[0],week).variant;
       const prep={
+        jump:["Preparazione allo stacco","Squat comodi, poi sali sulle punte. Prova atterraggi morbidi."],
+        approach:["Passi di rincorsa","Prova gli ultimi passi senza saltare. Lascia libero lo spazio di atterraggio."],
+        lateral_raise:["Alzate senza pesi","Solleva le braccia senza slancio."],
+        lat_pull:["Tirate leggere","Simula una tirata dall’alto senza pesi."],
         squat:["Squat a corpo libero","Prova poche ripetizioni, senza forzare la profondità."],
         row:["Remata senza pesi","Porta indietro i gomiti e ritorna lentamente."],
         rdl:["Stacco senza pesi","Arretra il bacino e risali con le mani vicine alle cosce."],
         overhead:["Spinte senza pesi","Alza le mani sopra la testa senza inarcare la schiena."],
         pressa:["Preparazione alla pressa","Regola il sedile e prova la spinta con resistenza minima, senza dolore."]
       };
+      const jumps=day.exercises[0].mode==="plyo";
       return [
         ["Cyclette","Resistenza leggera. Aumenta gradualmente la cadenza senza affaticarti."],
         prep[first.anim],
-        [first.name,"Prova poche ripetizioni con un carico leggero, poi riposa. Fermati in caso di dolore."],
-        ["Recupero e preparazione","Prepara la prima serie di "+first.name+". Scegli un carico confortevole."]
+        [first.name,jumps?"Prova uno o due stacchi bassi senza pesi. Fermati se hai dolore.":"Prova poche ripetizioni con un carico leggero, poi riposa. Fermati in caso di dolore."],
+        ["Recupero e preparazione",jumps?"Recupera. Salta senza pesi solo se gli atterraggi sono stabili e senza dolore.":"Prepara la prima serie di "+first.name+". Scegli un carico confortevole."]
       ].map(([name,cue],i)=>({name,cue,start:[0,300,360,420][i],end:[300,360,420,480][i]}));
     }
     const warmIndex=()=>p.warm.findIndex(step=>p.time<step.end);
@@ -2746,13 +2852,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       closeEntry();
       const s=spec(), r=prescription();
       p.side=0;
-      phase("READY",12,`Prepara ${s.variant.name}. ${s.sets} serie, ${r.label}.`);
+      phase("READY",12,`Prepara ${s.variant.name}. ${s.sets} serie, ${r.label}.`+(current().mode==="plyo"?" Fermati se senti dolore o perdi controllo.":""));
     }
+    const sPogo=()=>current()?.id==="ul5_pogo";
     function work(){
       closeEntry();
       const r=prescription();
       p.period=tempo(current());
-      phase("WORK",r.hold?r.max:r.max*p.period,`Via! ${r.sides?(p.side?"Sinistra":"Destra"):""} ${r.hold?r.label:"Uno"}`);
+      const jump=current().mode==="plyo";
+      phase("WORK",r.hold?r.max:r.max*p.period,jump?(r.sides?(p.side?"Sinistra. ":"Destra. "):"")+(sPogo()?"Via, rimbalzi bassi":"Primo salto, via!"):`Via! ${r.sides?(p.side?"Sinistra":"Destra"):""} ${r.hold?r.label:"Uno"}`);
       p.last=r.hold?r.max:1;
     }
     function cardio(quiet=false){
@@ -2775,9 +2883,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       if(p.phase==="WORK"){
         const r=prescription();
         const n=Math.floor(p.time/p.period)+1;
+        if(sPogo()&&n!==p.last)paint(true);
         if(!r.hold && n!==p.last){
           p.last=n;
-          speakIT(String(n)+(n===r.min && n<r.max?", minimo":""));
+          if(current().mode==="plyo"){
+            if(sPogo())beep(720,.04);else speakIT("Salto "+n+", via");
+          }else speakIT(String(n)+(n===r.min && n<r.max?", minimo":""));
           paint(true);
         }
         if(r.hold && p.last!==left){
@@ -2872,7 +2983,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       el("mode").textContent=pause?"Pausa":label[mode];
       el("position").textContent=warm?"Totale "+fmt(left):card?"Intervallo "+(p.cIdx+1)+" / "+p.cIntervals.length:"Esercizio "+(idx+1)+" / "+exercises().length;
       el("digits").textContent=fmt(warm&&!pause?Math.ceil(step.end-p.time):key);
-      el("counter").innerHTML=working && !r.hold ? Math.min(r.max,Math.floor(p.time/p.period)+1)+"<small>Ripetizione</small>":card&&!useDial()?i.z:"";
+      el("counter").innerHTML=working && !r.hold ? Math.min(r.max,Math.floor(p.time/p.period)+1)+(current().mode==="plyo"?"<small>Salto</small>":"<small>Ripetizione</small>"):card&&!useDial()?i.z:"";
       el("move").textContent=warm?step.name:card?i.l:s.variant.name;
       const series=mode==="REST_EX"?1:p.setIdx+(mode==="REST_SET"?2:1);
       el("details").textContent=warm?(n===3?"Poi · prima serie":"Poi · "+p.warm[n+1].name):card?getZoneBPM(i.z,state.age):`Serie ${series} di ${s.sets}  ·  ${s.reps}${s.reps.includes("s")?"":" rip."}${r?.sides?(p.side?" · Sinistra":" · Destra"):""}`;
@@ -3076,7 +3187,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         el("audioSetup").innerHTML=icon(mic?"mic":"mic-off")+(mic?"Voce attiva":"Configura voce");
         el("move").textContent=d.focus;
         el("playBar").style.display=d.isRest?"none":"";
-        el("details").innerHTML=icon("timer")+(d.isRest?"Nessun allenamento previsto":"8 min + 4 esercizi + 20 min cardio");
+        el("details").innerHTML=icon("timer")+(d.isRest?"Nessun allenamento previsto":"8 min + 6 esercizi + 20 min cardio");
         el("weekstrip").innerHTML=PLAN.map(day=>{
           const date=new Date();
           date.setDate(date.getDate()+day.day-getTodayDay());
@@ -3105,7 +3216,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           ${active?`${ex.variants.length>1?`<select class="select-in" aria-label="Variante esercizio" onchange="appActions.setVariant('${ex.id}',this.value,${i})">
             ${ex.variants.map(v=>`<option value="${v.id}" ${v.id===s.variant.id?"selected":""}>${v.name}</option>`).join("")}</select>`:""}
             <div class="cue">${s.variant.cue}<br>RPE ${s.rpe} · Cambio ${fmt(s.inter)}</div>
-            ${s.reps.includes("s")?"":`<div class="row">${tempoButtons(ex)}</div>`}`:""}
+            ${s.reps.includes("s")||ex.period?"":`<div class="row">${tempoButtons(ex)}</div>`}`:""}
         </section>`;
       }).join("");
       return `<div class="chapter"><h2>La tua seduta · ${plannedMinutes(d,state.week)} min</h2><button onclick="appActions.setTab('mese')">Settimana ${state.week} →</button></div>
@@ -3174,6 +3285,20 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       `;
     }
 
+    const jumpLabels={fermo:"Da fermo",uno:"Rincorsa · un piede",due:"Rincorsa · due piedi"};
+    function jumpDiary(){
+      const last=state.jumps[0];
+      const best=Math.max(0,...state.jumps.map(j=>j.touch));
+      const rows=state.jumps.slice(0,12).map(j=>`<li><span>${new Date(j.date).toLocaleDateString("it-IT",{day:"2-digit",month:"2-digit"})}</span><div>${jumpLabels[j.type]}<small>Tocco ${j.touch} cm</small></div><b>+${j.touch-j.reach} cm</b></li>`).join("");
+      return `<section class="card routine"><h3>Salto verticale · Obiettivo dunk</h3>
+        <p>${best?`Tocco migliore ${best} cm · ${best<305?(305-best)+" cm al ferro":(best-305)+" cm sopra il ferro"}`:"Misura il tocco con il braccio teso da fermo e nel punto più alto del salto."}</p>
+        <details><summary>Registra un salto</summary><form onsubmit="event.preventDefault();appActions.logJump(this)">
+        <div class="field mt-2"><label>Stacco<select class="select-in" name="takeoff">${Object.entries(jumpLabels).map(([k,label])=>`<option value="${k}">${label}</option>`).join("")}</select></label></div>
+        ${[["height","Statura"],["reach","Tocco in piedi"],["touch","Tocco in salto"]].map(([key,label])=>`<div class="field mt-2"><label>${label} (cm)<input name="${key}" required type="number" min="1" max="500" value="${key==="touch"?"":last?.[key]??""}"></label></div>`).join("")}
+        <button class="coachBtn primary mt-2">Salva misura</button></form></details>
+        ${rows?`<ul>${rows}</ul><button class="coachBtn" onclick="appActions.undoJump()">Annulla ultima misura</button>`:""}
+        <p>Riferimento del ferro 305 cm. Toccarlo non garantisce la schiacciata.</p></section>`;
+    }
     function viewProgressi() {
       const pull = state.history.reduce((a, h) => a + (h.pull || 0), 0);
       const push = state.history.reduce((a, h) => a + (h.push || 0), 0);
@@ -3185,6 +3310,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         if (maxW > 0) prs.push({ n: getExSpec(ex, state.week).variant.name, w: maxW });
       }));
       return `
+        ${jumpDiary()}
         <div class="grid-2">
           <div class="card"><div class="muted">Sedute Completate</div><div style="font-size:24px;font-weight:900;color:var(--emerald);">${state.history.length}</div></div>
           <div class="card"><div class="muted">Rapporto Tirata/Spinta</div><div style="font-size:24px;font-weight:900;color:${"var(--ink)"};">${ratio}</div><div class="muted" style="font-size:9.5px;">Serie registrate</div></div>
@@ -3248,8 +3374,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           </div>
         </div>
         <div class="card" style="border-color:rgba(6,182,212,0.45);">
-          <h3>Installa sul telefono</h3>
-          <p class="muted mt-2">Apri <a href="https://morpheus8888.github.io/postura-forza-6d/" style="color:var(--lime)">Postura &amp; Forza 6D</a> nel browser del telefono.</p>
+          <h3>Slancio · Installa sul telefono</h3>
+          <p class="muted mt-2">Apri <a href="https://morpheus8888.github.io/postura-forza-6d/" style="color:var(--lime)">Slancio</a> nel browser del telefono.</p>
           <p class="muted mt-2"><b>Android · Chrome</b><br>Menu ⋮ → Aggiungi a schermata Home → Installa.</p>
           <p class="muted mt-2"><b>iPhone · Safari</b><br>Condividi → Aggiungi alla schermata Home → Aggiungi. Se disponibile, attiva Apri come app web.</p>
           <p class="muted mt-2">I dati restano sul dispositivo. Usa il backup JSON per trasferirli.</p>
@@ -3283,6 +3409,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       },
       closeModal() { closeModal(); },
       setTab(t) { if(p.phase==="DONE"){p.phase="IDLE";p.active=false} state.tab = t; save(); render(); window.scrollTo({ top: 0, behavior: "instant" }); },
+      logJump(form){
+        const {height,reach,touch,takeoff}=Object.fromEntries(new FormData(form));
+        if(+reach<+height||+touch<=+reach)return toast("Controlla le altezze di tocco e la statura.");
+        state.jumps.unshift({date:new Date().toISOString(),height:+height,reach:+reach,touch:+touch,type:takeoff});
+        save();render();
+      },
+      undoJump(){state.jumps.shift();save();render()},
       setOrder(upperFirst){
         if(p.active||state.upperFirst===upperFirst)return;
         state.upperFirst=upperFirst;state.previewExIdx=0;

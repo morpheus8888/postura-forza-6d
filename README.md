@@ -1,8 +1,8 @@
-# Postura & Forza 6D
+# Slancio
 
 **[Apri l’app sul telefono](https://morpheus8888.github.io/postura-forza-6d/)** · [Installazione](#installazione) · [Scheda settimanale](#scheda-settimanale) · [Dati e backup](#dati-e-backup)
 
-Postura & Forza 6D è una web app gratuita in italiano per seguire una seduta in palestra con il telefono in vista o le cuffie. Premi **Play** per avviare il riscaldamento. La voce annuncia esercizio, ripetizioni, recuperi e cambi di lato. Il timer mostra il tempo rimanente e l’ora di fine prevista. Al termine di ogni esercizio puoi dettare i risultati, confermarli o inserirli a mano.
+Slancio è una web app gratuita in italiano per seguire una seduta in palestra con il telefono in vista o le cuffie. Premi **Play** per avviare il riscaldamento. La voce annuncia esercizio, ripetizioni, recuperi e cambi di lato. Il timer mostra il tempo rimanente e l’ora di fine prevista. Al termine di ogni esercizio puoi dettare i risultati, confermarli o inserirli a mano.
 
 <p>
   <img src="docs/scheda.png" width="30%" alt="Scheda con dimostrazione 3D del goblet squat">
@@ -18,7 +18,7 @@ Le dimostrazioni 3D e le tracce del movimento aiutano a visualizzare gli eserciz
 
 ## Installazione
 
-Apri [Postura & Forza 6D](https://morpheus8888.github.io/postura-forza-6d/) nel browser del telefono. Non occorre un account GitHub.
+Apri [Slancio](https://morpheus8888.github.io/postura-forza-6d/) nel browser del telefono. Non occorre un account GitHub.
 
 - **Android con Chrome** — Apri il menu ⋮, scegli **Aggiungi a schermata Home** e **Installa**. Su alcune versioni compare direttamente **Installa app**.
 - **iPhone con Safari** — Tocca **Condividi**, poi **Aggiungi alla schermata Home**. Attiva **Apri come app web** se presente e tocca **Aggiungi**.
@@ -29,10 +29,11 @@ Apri l’icona dalla Home e configura la voce. Il microfono è facoltativo. Dopo
 
 ## Obiettivi della scheda
 
-Le priorità sono **postura e forza**, con particolare attenzione a **gambe, glutei e spalle**. Sul piano estetico conta soprattutto la **definizione del corpo**. L’aumento della massa muscolare è secondario.
+Le priorità sono **salto verticale, postura e forza**, con particolare attenzione a **gambe, glutei e spalle**. Sul piano estetico conta soprattutto la **definizione del corpo**. L’aumento della massa muscolare è secondario.
 
 | Obiettivo | Come lo sostiene la scheda | Cosa si può verificare nell’app |
 |---|---|---|
+| Salto verticale e schiacciata | Salti da fermo e con rincorsa prima dei pesi | In **Progressi → Registra un salto** inserisci statura, tocco in piedi e tocco in salto in cm. Confronta tentativi con lo stesso stacco. Il ferro a 305 cm è un riferimento, toccarlo non garantisce la schiacciata. |
 | Postura e controllo del movimento | Lavoro sulla catena posteriore, apertura toracica e stabilità del tronco | Indicazioni tecniche, muscoli coinvolti e distribuzione delle serie di tirata e spinta |
 | Forza | Quattro settimane con variazioni di serie, ripetizioni, recuperi e sforzo previsto | Carichi, ripetizioni e sforzo delle ultime serie registrate |
 | Estetica e definizione | Lavoro mirato sui distretti prioritari e cardio a fine seduta | Frequenza e durata delle sedute. Mancano misure corporee e confronti fotografici personali |
@@ -41,7 +42,7 @@ Le animazioni mostrano un movimento di riferimento. L’app non osserva l’esec
 
 ## Come usare l’app
 
-Dalla cartella del progetto avvia `python3 -m http.server 8000 --bind 127.0.0.1` e apri [Postura & Forza sul computer](http://127.0.0.1:8000/index.html). Sul telefono usa un indirizzo HTTPS per il microfono. Per ritrovare i dati torna sullo stesso browser e indirizzo, porta inclusa.
+Dalla cartella del progetto avvia `python3 -m http.server 8000 --bind 127.0.0.1` e apri [Slancio sul computer](http://127.0.0.1:8000/index.html). Sul telefono usa un indirizzo HTTPS per il microfono. Per ritrovare i dati torna sullo stesso browser e indirizzo, porta inclusa.
 
 ### Ordine delle sedute
 
@@ -56,7 +57,7 @@ In **Piano** trovi la [scheda di oggi](docs/piano.png) sopra le quattro settiman
 1. Collega le cuffie al telefono. Da **Configura voce** scegli **Prova cuffie**. La voce usa l’uscita audio selezionata dal sistema. In Impostazioni puoi anche modificare età, segnali acustici, avvisi RPE e vibrazione.
 2. Per rispondere a mani libere scegli **Attiva dettatura** e concedi il permesso del microfono. Il browser può elaborare il parlato tramite un servizio remoto. L’app salva i dati inseriti senza archiviare registrazioni audio. Se il servizio manca o non riceve la risposta, usa i campi manuali.
 3. In **Piano** scegli la settimana. Al primo avvio viene stimata dal giorno del mese, fino alla quarta settimana. In seguito rimane quella salvata. All’apertura l’app seleziona il giorno corrente.
-4. In **Oggi** controlla il programma. Tocca una riga per cambiare variante o modificare il ritmo da 2 a 12 secondi per ripetizione. La scelta resta memorizzata per esercizio. I comandi di velocità nel riquadro 3D regolano solo l’anteprima.
+4. In **Oggi** controlla il programma. Tocca una riga per cambiare variante o modificare, negli esercizi compatibili, il ritmo da 2 a 12 secondi per ripetizione. La scelta resta memorizzata per esercizio. I comandi di velocità nel riquadro 3D regolano solo l’anteprima.
 
 ### Premi Play
 
@@ -100,7 +101,7 @@ Per scrivere a mano, inserisci peso e serie e premi **Salva risultati**. Un peso
 
 ### Come leggere il 3D
 
-[Schermata della seduta](docs/stacco-rumeno.png) · [Tavola dei 24 esercizi principali](docs/pose-3d.png), un fotogramma per esercizio in ordine di scheda.
+[Schermata della seduta](docs/stacco-rumeno.png) · [Tavola dei 36 esercizi principali](docs/pose-3d.png), un fotogramma per esercizio in ordine di scheda.
  
 [Sequenze di nove movimenti](docs/movimenti.png) · [Controlli biomeccanici e test ripetibili](docs/biomeccanica.md)
 
@@ -112,19 +113,21 @@ Le animazioni sono simulazioni costruite sul modello anatomico. I colori derivan
 
 ## Scheda settimanale
 
-[Anteprima del lunedì](docs/scheda.png). La tabella mostra la partenza con Parte bassa. Le sei giornate alternano parte inferiore e superiore. Quattro esercizi al giorno, 44 scelte complessive incluse quelle ripetute. Le voci con un solo movimento non presentano il selettore. Le sedute durano circa 61–66 minuti nelle prime tre settimane e 52–54 nello scarico, ai ritmi di base e con tutte le ripetizioni. Ritmi personalizzati, pause e recuperi aggiunti possono allungarle.
+[Anteprima del lunedì](docs/scheda.png). La tabella mostra la partenza con Parte bassa. Le sei giornate alternano parte inferiore e superiore. Sei esercizi al giorno, 67 scelte complessive incluse quelle ripetute. Le voci con un solo movimento non presentano il selettore. Le sedute durano circa 66–74 minuti nelle prime tre settimane e 53–57 nello scarico, ai ritmi di base e con tutte le ripetizioni. Ritmi personalizzati, pause e recuperi aggiunti possono allungarle.
 
 | Giorno | Esercizi predefiniti, in ordine | Cardio |
 |---|---|---|
-| Lun · Lower A | Goblet squat, pressa orizzontale, hip thrust, calf raise | Cyclette leggera |
-| Mar · Upper A | Rematore con appoggio, lat machine, rear delt, hammer curl | Tapis roulant · corsa continua |
-| Mer · Lower B | Stacco rumeno con manubri, hip thrust, leg curl seduto, suitcase carry per lato | Cyclette leggera |
-| Gio · Upper B | Shoulder press, spinte su panca inclinata, alzate laterali, farmer’s walk | Stepper · 3 intervalli |
-| Ven · Lower C | Pressa, pressa a una gamba, leg curl seduto, glute bridge | Cyclette leggera |
-| Sab · Upper C | Pulley, trazioni assistite, alzate laterali, rear delt | Tapis roulant · 4 intervalli |
+| Lun · Lower A | Salto da fermo, goblet squat, pressa, hip thrust, calf raise, ab wheel | Cyclette |
+| Mar · Upper A | Trazioni neutre, rematore con appoggio, alzate laterali al cavo, reverse pec deck, face pull, hammer curl | Stepper |
+| Mer · Lower B | Stacco rumeno con manubri, affondo indietro, leg curl, estensioni del dorso, calf seduto, suitcase carry | Cyclette |
+| Gio · Upper B | Shoulder press, alzate laterali alla macchina, spinte su inclinata, extrarotazioni, farmer’s walk, pushdown | Cyclette |
+| Ven · Lower C | Salto con rincorsa, pogo bassi, step-up esplosivo, goblet dinamico, stacco rumeno monopodalico, leg curl | Cyclette leggera |
+| Sab · Upper C | Alzate laterali con manubri, lat machine, rematore alto con appoggio, pullover, aperture inverse su panca, Y-raise | Tapis roulant |
 | Dom | Riposo | — |
 
-Il cardio dura 20 minuti. Dopo le gambe, 4 minuti Z1, 12 Z2 e 4 Z1. Martedì la corsa alterna 5 minuti Z2, 10 Z3 e 5 Z2. Giovedì sullo stepper ci sono 4 minuti Z1, tre blocchi di 3 minuti Z2 e 1 Z3, poi 4 minuti Z1. Sabato sul tapis roulant si parte con 4 minuti Z2, poi quattro blocchi da 1 minuto Z3 e 2 Z2 e infine 4 minuti Z2. In scarico si resta in Z1 sulla cyclette e in Z1–Z2 sugli altri attrezzi. La domenica è libera. [Esempio di intervallo](docs/cardio.png)
+Ogni seduta comprende 8 minuti di riscaldamento e 20 di [cardio](docs/cardio.png), esclusi dalle sei posizioni. Le settimane prevedono rispettivamente **18, 19, 18 e 12 serie** a seduta, contando anche i salti. La quarta settimana alleggerisce il lavoro. Il cardio usa le zone da Z1 a Z3, con cyclette in Z1 dopo la rincorsa. Le zone sono obiettivi stimati.
+
+Le alzate laterali tornano in tutte e tre le sedute Upper. Per il salto la voce dà il via ai tentativi. Interrompi la serie se la qualità cala. Le scelte di programmazione si ispirano alla [sintesi ACSM sul lavoro contro resistenza](https://pubmed.ncbi.nlm.nih.gov/41843416/) e alla [meta-analisi sulla pliometria nel basket](https://pubmed.ncbi.nlm.nih.gov/33359798/). La combinazione specifica di esercizi e volumi è una scelta progettuale.
 
 Il curl è previsto solo martedì e le spinte per il petto alto solo giovedì. I bicipiti partecipano anche alle tirate. La scheda non costituisce un trattamento della cifosi. Non forzare un carico doloroso. Per le gambe il riferimento è RPE 6–7, senza aumenti di carico automatici.
 
@@ -137,7 +140,7 @@ Il curl è previsto solo martedì e le spinte per il petto alto solo giovedì. I
 | 3 · Intensificazione | 8–8,5 | Fascia bassa di ripetizioni e 15 secondi in più fra le serie per gli esercizi con `main` |
 | 4 · Scarico attivo | 6,5–7 | Una serie in meno per esercizio, minimo due. Ripetizioni intermedie e cardio in Z1–Z2 |
 
-Ad esempio, per lo stacco rumeno di Lower B la scheda passa da **4 × 10–12** nella prima settimana a **4 × 8–10** nella terza. Il recupero fra le serie passa da 135 a 150 secondi. Il carico resta a scelta dell’utente.
+La priorità della seconda settimana aggiunge una sola serie al giorno. I salti hanno prescrizioni dedicate. Il carico resta a scelta dell’utente.
 
 ## Dati e backup
 
@@ -170,7 +173,7 @@ Prima di creare nuovi movimenti, cercare una risorsa esistente con variante, att
 - Manrope e icone Lucide sono incorporati nell’HTML con i testi di licenza.
 
 ### Verifica e installazione
-[Esito della verifica generale del 14 dicembre 2026](docs/verifica.md)
+[Esito della verifica generale di Slancio](docs/verifica.md)
 
 Il [test di regressione](tests/seduta.cjs) richiede Node, `playwright-core` e Chromium. Imposta `CHROMIUM` al percorso del browser e avvia `node tests/seduta.cjs`. Per includere il 3D installa anche `three@0.169.0` e imposta `MUSCLES_GLB` al percorso locale del modello originale. Il test usa un profilo temporaneo, timer accelerati e voce simulata. Verificare separatamente microfono, cuffie e permessi sul telefono.
 
