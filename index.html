@@ -747,12 +747,75 @@ body:has(#builder[open]){overflow:hidden}
 .live.simple #move{margin-top:14px}
 #transport .row #stop{display:grid;place-items:center;width:50px;height:50px;padding:0;border-radius:10px;background:#d73240}
 #stop span{background:white;width:18px;height:18px;border-radius:2px}
-#quick{display:flex;align-items:center;justify-content:space-between;gap:4px;margin-bottom:6px}
-#quick>button{display:grid;place-items:center;background:#28312d;color:var(--lime);font:700 12px system-ui;border:none;border-radius:12px;padding:0 9px;min-height:44px;min-width:44px}
-#quick #tools{margin:0;gap:6px;min-width:0;text-align:center}
-#quick #tools span{font-size:12px}
+#viewChoice[hidden]{display:none}
+#viewChoice{display:grid;grid-template-columns:1fr 1fr;padding:4px;gap:4px;margin-top:12px;border-radius:16px;background:#202627;border:1px solid #353d3c}
+#viewChoice button,#sound{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;background:transparent;color:#c5cecb;border:0;border-radius:12px;font:750 14px Manrope,system-ui;cursor:pointer;transition:background .16s,color .16s}
+#viewChoice svg{width:19px;height:19px;stroke-width:1.9}
+#viewChoice button:hover,#sound:hover{background:#37423b}
+#viewChoice button[aria-pressed=true]{background:var(--lime);color:#18210e}
+#viewChoice button:focus-visible,#sound:focus-visible{outline:2px solid white;outline-offset:2px}
+#viewHint{margin-top:5px;text-align:center;font-size:12px;color:var(--muted)}
+.live #sessionClock{gap:8px;justify-content:flex-start;padding-bottom:7px;margin-bottom:8px}
+#sessionClock span:nth-child(2){margin-left:auto}
+#sound{width:44px;flex:none;border-radius:50%;background:#272e2e;color:var(--lime)}
+#sound[aria-pressed=false]{color:#aab5b3;background:transparent;box-shadow:inset 0 0 0 1px #46504f}
+@media(max-width:425px){#sessionClock b{display:block;margin-left:0}#sessionClock span:nth-child(2){margin:auto}}
+@media(min-width:950px){.home #stageSection{top:var(--timer-h)}}
+@media(max-height:700px){.live #viewChoice{margin-top:5px;padding:2px}.live #viewChoice button{min-height:38px}.live #sessionClock{margin-bottom:4px;padding-bottom:3px}}
+@media(orientation:landscape) and (min-width:650px) and (max-height:510px){
+ .live #timerDock{padding-top:2px}
+ .live #sessionClock{border:0;margin:0;padding:0}
+ .live #sessionClock span{font-size:10px}
+ .live #details,.live #cue{font-size:11px}
+ .live #digits{font-size:11dvh}
+ .live #tools button,.live #tools .adjust{min-height:32px;height:32px}
+ .live #tools{margin:0}
+ .live #transport{padding-block:3px}
+ .live #meter{display:none}
+}
 #cue select{max-width:100%;padding:7px 10px;border:1px solid #546055;border-radius:10px;background:#202923;color:var(--lime);font:inherit}
-@media(max-width:370px){#quick #tools span{display:none}}
+
+/* Stable controls below the stage, with a contextual coaching row. */
+.live #transport{background:#181d1e;border-top:1px solid #343c3b;padding:0 16px calc(14px + env(safe-area-inset-bottom));border-radius:22px 22px 0 0}
+#coachStrip{display:flex;align-items:center;gap:12px;min-height:84px;padding:12px 2px}
+#coachCopy{min-width:0;flex:1}
+#coachTitle{display:block;color:var(--lime);font-size:11px;line-height:1.4;letter-spacing:.075em;text-transform:uppercase}
+#coachStrip #cue{margin:4px 0 0;max-width:none;text-align:left;text-wrap:pretty;line-height:1.34;font-size:14px;color:#e3e9e6}
+#coachStrip #cue:has(select){display:block;overflow:visible}
+#coachStrip select{display:block;width:100%;height:39px;font-weight:650;font-size:13px;border-color:#485351;background:#242c2b;color:var(--ink);text-overflow:ellipsis}
+#coachStrip #tools{margin:0;gap:6px;max-width:39%}
+#coachStrip #tools button{background:#262e2e;border:1px solid #394443;color:#e6eeeb;border-radius:12px;padding:6px 10px;font-size:12px;line-height:1.25;font-weight:700}
+#coachStrip #tools .skipMove{display:flex;align-items:center;gap:7px;max-width:112px;text-align:left}
+.skipMove svg{flex:none;width:17px;height:17px}
+#coachStrip #tools .adjust{font-size:15px;width:46px;height:44px;padding:0;color:var(--lime)}
+#transport .row{display:grid;grid-template-columns:1fr 1.18fr 54px;gap:9px}
+#transport .row button{height:54px;padding:0 5px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:15px;border-radius:15px}
+#transport .row svg{width:19px;height:19px;flex-shrink:0}
+#transport .row #stop{width:54px;height:54px;border-radius:13px}
+#transport .row #pause{background:#303838;color:var(--ink)}
+#transport .row #next,#transport.paused .row #pause{background:var(--lime);color:#15200a}
+#transport.paused .row #next{opacity:.42}
+#transport button:hover{filter:brightness(1.12)}
+@media(max-width:365px),(max-height:700px){
+ .live #transport{padding:0 10px calc(8px + env(safe-area-inset-bottom))}
+ #coachStrip{gap:7px;min-height:64px;padding:7px 0}
+ #coachStrip #cue{font-size:12px;margin-top:1px}
+ #coachStrip #tools button{padding:4px 6px}
+ #transport .row{grid-template-columns:1fr 1.18fr 48px;gap:6px}
+ #transport .row button,#transport .row #stop{height:48px;min-height:48px;font-size:13px;gap:4px}
+ #transport .row #stop{width:48px}
+}
+@media(orientation:landscape) and (max-height:450px){
+ #coachStrip{min-height:45px;padding:3px 0}
+ #coachTitle{display:none}
+ #transport .row button,#transport .row #stop{height:42px;min-height:42px}
+ #coachStrip #tools button{min-height:36px}
+ .live #viewChoice{margin-top:3px}
+ .live #viewHint{display:none}
+}
+.motionSource{margin:8px 0;color:#c5cfca;font-size:13px;line-height:1.55}
+.motionSource summary{padding:9px 0;cursor:pointer;font-weight:650}
+.motionSource a{display:inline-block;color:var(--lime);padding:10px 12px 10px 0}
 </style>
 </head>
 <body>
@@ -1361,24 +1424,37 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       <button id="audioSetup" onclick="appActions.setTab('impostazioni');document.getElementById('voiceCard').scrollIntoView({block:'start'})"></button>
     </div></div>
   <div id="weekstrip"></div>
-  <div id="sessionClock"><span>Tempo attivo <b id="elapsed"></b></span><span>Fine prevista <b id="finishAt"></b></span></div>
-  <div class="topline"><b id="mode"></b><span id="position"></span></div>
-  <div id="clockRow"><strong id="digits"></strong><div id="counter"></div></div>
-  <h1 id="move"></h1>
-  <div id="details"></div>
-  <div id="meter"><div></div></div>
-  <div id="playBar"><button id="launch" onclick="appActions.play()"><svg class="lucide" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><use href="#ic-play"/></svg>Play · Inizia seduta</button></div>
-</header>
-<section id="transport" hidden>
-  <div id="cue"></div>
-  <div id="quick">
+  <div id="sessionClock"><span>Tempo attivo <b id="elapsed"></b></span><span>Fine prevista <b id="finishAt"></b></span>
     <button id="sound" onclick="appActions.sound()" aria-label="Audio">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M3 9h4l5-4v14l-5-4H3z"/><path id="waves" d="M16 8q4 4 0 8m3-11q7 7 0 14"/><path id="mute" d="m16 10 5 5m0-5-5 5"/>
       </svg>
     </button>
+  </div>
+  <div class="topline"><b id="mode"></b><span id="position"></span></div>
+  <div id="clockRow"><strong id="digits"></strong><div id="counter"></div></div>
+  <h1 id="move"></h1>
+  <div id="details"></div>
+  <div id="viewChoice" role="group" aria-label="Vista degli esercizi">
+    <button id="screen" aria-pressed="false" onclick="appActions.screen(true)">
+      <svg class="lucide" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round"><use href="#ic-timer"/></svg>
+      Solo tempi
+    </button>
+    <button id="guided" aria-pressed="true" onclick="appActions.screen(false)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
+        <path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10"/>
+      </svg>
+      Ritmo 3D
+    </button>
+  </div>
+  <div id="viewHint" hidden></div>
+  <div id="meter"><div></div></div>
+  <div id="playBar"><button id="launch" onclick="appActions.play()"><svg class="lucide" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><use href="#ic-play"/></svg>Play · Inizia seduta</button></div>
+</header>
+<section id="transport" hidden>
+  <div id="coachStrip">
+    <div id="coachCopy"><strong id="coachTitle"></strong><div id="cue"></div></div>
     <div id="tools"></div>
-    <button id="screen" onclick="appActions.screen()"></button>
   </div>
   <div class="row"><button id="pause" onclick="appActions.pause60()">Pausa</button>
   <button id="next" onclick="appActions.skip()">Salta</button>
@@ -1418,6 +1494,21 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
       <div class="viewport-box" id="viewportBox">
         <canvas id="webglCanvas"></canvas>
+        <svg id="trajectory" visibility="hidden" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <defs>
+            <linearGradient id="tailFade" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#b9f572" stop-opacity=".08"/>
+              <stop offset=".65" stop-color="#d4fc80" stop-opacity=".88"/>
+              <stop offset="1" stop-color="#f2ffd7"/>
+            </linearGradient>
+          </defs>
+          <path id="trailShadow" stroke="#0a1613" stroke-opacity=".58" stroke-width="6"/>
+          <path id="trail" stroke="url(#tailFade)" stroke-width="3.3"/>
+          <g id="tip">
+            <path d="M-13 -6L0 0 -13 6" stroke="#0e1e16" stroke-width="7"/>
+            <path d="M-13 -6L0 0 -13 6" stroke="#deff8b" stroke-width="4"/>
+          </g>
+        </svg>
 
         <!-- Tab 3: FreeExerciseDB Photo Stage -->
         <div class="photo-stage" id="photoStage">
@@ -1710,6 +1801,84 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       ],cardio:null}
     ];
 
+    // K = kinematics/mechanics, P = exercise protocol, A = related movement.
+    // These are references for the exercise, not measurements of this avatar.
+    const motionRefs={
+      m80:["K","Contromovimento con slancio delle braccia. La freccia segue il bacino, non il centro di massa.",18674837],
+      m81:["K","Salto senza slancio. Il confronto riguarda il contributo delle braccia.",15487286],
+      m32:["P","Goblet squat con carico davanti al tronco. Lo studio misura forze e attività muscolare.",34341315],
+      m72:["K","Squat a corpo libero. Lo studio esamina la posizione delle braccia e la cinematica degli arti inferiori.",22158095],
+      m67:["K","Pressa con appoggio dei piedi. La geometria della slitta dipende dalla macchina.",11528346],
+      m4:["K","Estensione dell’anca con appoggio dorsale e bilanciere. La freccia segue il bacino.",33780488],
+      m55:["P","Ponte da terra con bilanciere, confrontato con hip thrust tramite elettromiografia.",35586943],
+      m69:["P","Sollevamento dei talloni in piedi. L’attrezzo e il carico sono illustrativi.",38156065],
+      m106:["P","Flessione plantare a ginocchio esteso. Il protocollo studiato usa un carico.",38156065],
+      m82:["P","Rotolamento in avanti con ruota da appoggio sulle ginocchia. Lo studio misura l’attività muscolare.",16649890],
+      m83:["A","Stesso gesto con ruota, con escursione ridotta per la dimostrazione.",16649890],
+      m23:["A","Trazione a mani fisse. Lo studio analizza la scapola nelle trazioni senza assistenza.",26383875],
+      m22:["P","Tirata verticale davanti al busto con impugnature parallele. Il confronto tra prese riguarda l’attività muscolare.",40981044,24245055],
+      m10:["A","Remata con torace sostenuto. L’inclinazione di 40° è quella del modello, non una soglia sperimentale.",23900903,41964926],
+      m11:["K","Remata seduta al cavo. La mano si avvicina al tronco con presa stretta e gomiti bassi.",18076253,43081124],
+      m43:["K","Remata seduta con mani distanti e gomiti più aperti. Il confronto tra prese è elettromiografico.",18076253,43081124],
+      m84:["P","Alzata laterale fino alla linea delle spalle. La puleggia è all’altezza iniziale della mano. Il modello mostra due lati insieme.",40692697],
+      m19:["P","Abduzione della spalla con manubrio. Il confronto sperimentale include anche il cavo.",40692697],
+      m21:["A","Alzata con manubri. L’esecuzione da seduti è un adattamento del modello.",40692697],
+      m16:["P","Apertura orizzontale alla macchina. Lo studio confronta le impugnature, senza vincolare il modello di macchina.",23302754],
+      m18:["A","Apertura posteriore con partenza alta e mani che si separano. I riferimenti riguardano aperture a macchina e con manubri, non l’incrocio dei cavi.",23302754,41964926],
+      m50:["K","Apertura delle braccia a busto flesso con manubri. Il riferimento analizza la cinematica del gesto.",41964926],
+      m85:["K","Tirata verso il viso in piedi con mani che si separano. La curva è calcolata sul modello, non importata dallo studio.",41964926],
+      m86:["A","Tirata al viso con elastico. La resistenza varia con l’allungamento e non è simulata.",41964926],
+      m52:["P","Flessione del gomito con avambraccio in presa neutra. Lo studio confronta tre prese.",36976950],
+      m0:["A","Cerniera d’anca nello stacco rumeno. Il modello sostituisce il bilanciere con manubri.",30662500],
+      m1:["K","Stacco rumeno con bilanciere. Il confronto riguarda le forze e i momenti articolari.",30662500],
+      m58:["A","Passo indietro e ritorno in appoggio. I manubri sono una variante di carico.",26418958],
+      m107:["K","Affondo inverso con il piede anteriore fermo. Lo studio comprende analisi tridimensionale.",26418958],
+      m71:["P","Flessione del ginocchio da seduti con anca flessa. Confronto con la posizione prona.",33009197],
+      m37:["P","Flessione del ginocchio in posizione prona. Confronto con la posizione seduta.",33009197],
+      m87:["P","Estensioni su panca romana. Gli studi esaminano stabilizzazione del bacino e inclinazione variabile. I 45° descrivono l’attrezzo.",19229445,12195070],
+      m88:["P","Sollevamento del tallone con ginocchio flesso da seduti.",38156065],
+      m29:["K","Cammino con carico da un lato. La traccia mostra il passo, non la forza sul tronco.",34051700,38665162],
+      m68:["P","Spinta sopra la testa con manubri. Lo studio confronta attrezzi e attivazione muscolare.",29997723],
+      m100:["A","Abduzione della spalla. La macchina è illustrativa, il riferimento riguarda carichi esterni durante l’elevazione.",38501436],
+      m46:["P","Spinta su panca a 30°. Lo studio confronta cinque inclinazioni, senza determinare la traiettoria individuale dei manubri.",33049982],
+      m89:["K","Rotazione esterna contro resistenza con gomito vicino al fianco. La vista bilaterale è una semplificazione.",4059885,30534381],
+      m28:["P","Cammino con pesi su entrambi i lati. Il modello mostra il ciclo del passo sul posto.",38665162,31820223],
+      m90:["P","Estensione del gomito con braccio vicino al busto. La separazione dei capi della corda è illustrativa.",35819335,26694502],
+      m91:["K","Rincorsa e stacco bipodalico. Il modello abbrevia la rincorsa.",30429900],
+      m102:["K","Rincorsa e stacco monopodalico. La traccia segue il bacino durante il salto.",30429900],
+      m92:["K","Saltelli ripetuti. Lo studio esamina la meccanica articolare a diverse frequenze, non prescrive il ritmo della scheda.",33975280],
+      m93:["A","Salita sul rialzo. La velocità rapida e l’altezza del modello sono illustrative.",20178285],
+      m103:["K","Salita su un singolo gradino. La cinematica dipende anche dall’altezza del rialzo.",16146326],
+      m94:["A","Squat con carico frontale. La velocità di risalita è una scelta della scheda.",34341315],
+      m101:["A","Squat a corpo libero. I riferimenti non definiscono la velocità di risalita della scheda.",22158095,32874102],
+      m95:["K","Stacco su una gamba. Il riferimento esamina forze muscolari e comportamento dei fascicoli.",35307884],
+      m96:["A","Stacco rumeno con appoggio sfalsato. Il riferimento riguarda il gesto bilaterale, non la ripartizione del peso.",30662500],
+      m104:["K","Tirata verticale anteriore con presa prona. Le fonti distinguono cinematica del gesto e attività con prese diverse.",24245055,20543740],
+      m105:["A","Remata alta con torace sostenuto. Il modello combina appoggio e gomiti più aperti rispetto alla remata stretta.",23900903,32940548],
+      m97:["P","Estensione della spalla al cavo alto con gomito quasi esteso. Il riferimento confronta pulldown a braccia tese e pullover.", "10.3390/app122111138"],
+      m99:["A","Apertura posteriore con torace sostenuto. L’appoggio su panca è una variante del gesto a busto flesso.",41964926],
+      m98:["P","Elevazione delle braccia a Y. Lo studio analizza i segnali di movimento scapolare, senza fissare l’angolo della panca.",37458020]
+    };
+    function sourceNote(variant){
+      const [type,note,...ids]=motionRefs[variant.id];
+      const label={K:"Biomeccanica",P:"Protocollo di esercizio",A:"Movimento affine"}[type];
+      return `<details class="motionSource"><summary>Postura e traiettoria · Fonti</summary>
+        <p><b>${label}.</b> ${note}</p>
+        <p>La freccia segue il modello 3D. Gli studi non certificano la singola animazione.</p>
+        ${ids.map(id=>`<a target="_blank" rel="noopener noreferrer" href="${typeof id==="number"?"https://pubmed.ncbi.nlm.nih.gov/"+id+"/":"https://doi.org/"+id}">${typeof id==="number"?"PubMed":"DOI"} ${id} ↗</a>`).join(" ")}</details>`;
+    }
+    function movementTiming({name="",anim="",cue=""},period){
+        const lowerFirst=["rdl","squat","lunge","pressa"].includes(anim)&&!name.includes("Step-Up")||
+          /Nordic|Push-Up|Estensioni/.test(name);
+        const hold=Number(cue.match(/(\d+(?:,\d+)?)s\b/)?.[1]?.replace(",",".")||0);
+        const peak=name.includes("Isometrico")?.62:hold?Math.min(.46,hold/period):.08;
+        const slow=/3 secondi/.test(cue);
+        const eccentric=slow?Math.min(.62,3/period):(1-peak)*.56;
+        const first=lowerFirst?eccentric:1-peak-eccentric;
+        const turn=name.includes("dinamico")?.58:name.includes("Step-Up rapido")?.39:
+          /Superserie|\+ Rear Delt/.test(name)?.5:first+peak;
+        return {lowerFirst,peak,first,turn};
+    }
     function machineCardio(day,easy=false){
       const bike=day%2===1||day===4,step=day===2;
       const mode=bike?"Cyclette":step?"Stepper":"Tapis roulant";
@@ -2161,6 +2330,17 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           column.add(rail,base,wheel);cableCol.add(column);
           return {sign,column,wheel,line:rod(.007,cord),handle:rod(.018,padMat)};
         });
+        const support=new THREE.Group();
+        const kneePad=new THREE.Mesh(new THREE.BoxGeometry(.4,.075,.22),padMat);
+        const carriage=new THREE.Mesh(new THREE.BoxGeometry(.075,.08,.51),accentMat);
+        carriage.position.set(0,-.076,.22);
+        support.add(kneePad,carriage);
+        const tower=new THREE.Mesh(new THREE.BoxGeometry(.09,1.97,.1),darkMetal);
+        tower.position.set(0,.985,.5);
+        const bracket=new THREE.Mesh(new THREE.BoxGeometry(.07,.07,.49),darkMetal);
+        bracket.position.set(0,1.88,.27);
+        this.assist=new THREE.Group();
+        this.assist.add(support,tower,bracket);this.propsGroup.add(this.assist);
         this.cables={stations,boom:rod(.045,darkMetal),main:rod(.007,cord),bar:rod(.016,darkMetal)};
         this.propsGroup.add(cableCol);
 
@@ -2250,7 +2430,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         r.incBench.visible=/Appoggio|Y-Raise|Spinte Manubri|T-Bar|90° su Panca/.test(name);
         r.roman.visible=p==="roman_chair" && !/Bird|Superman/.test(name);
         r.cableCol.visible=(p==="cable"||p==="bandface") && !/Band|Trazioni/.test(name);
-        r.bb.visible ||= name.includes("Trazioni");
+        this.assist.visible=name.includes("Trazioni");
+        r.bb.visible ||= this.assist.visible;
         r.wheel.visible=anim==="roll";
         r.bb.children[1].visible=r.bb.children[2].visible=anim!=="roll"&&!name.includes("Trazioni")&&!this.tLever.visible;
         r.bb.children[0].scale.y=anim==="roll"?.19:this.tLever.visible?.43:name.includes("Trazioni")? .68:1;
@@ -2280,13 +2461,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           this.jumpTime=t;
           return {v:t,cyc,label:t<.38?"PREPARA":t<.64?"STACCO":t<.83?"ATTERRA":"RECUPERA"};
         }
-        const lowerFirst=["rdl","squat","lunge","pressa"].includes(anim)&&!name.includes("Step-Up")||
-          /Nordic|Push-Up|Estensioni/.test(name);
-        const hold=Number(cue.match(/(\d+(?:,\d+)?)s\b/)?.[1]?.replace(",",".")||0);
-        const peak=name.includes("Isometrico")?.62:hold?Math.min(.46,hold/period):.08;
-        const slow=/3 secondi/.test(cue);
-        const eccentric=slow?Math.min(.62,3/period):(1-peak)*.56;
-        const first=lowerFirst?eccentric:1-peak-eccentric;
+        const {lowerFirst,peak,first}=movementTiming(this.curVariant,period);
         const smooth=t=>.5-.5*Math.cos(Math.PI*t);
         const going=cyc<first,stopped=!going && cyc<first+peak;
         let v=going?smooth(cyc/first):stopped?1:smooth((1-cyc)/(1-first-peak));
@@ -2577,7 +2752,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
               const arc=.14+v*1.38;
               arm(s,k*.499*Math.sin(arc),-.531*Math.cos(arc),.182*Math.sin(.14)*(1-v),vec(k,.18,-1));
             }
-            else if(seated)arm(s,(name.includes("Ampia")? .15:.04)*k,-.1-.17*v,.49-.36*v,vec(k*.32,-1,-1));
+            else if(seated){
+              const wide=name.includes("Ampia");
+              arm(s,(wide?.16:-.085)*k,wide?-.075-.06*v:-.14-.11*v,.49-.29*v,
+                wide?vec(k,-.36,-1):vec(.05*k,-1,-1));
+            }
+            else if(this.curVariant.id==="m105")arm(s,k*(.09+.18*v),-.524+.278*v,.015-.104*v,vec(k,0,-.55));
             else arm(s,k*(name.includes("T-Bar")?.086:.07+.045*v),-.529+.225*v,.012-.204*v,vec(.28*k,0,-1));
           });
         }else if(anim==="rear_delt" || anim==="face_pull"){
@@ -2586,16 +2766,20 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           both((s,k)=>{
             if(name.includes("Face Pull"))arm(s,k*(-.122+.215*v),.03+.124*v,.51-.38*v,vec(k,0,-.2));
             else if(name.includes("Extrarotazioni")){
-              const a=(-50+110*v)*rad;
+              const a=(-28+83*v)*rad;
               aimAt(s+"Arm",s+"ForeArm",vec(.085*k,-1,0));
               aimAt(s+"ForeArm",s+"Hand",vec(k*Math.sin(a),0,Math.cos(a)));
+            }
+            else if(name.includes("Incrociati")){
+              const arc=-.18+v*1.46;
+              arm(s,k*.51*Math.sin(arc),.14-.22*v,.51*Math.cos(arc),vec(k,-1,-.28));
             }
             else arm(s,k*.528*Math.sin(.11+v*1.52),0,.528*Math.cos(.11+v*1.52),vec(0,-1,-.28));
           });
         }else if(anim==="lateral_raise"){
           if(name.includes("Seduto")||this.curVariant.prop==="latmachine"){hip(.58,0);legs(.07,.39)}
           else{hip(standing,0);legs()}
-          const a=.14+v*1.37;
+          const a=.14+v*(this.curVariant.prop==="cable"?Math.PI/2-.14:1.37);
           both((s,k)=>arm(s,k*.499*Math.sin(a),-.531*Math.cos(a),.182*Math.sin(a),vec(k,.18,-1)));
         }else if(anim==="lat_pull"){
           if(name.includes("Trazioni")){
@@ -2610,15 +2794,22 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           if(pullover){hip(standing,-.04,15);legs()}
           else{hip(.57,0,-9);legs(.07,.42)}
           both((s,k)=>{
-            if(pullover)arm(s,.01*k,.53*Math.cos(.98+1.79*v),.53*Math.sin(.98+1.79*v));
-            else arm(s,k*.12,.496-.534*v,.139,vec(k,-1,-1));
+            if(pullover)arm(s,.01*k,.538*Math.cos(.74+2.23*v),.538*Math.sin(.74+2.23*v));
+            else{
+              const neutral=name.includes("Neutra");
+              arm(s,k*(neutral?.018:.175),.456-.488*v,.21+.026*Math.sin(Math.PI*v),
+                neutral?vec(.26*k,-1,-1):vec(k,-1,-.72));
+            }
           });
         }else if(anim==="push_minor"){
           if(/Curl|Pushdown/.test(name)){
             hip(standing,0);legs();
             const down=name.includes("Pushdown")|| (name.includes("Superserie")&&this.subPhase===1);
             const angle=down?11+98*(1-v)*(name.includes("Superserie")?this.transition:1):11+119*v;
-            both((s,k)=>elbowArc(s,k,angle));
+            both((s,k)=>{
+              elbowArc(s,k,angle);
+              if(down)aimAt(s+"ForeArm",s+"Hand",vec(k*(-.38+.58*v),-Math.cos(angle*rad),Math.sin(angle*rad)));
+            });
           }else if(name.includes("Push-Up")){
             hip(0,0,69.9+11.1*v);
             both(s=>rot(s+"Foot",3.1-11.1*v));
@@ -2658,7 +2849,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         // cannot describe the movement. Follow the moving segment instead.
         if(/Bird-Dog/.test(name))return p.active && p.phase==="WORK" && !p.side
           ? this.bones.mixamorigRightHand : this.bones.mixamorigLeftHand;
-        if(anim==="calfseat")return this.bones.mixamorigLeftFoot;
+        if(this.propRefs.cableCol?.visible)return this.bones.mixamorigLeftHand;
+        if(anim==="calfseat"||anim==="calf")return this.bones.mixamorigLeftFoot;
         if(anim==="back_ext" || /Nordic|Push-Up|Trazioni|Good Morning/.test(name))
           return this.bones.mixamorigNeck;
         if(["jump","approach","pogo","squat","lunge","hip_thrust"].includes(anim))return this.bones.mixamorigHips;
@@ -2666,6 +2858,38 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         if(anim==="seatedcurl"||anim==="leg_curl" || (anim==="carry" && !name.includes("Scrollate")))
           return this.bones.mixamorigRightFoot;
         return this.bones.mixamorigRightHand;
+      },
+
+      // Project the actual joint samples after camera updates. The head follows
+      // the most recent tangent and the tail stops at direction reversals.
+      drawTrace(){
+        const svg=el("trajectory"),pts=this.pathPoints;
+        svg.setAttribute("visibility","hidden");
+        if(this.vizTab!=="anim"||this.mocapOverrideGroup||!pts||pts.length<2)return;
+        const w=this.renderer.domElement.clientWidth,h=this.renderer.domElement.clientHeight;
+        let length=0,previous,axis;
+        const path=[];
+        for(let i=pts.length-1;i>=0&&length<116;i--){
+          const q=pts[i].clone().project(this.camera);
+          const xy=new THREE.Vector2((1+q.x)*w/2,(1-q.y)*h/2);
+          if(previous){
+            const d=previous.clone().sub(xy);
+            if(d.length()<1)continue;
+            if(axis&&d.dot(axis)<0)break;
+            length+=d.length();
+            axis=d.normalize();
+          }
+          path.push(xy);previous=xy;
+        }
+        if(length<2)return;
+        const end=path[0],start=path.at(-1);
+        const dir=end.clone().sub(path.find(pt=>pt.distanceTo(end)>8)||start);
+        const d="M"+path.map(pt=>pt.x.toFixed(1)+","+pt.y.toFixed(1)).join(" L");
+        for(const id of ["trail","trailShadow"])el(id).setAttribute("d",d);
+        const fade=el("tailFade");
+        for(const [key,value] of Object.entries({x1:start.x,y1:start.y,x2:end.x,y2:end.y}))fade.setAttribute(key,value);
+        el("tip").setAttribute("transform",`translate(${end.x} ${end.y}) rotate(${dir.angle()*180/Math.PI}) scale(${Math.min(1,.58+length/44)})`);
+        svg.setAttribute("visibility","visible");
       },
 
       animateRig(dt) {
@@ -2696,25 +2920,14 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         if (lh && rh && this.propRefs.dbL) {
           lh.getWorldPosition(_vA);
           rh.getWorldPosition(_vB);
-          if(!this.pathLine){
-            this.pathLine=new THREE.Line(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:0xcaf582,transparent:true,opacity:.85}));
-            this.pathLine.frustumCulled=false;
-            this.scene.add(this.pathLine);
-          }
-          this.pathLine.visible=anim!=="cardio" && !this.mocapOverrideGroup;
-          if(this.pathLine.visible && this.animPlaying){
-            if(this.pathCycle>cyc || this.pathCycle===undefined)this.pathPoints=[];
+          if(this.animPlaying){
+            if(this.pathCycle>cyc||!this.pathPoints)this.pathPoints=[];
             this.pathCycle=cyc;
             const pos=this.traceJoint().getWorldPosition(new THREE.Vector3());
-            this.pathPoints??=[];
-            if(!this.pathPoints.length||pos.distanceTo(this.pathPoints.at(-1))>.014){
-              this.pathPoints.push(pos);
-              if(this.pathPoints.length>120)this.pathPoints.shift();
-              const geo=this.pathLine.geometry;
-              if(!geo.attributes.position)geo.setAttribute("position",new THREE.BufferAttribute(new Float32Array(360),3));
-              this.pathPoints.forEach((v,i)=>geo.attributes.position.setXYZ(i,v.x,v.y,v.z));
-              geo.attributes.position.needsUpdate=true;
-              geo.setDrawRange(0,this.pathPoints.length);
+            const pts=this.pathPoints;
+            if(!pts.length||pos.distanceTo(pts.at(-1))>.003){
+              pts.push(pos);
+              if(pts.length>100)pts.shift();
             }
           }
           if(this.propRefs.legPad.visible){
@@ -2753,6 +2966,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             refs.goblet.position.lerpVectors(_vA,_vB,.5);
             refs.goblet.position.y-=.11;
           }
+          if(this.assist.visible){
+            const knee=this.bones.mixamorigLeftLeg.getWorldPosition(new THREE.Vector3());
+            this.assist.children[0].position.set(0,knee.y-.099,knee.z-.045);
+          }
           if (this.propRefs.bb.visible) {
             this.propRefs.bb.position.copy(_vA).lerp(_vB,.5);
           }
@@ -2778,11 +2995,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           }
           if (this.propRefs.cableCol.visible) {
             const {name,prop}=this.curVariant;
-            const dual=/Incrociati|Laterali|Extrarotazioni/.test(name);
+            const lateral=name.includes("Laterali"),rotation=name.includes("Extrarotazioni");
+            const dual=lateral||rotation||name.includes("Incrociati");
             const straight=/Lat Machine|Pullover|Presa Ampia/.test(name);
             const lat=name.includes("Lat Machine");
             const y=lat?2.16:/Incrociati|Pushdown|Pullover/.test(name)?2.04:
-              /Laterali/.test(name)?.1:/Pulley/.test(name)?.48:/Extrarotazioni/.test(name)?1.06:1.55;
+              lateral?.88:/Pulley/.test(name)?.68:rotation?1.14:1.55;
             const {main,bar,stations,boom}=this.cables;
             const up=new THREE.Vector3(0,1,0);
             const span=(mesh,a,b)=>{
@@ -2790,9 +3008,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
               mesh.scale.y=a.distanceTo(b);
               mesh.quaternion.setFromUnitVectors(up,b.clone().sub(a).normalize());
             };
-            const origin=new THREE.Vector3(0,y,lat?.28:1.15);
+            const origin=new THREE.Vector3(0,y,lat?.16:lateral?.39:rotation?.34:name.includes("Pushdown")?.6:1.15);
             const mid=_vA.clone().lerp(_vB,.5);
-            const joint=straight?mid:mid.clone().lerp(origin,.32);
+            // Keep both rope branches at a fixed length as the hands separate.
+            const branch=name.includes("Face Pull")?.36:.315;
+            const distance=Math.sqrt(Math.max(0,branch**2-_vA.distanceToSquared(_vB)/4));
+            const joint=straight?mid:mid.clone().addScaledVector(origin.clone().sub(mid).normalize(),distance);
             boom.visible=lat;
             if(lat)span(boom,origin,new THREE.Vector3(0,y,.93));
             main.visible=!dual;bar.visible=straight;
@@ -2802,8 +3023,14 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
               const hand=sign===1?_vA:_vB;
               column.visible=prop==="cable"&&(dual||sign===1);
               column.position.set(dual?-.96*sign:0,0,lat?.83:origin.z);
-              wheel.position.z=origin.z-column.position.z;
-              wheel.position.y=y;
+              if(dual)column.position.z+=sign*.028;
+              wheel.position.z=lat?origin.z-column.position.z:0;
+              wheel.position.y=y+(dual?sign*.012:0);
+              // The two swivel pulleys face the loaded cable rather than the camera.
+              if(dual){
+                const towards=hand.clone().sub(column.position);
+                wheel.quaternion.setFromUnitVectors(up,new THREE.Vector3(-towards.z,0,towards.x).normalize());
+              }else wheel.rotation.set(0,0,Math.PI/2);
               line.visible=!straight;
               if(line.visible)span(line,dual?wheel.position.clone().add(column.position):joint,hand);
               const neutral=/Presa Neutra|Cavo Basso/.test(name);
@@ -2868,7 +3095,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       },
 
       clearMocapOverride() {
-        if(this.pathLine)this.pathLine.visible=false;
+        el("trajectory").setAttribute("visibility","hidden");
         if (this.mocapOverrideGroup) { this.scene.remove(this.mocapOverrideGroup); this.mocapOverrideGroup = null; }
         this.mocapMixer = null;
         if (this.rig) this.rig.visible = (this.vizTab === "anim");
@@ -2975,7 +3202,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         this.vizTab = tab;
         if(tab==="anim" && this.curVariant){this.resetCamera=true;this.setExerciseContext(this.curEx,this.curVariant)}
         if(tab==="atlas"){this.controls.target.set(0,.91,0);this.camera.position.set(.35,1.08,/rdl|hip_thrust|row|carry|rear_delt|leg_curl|lat_pull|face_pull|back_ext/.test(this.curVariant?.anim)?-2.59:2.59);this.controls.update()}
-        if(this.pathLine)this.pathLine.visible=false;
+        el("trajectory").setAttribute("visibility","hidden");
         ["anim", "atlas", "photo"].forEach(k => document.getElementById(`vtab-${k}`)?.classList.toggle("active", k === tab));
         document.getElementById("photoStage").classList.toggle("show", tab === "photo");
         document.getElementById("atlasStaticNote").classList.toggle("show", tab === "atlas");
@@ -3023,9 +3250,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           if(/Step-Up|Trazioni|Salto|Pogo/.test(variant.name)){
             this.controls.target.y=1.16;this.camera.position.set(2.96,1.41,1.52);
           }
-          if(variant.prop==="cable"&&!variant.name.includes("Trazioni")){
+          if(["bandface","cable"].includes(variant.prop)&&!variant.name.includes("Trazioni")){
             this.controls.target.set(0,1.04,.28);
             this.camera.position.set(2.84,1.56,-2.36);
+            if(/Laterali|Incrociati|Extrarotazioni/.test(variant.name)){
+              this.controls.target.z=.12;this.camera.position.set(.88,1.64,-3.52);
+            }
+            if(/Face Pull|Pullover|Pushdown|Pulley/.test(variant.name))this.camera.position.set(3.12,1.55,-1.23);
           }
           this.controls.update();
         }
@@ -3042,7 +3273,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         this.curEx=target?{...ex,musclesP:target[0],musclesS:target[1]}:ex;
         this.curVariant = variant;
         this.soloMuscle = null;
-        this.animTime = 0; this.pathPoints=[]; if(this.pathLine){this.pathLine.visible=false;this.pathLine.geometry.setDrawRange(0,0)}
+        this.animTime = 0; this.pathPoints=[]; el("trajectory").setAttribute("visibility","hidden");
         document.getElementById("hudVizTitle").textContent = titleOverride || variant?.name || ex?.target || "TygerGym";
         this.applyAtlasHighlights();
         this.updatePropsVisibility();
@@ -3121,6 +3352,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           }
           this.controls.update();
           this.renderer.render(this.scene, this.camera);
+          this.drawTrace();
         } else if (this.vizTab === "atlas") {
           this.controls.update();
           this.renderer.render(this.scene, this.camera);
@@ -3357,6 +3589,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       if(restored.personal!==null&&!validPlan(restored.personal))throw Error("Scheda personale non valida");
       if(!validateDoses(restored.doses,restored.personal,record))throw Error("Parametri settimanali non validi");
       restored.custom=!!restored.personal&&data.custom===true;
+      restored.simple=data.simple===true;
       restored.freePace=data.freePace===true;
       restored.upperFirst=data.upperFirst===true;
       if(!integer(restored.previewExIdx,0,catalog.size-1))restored.previewExIdx=0;
@@ -3497,21 +3730,93 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       const unit=hold?(max===1?" secondo":" secondi"):(max===1?" ripetizione":" ripetizioni");
       return {min,max,hold,sides,label:amount+unit+(sides?" per lato":"")};
     }
-    let audioContext, spoken=0, wake;
-    function silent() {
+    // The local Italian clips work even when the OS has no Italian speech engine.
+    let audioContext,spoken=0,wake,clips,voiceWarning=false,loadingVoice=true;
+    const sources=new Set(),buffers=new Map();
+    const voiceReady=fetch("./coach-it-v17.json").then(r=>r.ok?r.json():null)
+      .then(data=>clips=data).catch(()=>null).finally(()=>{loadingVoice=false});
+    function unlockAudio(){
+      try{
+        const Audio=window.AudioContext||window.webkitAudioContext;
+        audioContext??=new Audio();
+        if(audioContext.state!=="running")audioContext.resume().catch(()=>{});
+      }catch{}
+    }
+    // Mobile browsers often suspend audio after a reload or an interruption.
+    function resumeAudio(){
+      if(p.active&&!p.muted&&audioContext?.state!=="running")unlockAudio();
+    }
+    document.addEventListener("pointerdown",resumeAudio,{passive:true});
+    document.addEventListener("visibilitychange",()=>{if(!document.hidden)resumeAudio()});
+    function silent(){
       spoken++;
       stopListening();
+      for(const src of sources){src.onended=null;src.stop()}
+      sources.clear();
       window.speechSynthesis?.cancel();
     }
-    function speakIT(text,after) {
+    function clipKeys(text){
+      const words=text.toLowerCase().replace(/(\d)[.,](\d)(?=\s+chili)/g,"$1 virgola $2").match(/[a-zàèéìòù0-9]+/g)||[];
+      const keys=[];
+      for(let i=0;i<words.length;){
+        let j=words.length;
+        while(j>i&&!Object.hasOwn(clips,words.slice(i,j).join(" ")))j--;
+        if(j===i)return null;
+        keys.push(words.slice(i,j).join(" "));
+        i=j;
+      }
+      return keys;
+    }
+    function decodeClip(key){
+      if(!buffers.has(key)){
+        if(buffers.size>=48)buffers.delete(buffers.keys().next().value);
+        const bytes=Uint8Array.from(atob(clips[key]),c=>c.charCodeAt(0));
+        buffers.set(key,audioContext.decodeAudioData(bytes.buffer));
+      }
+      return buffers.get(key);
+    }
+    function speakIT(text,after,deadline){
       silent();
-      if((p.active&&p.muted)||!state.voice || !window.speechSynthesis) return;
+      if((p.active&&p.muted)||!state.voice)return;
       const token=spoken;
-      const u=new SpeechSynthesisUtterance(text.replaceAll("°"," gradi"));
-      u.lang="it-IT"; u.rate=1.08;
-      u.onend=()=>{if(token===spoken) after?.()};
-      u.onerror=()=>{if(token===spoken && entry) status("Voce indisponibile. Inserisci i dati a mano.")};
-      speechSynthesis.speak(u);
+      const message=text.replaceAll("°"," gradi");
+      const done=()=>{if(token===spoken)after?.()};
+      function unavailable(){
+        if(token!==spoken)return;
+        if(!voiceWarning){voiceWarning=true;toast("Voce non disponibile. Tocca l’altoparlante per riattivarla.")}
+        if(entry)status("Voce indisponibile. Inserisci i dati a mano.");
+      }
+      function systemVoice(){
+        if(token!==spoken)return;
+        if(!window.speechSynthesis||!window.SpeechSynthesisUtterance)return unavailable();
+        const u=new SpeechSynthesisUtterance(message);
+        u.lang="it-IT";u.rate=1.12;u.volume=1;
+        const it=speechSynthesis.getVoices?.().find(v=>/^it[-_]/i.test(v.lang));
+        if(it)u.voice=it;
+        u.onend=done;u.onerror=unavailable;
+        speechSynthesis.resume?.();speechSynthesis.speak(u);
+      }
+      async function play(){
+        if(!clips)await voiceReady;
+        if(token!==spoken)return;
+        const keys=clips&&clipKeys(message);
+        if(!keys?.length||audioContext.state!=="running")return systemVoice();
+        const parts=await Promise.all(keys.map(decodeClip));
+        if(token!==spoken)return;
+        const duration=parts.reduce((s,b)=>s+b.duration,0);
+        const rate=Math.min(1.35,Math.max(1.04,duration/(deadline||Infinity)));
+        let start=audioContext.currentTime+.012;
+        parts.forEach((buffer,i)=>{
+          const src=audioContext.createBufferSource();
+          src.buffer=buffer;src.playbackRate.value=rate;
+          src.connect(audioContext.destination);sources.add(src);
+          src.onended=()=>{sources.delete(src);if(i===parts.length-1)done()};
+          src.start(start);start+=buffer.duration/rate;
+        });
+      }
+      unlockAudio();
+      if(!audioContext||(!clips&&!loadingVoice))systemVoice();
+      else play().catch(systemVoice);
     }
     async function stayAwake(){
       if(!p.active || p.phase==="DONE" || document.hidden || wake) return;
@@ -3591,9 +3896,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     }
     function startWorkout(day,week,cardioOnly=false){
       if(p.active || scheduledDay(day).isRest) return;
+      unlockAudio();
       if(window.Notification?.permission==="default"&&navigator.serviceWorker)
         Notification.requestPermission().then(syncNotice).catch(()=>{});
-      Object.assign(p,{active:true,muted:false,dayObj:scheduledDay(day),week,exIdx:0,setIdx:0,side:0,results:[],totalElapsed:0,
+      Object.assign(p,{active:true,simple:!!state.simple,muted:false,dayObj:scheduledDay(day),week,exIdx:0,setIdx:0,side:0,results:[],totalElapsed:0,
         inManualPause:false,cIdx:0,setsDone:0,prev:performance.now(),time:0});
       p.cardio=cardioPlan(p.dayObj,week);
       p.cIntervals=p.cardio.intervals;
@@ -3608,9 +3914,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       p.ticker=setInterval(tickPlayer,100);
     }
     function phase(name,duration,voice){
-      if(name==="WORK" && !state.voice) beep(920,.12);
-      p.phase=name;p.duration=duration;p.time=0;p.last=-1;p.lastPaint=-1;p.warned=false;p.prev=performance.now();
-      if(voice) speakIT(voice);
+      if(name==="WORK" && (!state.voice||p.muted)) beep(920,.12);
+      p.phase=name;p.turn=0;p.duration=duration;p.time=0;p.last=-1;p.lastPaint=-1;p.warned=false;p.prev=performance.now();
+      if(voice) speakIT(voice,null,name==="READY"?8.8:name==="SIDE"?2.9:undefined);
       render();
     }
     function moveName(v){
@@ -3620,34 +3926,33 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       closeEntry();
       const s=spec(), r=prescription();
       p.side=0;
-      phase("READY",12,`Prepara ${moveName(s.variant)}. ${s.sets} serie, ${r.label}.`+(current().mode==="plyo"?" Fermati se senti dolore o perdi controllo.":""));
+      const pace=r.hold||state.freePace||sPogo()?"":` ${tempo(current())} secondi per ripetizione.`;
+      phase("READY",12,`Prepara ${moveName(s.variant)}. ${s.sets} serie, ${r.label}.${pace} ${s.variant.cue}`);
     }
     const sPogo=()=>current()?.id==="ul5_pogo";
     // The nominal duration estimates the finish time. Only the user's
     // confirmation ends a free-paced side or set, even after that estimate.
     const manualWork=()=>state.freePace&&p.phase==="WORK"&&!prescription().hold;
-    function work(){
+    function work(prefix=""){
       closeEntry();
       const r=prescription();
       p.period=tempo(current());
       if(state.freePace&&!r.hold){
         const side=r.sides?(p.side?"Sinistra. ":"Destra. "):"";
         const action=r.sides&&!p.side?"Cambia lato":"Fine serie";
-        phase("WORK",r.max*p.period,side+r.label+". Al termine premi "+action+".");
-        return;
-      }
-      if(p.simple){
-        const seconds=r.hold?r.max:r.max*p.period;
-        phase("WORK",seconds,(r.sides?(p.side?"Sinistra. ":"Destra. "):"Via. ")+seconds+" secondi");
+        phase("WORK",r.max*p.period,prefix+"Via. "+side+r.label+". Al termine premi "+action+".");
         return;
       }
       const jump=current().mode==="plyo";
-      phase("WORK",r.hold?r.max:r.max*p.period,jump?(r.sides?(p.side?"Sinistra. ":"Destra. "):"")+(sPogo()?"Via, rimbalzi bassi":"Primo salto, via!"):`Via! ${r.sides?(p.side?"Sinistra":"Destra"):""} ${r.hold?r.label:"Uno"}`);
+      phase("WORK",r.hold?r.max:r.max*p.period,prefix+(jump?(r.sides?(p.side?"Sinistra. ":"Destra. "):"")+(sPogo()?"Via, rimbalzi bassi":"Primo salto, via!"):`Via! ${r.sides?(p.side?"Sinistra":"Destra"):""} ${r.hold?r.label:"Uno"}`));
       p.last=r.hold?r.max:1;
+    }
+    function cardioPrompt(i){
+      return i.l+". Zona "+i.z.slice(1)+". "+(i.s===60?"Un minuto":(i.s/60)+" minuti");
     }
     function cardio(quiet=false){
       const i=p.cIntervals[p.cIdx];
-      phase("CARDIO",i.s,quiet?null:(p.cIdx?"Cambio. ":"Cardio. ")+i.l+". Zona "+i.z.slice(1));
+      phase("CARDIO",i.s,quiet?null:(p.cIdx?"Cambio. ":"Cardio. ")+cardioPrompt(i));
     }
     const remaining=()=>Math.max(0,Math.ceil(p.duration-p.time));
     function tickPlayer(){
@@ -3655,7 +3960,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       const now=performance.now(),dt=Math.max(0,(now-p.prev)/1000);p.prev=now;
       if(p.inManualPause){
         if(el("modalBg").classList.contains("open"))return;
+        const before=Math.ceil(p.pauseLeft);
         p.pauseLeft-=dt;
+        const count=Math.ceil(p.pauseLeft);
+        if(count!==before&&count>0&&count<=3)speakIT(String(count));
         if(p.pauseLeft<=0) togglePause(); else paint();
         return;
       }
@@ -3667,14 +3975,22 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         const r=prescription();
         const n=Math.floor(p.time/p.period)+1;
         if(sPogo()&&n!==p.last)paint(true);
-        if(p.simple){
-          if(left!==p.last){p.last=left;if(left<=5||left===10)speakIT(String(left))}
-        }else if(!r.hold && n!==p.last){
+        if(!r.hold && n!==p.last){
           p.last=n;
           if(current().mode==="plyo"){
             if(sPogo())beep(720,.04);else speakIT("Salto "+n+", via");
-          }else speakIT(String(n)+(n===r.min && n<r.max?", minimo":""));
+          }else speakIT(String(n)+(n===r.min && n<r.max?", minimo":n===r.max?", ultima":""));
           paint(true);
+        }
+        if(!r.hold && current().mode!=="plyo" && p.period>=3 && p.turn!==n&&n<=r.max){
+          const v=spec().variant;
+          const time=p.time%p.period;
+          const {turn,lowerFirst}=movementTiming(v,p.period);
+          if(time>=turn*p.period&&time<p.period-.85){
+            p.turn=n;
+            speakIT(v.name.includes("Step-Up")?"Scendi":v.name.includes("dinamico")?"Spingi":
+              lowerFirst&&!/Nordic|Push-Up|Estensioni/.test(v.name)?"Risali":"Ritorna");
+          }
         }
         if(r.hold && p.last!==left){
           p.last=left;
@@ -3684,8 +4000,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         p.last=left;
         if(p.phase==="WARM"){
           if(warmIndex()!==p.warmIdx)announceWarm();
+          else if(left>240&&left%60===0)speakIT("Ancora "+((left-180)/60)+" minuti. Cyclette.");
           else if(left===240)speakIT("Ancora un minuto di cyclette. 4 minuti alla fine del riscaldamento.");
           else if([190,130,70].includes(left))speakIT("Tra dieci secondi, "+p.warm[p.warmIdx+1].name);
+        }
+        if((p.phase==="CARDIO"||p.phase==="REST_SET"||p.phase==="REST_EX"&&!entry)&&left>=30&&left%30===0&&p.time>=25){
+          if(left<=90||left%120===0)speakIT("Mancano "+(left===60?"un minuto":left%60===0?(left/60)+" minuti":left+" secondi"));
         }
         if(left<=10 && (p.duration>12||p.phase==="REST_EX"||p.phase==="REST_SET"&&p.duration>10) && !p.warned){
           p.warned=true;
@@ -3693,9 +4013,14 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           const msg=p.phase==="REST_SET" ? `Serie ${p.setIdx+2} di ${spec().sets}, ${prescription().label}`:
             p.phase==="REST_EX" ? "prepara "+moveName(spec(exercises()[p.exIdx+1]).variant):
             p.phase==="WARM"?"fine riscaldamento":p.cIntervals[p.cIdx+1]?.l||"fine allenamento";
-          speakIT("Tra "+left+" secondi, "+msg);
+          speakIT("Tra "+left+" secondi, "+msg,null,6.8);
         }
-        if(left<=3)beep(640,.07);
+        // Preserve the last technique instruction when it overlaps the first
+        // countdown beat. The final beat and the start signal always take priority.
+        const explaining=p.phase==="READY"&&left>1&&(sources.size||window.speechSynthesis?.speaking);
+        if(left<=3&&p.duration>3&&!explaining){
+          if(state.voice)speakIT(String(left));else beep(640,.07);
+        }
       }
       paint();
     }
@@ -3713,26 +4038,26 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     }
     function completeSet(){
       if(p.phase!=="WORK" || p.inManualPause)return;
-      if(!state.voice)beep(540,.1,2);
+      if(!state.voice||p.muted)beep(540,.1,2);
       const r=prescription(),s=spec(),ex=current();
       if(r.sides && !p.side){
         p.side=1;phase("SIDE",6,"Stop. Cambia lato. Ora a sinistra.");return;
       }
       if(p.setIdx+1<s.sets){
-        if(s.intra===0){p.setIdx++;p.side=0;work();return}
+        if(s.intra===0){p.setIdx++;p.side=0;work("Stop. Serie "+(p.setIdx+1)+". ");return}
         phase("REST_SET",s.intra,`Stop. Recupera ${s.intra} secondi. Poi serie ${p.setIdx+2} di ${s.sets}, ${r.label}.`);return;
       }
       const result={id:ex.id,variant:s.variant.id,name:s.variant.name,pp:ex.pp,planned:s.sets,targetReps:s.reps,targetRest:s.intra,sets:s.sets,w:"",rows:[],confirmed:false};
       p.results.push(result);
       const end=p.exIdx+1===exercises().length;
       if(end)cardio(true);else phase("REST_EX",s.inter);
-      openEntry(result,end?"Stop. Inizia il cardio. "+p.cIntervals[0].l+". Zona "+p.cIntervals[0].z.slice(1)+". ":"Stop. Recupera "+s.inter+" secondi. ");
+      openEntry(result,end?"Stop. Inizia il cardio. "+cardioPrompt(p.cIntervals[0])+". ":"Stop. Recupera "+s.inter+" secondi. Prossimo esercizio. "+moveName(spec(exercises()[p.exIdx+1]).variant)+". ");
     }
     function togglePause(){
       if(!p.active||p.phase==="DONE")return;
       p.inManualPause=!p.inManualPause;p.pauseLeft=60;p.prev=performance.now();
       VizEngine.animPlaying=!p.inManualPause;
-      if(p.inManualPause) speakIT("Pausa");else speakIT("Riprendi");
+      if(p.inManualPause) speakIT("Stop. Pausa di un minuto");else speakIT("Riprendi");
       syncNotice();
       paint(true);
     }
@@ -3746,7 +4071,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       clearInterval(p.ticker);closeEntry();wake?.release();
       p.phase="DONE";p.inManualPause=false;
       const h={date:new Date().toISOString(),dayTitle:p.dayObj.title,week:p.week,dur:Math.floor(p.totalElapsed),results:p.results};
-      totals(h);state.history.unshift(h);save();render();speakIT("Allenamento completato");
+      totals(h);state.history.unshift(h);save();render();speakIT("Stop. Allenamento completato");
     }
     function paint(force=false){
       if(!p.active||p.phase==="DONE")return;
@@ -3785,25 +4110,29 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       el("meter").hidden=free;
       el("meter").firstElementChild.style.width=Math.max(0,100-100*p.time/p.duration)+"%";
       const choose=!pause&&(mode==="READY"||mode==="REST_EX")&&ex.variants.length>1;
+      el("coachTitle").textContent=pause?"In pausa":choose?"Scegli variante":warm?"Riscaldamento":card?"Cardio":working?
+        (free?"Ritmo libero":r.hold?"Tenuta":p.period+" s / ripetizione"):mode.startsWith("REST")?"Recupero":mode==="SIDE"?"Cambio lato":"Tecnica";
       if(choose){
-        if(force)el("cue").innerHTML=`<select aria-label="Variante esercizio" onchange="appActions.liveVariant(this.value)">${ex.variants.map(v=>`<option value="${v.id}" ${v.id===s.variant.id?"selected":""}>Variante · ${escapeText(moveName(v))}</option>`).join("")}</select>`;
+        if(force)el("cue").innerHTML=`<select aria-label="Variante esercizio" onchange="appActions.liveVariant(this.value)">${ex.variants.map(v=>`<option value="${v.id}" ${v.id===s.variant.id?"selected":""}>${escapeText(moveName(v))}</option>`).join("")}</select>`;
       }else el("cue").textContent=p.simple&&working&&!pause?"":pause?"Ripresa automatica alla fine della pausa":warm?step.cue:card?(p.cIntervals[p.cIdx+1]?"Poi · "+p.cIntervals[p.cIdx+1].l+" · "+p.cIntervals[p.cIdx+1].z:p.cardio.cue):
         mode==="SIDE"?"Passa al lato sinistro":mode==="REST_EX"?"Preparazione fra "+left+" s":mode==="REST_SET"?"Prossima serie fra "+left+" s":s.variant.cue;
       el("pause").innerHTML=icon(pause?"play":"pause")+(pause?"Riprendi":"Pausa");
       el("next").disabled=pause;
+      el("transport").classList.toggle("paused",pause);
       el("next").classList.toggle("freeAction",free);
       el("next").textContent=free?(r.sides&&!p.side?"Cambia lato":"Fine serie"):warm?"Salta":working?(r.sides&&!p.side?"Fine lato":"Fine serie"):mode==="READY"?"Inizia ora":"Salta";
+      el("next").insertAdjacentHTML("beforeend",icon(working?"circle-check":"chevron-right"));
       if(force){
-        const audible=!p.muted&&(state.audio||state.voice);
+        const audible=!p.muted&&state.voice;
         el("sound").setAttribute("aria-label",audible?"Disattiva audio":"Attiva audio");
         el("waves").style.display=audible?"":"none";
         el("mute").style.display=audible?"none":"";
-        el("screen").textContent=p.simple?"Guida 3D":"Solo tempi";
-        el("screen").style.display=warm||card?"none":"";
+        el("sound").setAttribute("aria-pressed",String(audible));
+        el("sound").title=audible?"Disattiva audio":"Attiva audio";
         el("tools").innerHTML=pause?"":mode.startsWith("REST")?
-          '<button class="adjust" aria-label="Riduci recupero di 15 secondi" onclick="appActions.adjRest(-15)">−15</button><span>Recupero (s)</span><button class="adjust" aria-label="Estendi recupero di 15 secondi" onclick="appActions.adjRest(15)">+15</button>':
+          '<button class="adjust" aria-label="Riduci recupero di 15 secondi" onclick="appActions.adjRest(-15)">−15</button><button class="adjust" aria-label="Estendi recupero di 15 secondi" onclick="appActions.adjRest(15)">+15</button>':
           card?'<button onclick="appActions.finishNow()">Termina cardio e salva</button>':
-          (mode==="READY"||working)?'<button onclick="appActions.skipExercise()">Salta esercizio</button>':"";
+          (mode==="READY"||working)?'<button class="skipMove" onclick="appActions.skipExercise()">Salta esercizio'+icon("skip-forward")+'</button>':"";
       }
     }
     const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -3836,7 +4165,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     }
     function ask(question,confirm=false){
       status(question);
-      if((p.active&&p.muted)||!Recognition || !state.dictate || !state.voice || !window.speechSynthesis){
+      if((p.active&&p.muted)||!Recognition || !state.dictate || !state.voice){
         speakIT(question);
         status("Inserisci i dati a mano. "+(!Recognition?"Dettatura non disponibile.":"Attiva la dettatura in Impostazioni."));
         return;
@@ -3988,6 +4317,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       document.body.classList.toggle("warm",useDial());
       const simple=live&&p.simple&&p.phase!=="WARM"&&p.phase!=="CARDIO";
       document.body.classList.toggle("simple",!!simple);
+      const timerOnly=live?!!p.simple:!!state.simple;
+      el("viewChoice").hidden=home&&scheduledDay(state.day).isRest;
+      el("screen").setAttribute("aria-pressed",String(timerOnly));
+      el("guided").setAttribute("aria-pressed",String(!timerOnly));
+      el("viewHint").hidden=!(home||p.phase==="WARM"||p.phase==="CARDIO");
+      el("viewHint").textContent=(p.phase==="CARDIO"?"Prossima seduta":"Durante gli esercizi")+
+        (timerOnly?" · Timer senza animazione":" · Animazione al ritmo delle ripetizioni");
       el("dial").setAttribute("aria-hidden",String(!simple));
       el("transport").hidden=!live;
       el("timerDock").hidden=!home&&!live;
@@ -4039,6 +4375,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           ${active?`${ex.variants.length>1?`<select class="select-in" aria-label="Variante esercizio" onchange="appActions.setVariant('${ex.id}',this.value,${i})">
             ${ex.variants.map(v=>`<option value="${v.id}" ${v.id===s.variant.id?"selected":""}>${v.name}</option>`).join("")}</select>`:""}
             <div class="cue">${s.variant.cue}<br>RPE ${s.rpe} · Cambio ${fmt(s.inter)}</div>
+            ${sourceNote(s.variant)}
             ${s.reps.includes("s")?"":state.freePace?'<small>Ritmo libero · conferma la fine della serie</small>':ex.period?"":`<div class="row">${tempoButtons(ex)}</div>`}`:""}
         </section>`;
       }).join("");
@@ -4235,7 +4572,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     /* =========================================================================
        7. EXPOSE ACTIONS
     ========================================================================= */
-    const release=16;
+    const release=17;
     let available=0,deferred=0,checking=false,releaseStatus="";
     function showRelease(){
       el("updateNotice").hidden=p.active||available<=release||available===deferred;
@@ -4274,16 +4611,22 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         if(!navigator.onLine)return toast("Connettiti per aggiornare TygerGym.");
         location.replace("./?update="+available+"-"+Date.now());
       },
-      screen(){
-        p.simple=!p.simple;
-        if(p.phase==="WORK"){silent();p.last=-1}
+      screen(simple){
+        if((p.active?!!p.simple:!!state.simple)===simple)return;
+        state.simple=simple;save();
+        p.simple=simple;
+        // Switching the display leaves the voice and the repetition clock running.
         if(!p.simple&&VizEngine.vizTab!=="anim")VizEngine.setVizTab("anim");
         render();
       },
       sound(){
-        if(!state.audio&&!state.voice){state.audio=state.voice=true;save();p.muted=false}
+        if(!state.voice){state.voice=true;save();p.muted=false}
         else p.muted=!p.muted;
-        if(p.muted)silent();else if(state.voice)speakIT("Audio attivo");else beep();
+        if(p.muted)silent();
+        else{
+          unlockAudio();voiceWarning=false;
+          speakIT("Audio attivo. "+(p.inManualPause?"Pausa":el("move").textContent));
+        }
         paint(true);
       },
       liveVariant(id){
@@ -4296,7 +4639,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       },
       play(){startWorkout(state.day,state.week)},
       pause60:togglePause,skip:advance,tempo:setTempo,microphone:enableMic,
-      testVoice(){if(!state.voice||!window.speechSynthesis)return toast("Guida vocale disattivata o non disponibile");speakIT("Prova cuffie. Serie uno di quattro. Via.")},
+      testVoice(){if(!state.voice)return toast("Guida vocale disattivata o non disponibile");speakIT("Prova cuffie. Serie uno di quattro. Via.")},
       edit(i,j){openEntry(state.history[i].results[j])},
       skipExercise(){
         if(p.inManualPause)return;

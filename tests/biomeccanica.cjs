@@ -8,13 +8,20 @@ const src = fs.readFileSync(
 const slice = (a, b) =>
   src.slice(src.indexOf(a), src.indexOf(b, src.indexOf(a)));
 const p = { active: false };
-const [v, plan] = vm.runInNewContext(
+const svg={};
+const el=id=>({setAttribute:(key,value)=>{svg[id+"."+key]=value}});
+const [v, plan,refs] = vm.runInNewContext(
   slice("const PLAN =", "let VizEngine=") +
     slice("const _vA =", "engine.init();") +
-    ";[engine,PLAN]",
-  { THREE, p, document: { getElementById: () => null }, performance },
+    ";[engine,PLAN,motionRefs]",
+  { THREE, p, el, document: { getElementById: () => null }, performance },
 );
 v.scene = new THREE.Scene();
+v.renderer={domElement:{clientWidth:390,clientHeight:360}};
+v.camera=new THREE.PerspectiveCamera(43,390/360,.05,50);
+v.camera.position.set(2.84,1.56,-2.36);
+v.camera.lookAt(0,1.04,.28);
+v.camera.updateMatrixWorld();
 v.propsGroup = new THREE.Group();
 v.buildGymProps();
 v.buildRig({ position: new THREE.Vector3(0, 0.89, 0) }, [], 1.78 / 6.58618);
@@ -24,7 +31,19 @@ const pos = (k) =>
 const assert = require("node:assert/strict");
 const variants = plan.flatMap((d) => d.exercises.flatMap((e) => e.variants));
 assert.equal(variants.length, 67);
+const unique=new Set(variants.map(x=>x.id));
+assert.equal(unique.size,54);
+assert.deepEqual(new Set(Object.keys(refs)),unique);
+const checked=new Set();
 function check(x) {
+  const ref=refs[x.id];
+  assert(["K","P","A"].includes(ref[0])&&ref[1].length>20&&ref.slice(2).length,x.name);
+  const traceBounds=new THREE.Box3();
+  v.animPlaying=true;
+  v.pathPoints=[];
+  let drawn=false;
+  const cable=x.prop==="cable"||x.prop==="bandface";
+  const firstHand=new THREE.Vector3();
   v.curVariant = x;
   v.updatePropsVisibility();
   const { name, anim } = x,
@@ -40,6 +59,57 @@ function check(x) {
   for (let i = 0; i <= samples; i++) {
     v.animTime = (14.4 * i) / samples;
     v.animateRig(0);
+    if(i%4===0){
+      v.drawTrace();
+      if(svg["trajectory.visibility"]==="visible"){
+        assert(!/NaN|Infinity/.test(svg["tip.transform"]+svg["trail.d"]),name+" proiezione");
+        const tip=v.pathPoints.at(-1).clone().project(v.camera);
+        const [px,py]=svg["tip.transform"].match(/translate\(([^)]+)\)/)[1].split(" ").map(Number);
+        assert(Math.abs(px-(1+tip.x)*195)<.01&&Math.abs(py-(1-tip.y)*180)<.01,name+" punta della freccia");
+        drawn=true;
+      }
+    }
+    traceBounds.expandByPoint(v.traceJoint().getWorldPosition(new THREE.Vector3()));
+    if(cable){
+      checked.add(x.id);
+      if(x.id!=="m23")for(const side of ["Left","Right"])pin(side+"Foot");
+      const palm=pos("LeftHand"),elbow=pos("LeftForeArm");
+      if(!i)firstHand.copy(palm);
+      const {stations,bar,main}=v.cables;
+      if(x.id==="m23")assert(!v.propRefs.cableCol.visible&&v.propRefs.bb.visible);
+      else{
+        assert(v.propRefs.cableCol.visible);
+        const end=(mesh,sign)=>new THREE.Vector3(0,sign*mesh.scale.y/2,0).applyQuaternion(mesh.quaternion).add(mesh.position);
+        for(const [j,{line,handle,wheel,column}] of stations.entries()){
+          const h=pos(j?"RightHand":"LeftHand");
+          const origin=wheel.position.clone().add(column.position);
+          assert(h.distanceTo(handle.position)<1e-5,name+" impugnatura");
+          if(bar.visible){
+            assert(end(bar,j?1:-1).distanceTo(h)<1e-5,name+" barra");
+            assert(end(main,1).distanceTo(bar.position)<1e-5,name+" gancio");
+          }else{
+            assert(end(line,1).distanceTo(h)<1e-5,name+" estremità");
+            assert(end(line,-1).distanceTo(main.visible?end(main,1):origin)<1e-5,name+" rinvio");
+            if(main.visible)assert(Math.abs(line.scale.y-(name.includes("Face Pull")?.36:.315))<.001,name+" lunghezza corda");
+          }
+          if(main.visible&&!j)assert(end(main,-1).distanceTo(origin)<1e-5,name+" puleggia");
+        }
+        if(["m89","m90"].includes(x.id))pin("LeftForeArm");
+        if(x.id==="m89")assert(Math.abs(palm.y-elbow.y)<.002,name);
+        if(x.id==="m97")assert(Math.abs(palm.distanceTo(pos("LeftArm"))-.538)<.003,name);
+        if(i===90){
+          const d=palm.clone().sub(firstHand);
+          const valid={
+            m22:d.y<-.4&&palm.x<.24,m104:d.y<-.4&&palm.x>.31,
+            m11:d.z<-.24&&elbow.x<.22,m43:d.z<-.24&&elbow.x>.36,
+            m84:d.x>.35&&Math.abs(palm.y-pos("LeftArm").y)<.03,
+            m18:d.x>.45&&d.y<-.15,m85:d.z<-.3&&d.x>.17,m86:d.z<-.3&&d.x>.17,
+            m89:d.x>.27,m90:d.y<-.27,m97:d.y<-.7
+          };
+          assert(valid[x.id],name+" direzione");
+        }
+      }
+    }
     for (const [j, { hand, wrist }] of v.grasp.entries()) {
       const r = v.propRefs,
         db = j ? r.dbR : r.dbL;
@@ -160,8 +230,13 @@ function check(x) {
     if (anim === "hip_thrust")
       pin("support", pos("LeftArm").lerp(pos("RightArm"), 0.5));
   }
+  assert(drawn,name+" freccia assente");
+  v.animPlaying=false;
+  assert(traceBounds.getSize(new THREE.Vector3()).length()>.02,name+" traiettoria immobile");
 }
 for (const x of variants) check(x);
+assert.equal(checked.size,12);
+console.log("OK · 54 riferimenti, 12 varianti con cavo, elastico o trazioni assistite");
 Object.assign(p, {
   active: true,
   phase: "WORK",

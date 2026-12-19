@@ -134,7 +134,7 @@ const fixture = source.replace(
                 rect.right <= innerWidth + 1
               );
             };
-            return ["digits", "pause", "next", "stop", "move"].filter(
+            return ["digits", "sound", "screen", "guided", "pause", "next", "stop", "move"].filter(
               (id) => !inside(id),
             );
           });

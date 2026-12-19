@@ -47,7 +47,7 @@ const path=require("node:path");
     assert(await page.evaluate(()=>p.active));
     assert(await page.evaluate(()=>p.simple&&p.muted&&p.phase==="WORK"));
     assert(await page.isVisible("#dial"));
-    await click("#screen");assert(await page.isVisible("#stageSection"));
+    await click("#guided");assert(await page.isVisible("#stageSection"));
     await click("#stop");await click("#modalOk");
     await page.evaluate(()=>appActions.selectDay(1));
     await page.getByText("Prossima seduta · Dom").click();

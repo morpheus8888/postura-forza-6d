@@ -92,7 +92,7 @@ In entrambe le modalità continuano automaticamente le tenute a tempo, i recuper
 | Risultati | Alla fine dell’esercizio si apre il riquadro di registrazione. Il timer prosegue. Fra due serie dello stesso esercizio il riquadro resta chiuso. |
 | Cardio | Il programma guida gli intervalli e salva la seduta alla fine. Per salvare prima usa **Termina cardio e salva**. **Ferma** interrompe senza salvare il riepilogo. |
 
-Durante la seduta puoi passare da **Solo tempi** a **Guida 3D** senza azzerare la serie. Solo tempi mostra il quadrante e scandisce gli ultimi secondi. Guida 3D mostra il movimento al ritmo previsto. L’altoparlante attiva o silenzia voce e segnali acustici. Il quadrato rosso apre la conferma di interruzione.
+Scegli **Solo tempi** o **Ritmo 3D** prima di premere Play oppure durante la serie. La scelta resta memorizzata. Il riscaldamento e il cardio mantengono il quadrante. Nelle serie guidate entrambe le viste mantengono il conteggio vocale. Con **Libero** nelle impostazioni decidi tu il ritmo. L’altoparlante in alto a destra attiva la voce o silenzia la seduta. Il quadrato rosso apre la conferma di interruzione.
 
 Durante il cambio esercizio, chiudi i risultati con **Più tardi** oppure confermali per vedere le varianti disponibili. Se cambi variante nei 12 secondi di preparazione, il conto alla rovescia riparte.
 
@@ -132,7 +132,7 @@ Per scrivere a mano, inserisci peso e serie e premi **Salva risultati**. Un peso
  
 [Sequenze di nove movimenti](docs/movimenti.png) · [Controlli biomeccanici e test ripetibili](docs/biomeccanica.md)
 
-- **Movimento** anima le superfici di BodyParts3D. Il rosso indica i muscoli primari della scheda e l’ambra i secondari. La traccia chiara segue un punto del modello, come mano, bacino o piede. Ruota trascinando e usa due dita per lo zoom.
+- **Movimento** anima le superfici di BodyParts3D. Il rosso indica i muscoli primari della scheda e l’ambra i secondari. La freccia segue un punto del modello, come mano, bacino o piede. Consulta [le fonti e i limiti per ciascun esercizio](docs/fonti-esercizi.md). Ruota trascinando e usa due dita per lo zoom.
 - **Muscoli** mostra l’atlante statico. Tocca una struttura per leggerne il nome, scegli un gruppo oppure usa **Isola** per nascondere le altre strutture.
 - **Foto** mostra le posizioni disponibili in Free Exercise DB. Alcune varianti non hanno fotografie specifiche. I comandi per clip GLB locali e OpenGym3D sono nelle opzioni di anteprima.
 
@@ -185,7 +185,7 @@ L’app è un singolo HTML senza compilazione. Voce, timer e registro si avviano
 |---|---|---|
 | Scheda | `PLAN`, `WEEKS`, `getExSpec`, `prescription` | Calcolano volume, recuperi, varianti, intervalli e cambi di lato. Conservare gli ID per mantenere i dati collegati. |
 | Seduta | `startWorkout`, `phase`, `tickPlayer`, `advance`, `completeSet` | Il tempo deriva da `performance.now()`. La sequenza passa da WARM e READY a WORK, SIDE, REST_SET o REST_EX e infine CARDIO e DONE. |
-| Voce | `speakIT`, `ask`, `listen`, `parseAnswer` | Sintesi italiana e riconoscimento del browser. Ascolto dopo la domanda, timeout di dieci secondi, conferma o correzione. |
+| Voce | `speakIT`, `ask`, `listen`, `parseAnswer` | Clip italiane incluse, sintesi di sistema per frasi aggiuntive e riconoscimento del browser. Ascolto dopo la domanda, timeout di dieci secondi, conferma o correzione. |
 | Dati | `defState`, `draft`, `totals`, `finishWorkout` | Chiave localStorage `postura_6d_live_v5`. `lastLogs` distingue esercizio e variante. Le singole sedute contengono `results` e relative serie. |
 | Frequenza cardiaca | `getMaxHR`, `getZoneBPM` | Il programma calcola una stima dall’età, senza letture da sensori. |
 | Anatomia | `initThree`, `buildRig`, `reach`, `pose`, `applyAtlasHighlights` | Il modello carica 177 strutture. Una superficie uniforme copre il volto anche nell’atlante, dove le 24 parti facciali sono nascoste. La mesh animata usa cinematica inversa e prese dedicate agli attrezzi. |
@@ -225,3 +225,10 @@ In fondo a **Impostazioni** trovi la versione installata e **Verifica aggiorname
 All’apertura TygerGym riproduce `tyger-bite.webm` e passa al logo al morso del bilanciere. Al termine del video lo shader ricava il primo disegno direttamente dai pixel dell’ultimo fotogramma, isolando la testa e il bilanciere. Una griglia collega orecchie, occhi, muso e bilanciere alle posizioni nel logo. Il programma calcola la distanza dai bordi di strisce, iridi e sagoma e ne trasforma i contorni. Il marchio arretra una volta raggiunta la forma finale. [Anteprima a metà velocità](docs/logo-animato.mp4?v=13). L’intro dura circa 5,8 secondi, con un limite di 5,9 secondi. Senza WebGL viene mostrato il logo con una dissolvenza. Se il browser blocca il suono automatico, il video parte silenzioso. Tocca per saltare. Con movimento ridotto l’app si apre direttamente. Se il filmato tarda o manca, compare il logo. Il video viene memorizzato dopo una riproduzione con il service worker attivo.
 
 [Verifica dei parametri personalizzati](docs/da-fare.md) · [Test delle quattro settimane e del ritmo libero](tests/settimane.cjs)
+
+
+## Guida vocale italiana
+
+I 482 segmenti MP3 inclusi in `coach-it-v17.json` sono stati sintetizzati con Piper e la voce [Paola medium](https://huggingface.co/rhasspy/piper-voices/blob/main/it/it_IT/paola/medium/MODEL_CARD). Il browser scarica circa 5 MB al primo avvio. Il service worker conserva il file per l’uso offline. L’app usa Web Audio per gli annunci e la sintesi del dispositivo per eventuali frasi non presenti. Non serve autorizzare il microfono per ascoltare la guida.
+
+Esegui `node tests/voce.cjs` per controllare la copertura degli annunci e `node tests/audio.cjs` per provare le clip in Chromium senza sintesi di sistema. Il secondo test richiede Playwright Core e controlla la presenza di un segnale audio. Non misura il volume delle cuffie.
