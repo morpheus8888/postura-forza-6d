@@ -73,6 +73,25 @@ function check(x) {
       }
     }
     traceBounds.expandByPoint(v.traceJoint().getWorldPosition(new THREE.Vector3()));
+    if(x.id==="m99"){
+      const {bench,incBench,dbL,dbR}=v.propRefs;
+      assert(bench.visible&&!incBench.visible&&dbL.visible&&dbR.visible);
+      const pad=bench.children[0];
+      bench.updateMatrixWorld(true);
+      const bounds=new THREE.Box3().setFromObject(pad);
+      assert(Math.abs(new THREE.Vector3(0,1,0).transformDirection(pad.matrixWorld).y-1)<1e-6);
+      pin("Hips");pin("Neck");
+      for(const side of ["Left","Right"]){
+        pin(side+"Leg");
+        const shoulder=pos(side+"Arm"),elbow=pos(side+"ForeArm"),hand=pos(side+"Hand");
+        const arm=hand.clone().sub(shoulder);
+        assert(Math.abs(arm.z)<.001,name+" piano di apertura");
+        assert(Math.abs(arm.length()-shoulder.distanceTo(elbow)-elbow.distanceTo(hand))<.001);
+        assert(Math.abs(hand.x)-.065>bounds.max.x&&hand.y>.065,name+" spazio manubri");
+        if(!i)assert(arm.y<-.53&&Math.abs(arm.x)<.001,name+" verticale iniziale");
+        if(i===90)assert(Math.abs(arm.y)<.001&&Math.abs(arm.x)>.53,name+" orizzontale finale");
+      }
+    }
     if(["m10","m105"].includes(x.id)){
       const [pad,,seat]=v.propRefs.incBench.children;
       assert(seat.visible&&Math.abs(pad.rotation.x*180/Math.PI+47)<.001,name+" panca");
@@ -311,6 +330,24 @@ Object.assign(p, {
   period: 4,
   inManualPause: true,
 });
+const speed=plan.flatMap(d=>d.exercises).find(e=>e.variants.some(x=>x.id==="m94"));
+assert.equal(speed.period,4);
+v.curVariant=speed.variants.find(x=>x.id==="m94");
+v.updatePropsVisibility();
+const standingHeight=()=>{
+  v.animateRig(0);
+  return pos("Hips").y;
+};
+for(const start of [0,4]){
+  p.time=start;
+  const top=standingHeight();
+  for(const [seconds,phase,drop] of [[.75,"SCENDI",.1905],[1.5,"SPINGI",.381],[1.95,"SPINGI",.1905],[2.41,"FERMO",0],[3.95,"FERMO",0]]){
+    p.time=start+seconds;
+    assert(Math.abs(top-standingHeight()-drop)<.002,"goblet "+p.time);
+    assert.equal(v.lastPhaseLabel,phase);
+  }
+}
+p.time=1;
 v.curVariant = variants.find((x) => x.name.includes("Suitcase"));
 for (const side of [0, 1]) {
   p.side = side;
@@ -425,6 +462,7 @@ if (process.env.MUSCLES_GLB)
       );
       if (support) {
         const supportedRow=["m10","m105"].includes(x.id);
+        const checkContact=supportedRow||x.id==="m99";
         for(const pad of supportedRow?[support.children[0],support.children[2]]:[support.children[0]]){
         pad.geometry.computeBoundingBox();
         const b = pad.geometry.boundingBox.max;
@@ -436,12 +474,12 @@ if (process.env.MUSCLES_GLB)
           const inv = pad.matrixWorld.clone().invert();
           let gap=Infinity;
           for (const m of scene.children.slice(24)) {
-            for (let j = 0; j < m.geometry.attributes.position.count; j += supportedRow?1:7) {
+            for (let j = 0; j < m.geometry.attributes.position.count; j += checkContact?1:7) {
               body
                 .getVertexPosition(m.userData.first + j, localPoint)
                 .applyMatrix4(body.matrixWorld)
                 .applyMatrix4(inv);
-              if(supportedRow&&Math.abs(localPoint.x)<b.x&&Math.abs(localPoint.z)<b.z&&
+              if(checkContact&&Math.abs(localPoint.x)<b.x&&Math.abs(localPoint.z)<b.z&&
                  (pad===support.children[2]?/tibialis|longus/.test(m.name):/pectoralis-major/.test(m.name)))
                 gap=Math.min(gap,Math.abs(localPoint.y-b.y));
               const depth = Math.min(
@@ -453,7 +491,7 @@ if (process.env.MUSCLES_GLB)
                 throw Error(x.name + " panca " + m.name + " " + depth);
             }
           }
-          if(supportedRow)assert(gap<.005,x.name+" distanza appoggio "+gap);
+          if(checkContact)assert(gap<.005,x.name+" distanza appoggio "+gap);
         }
         }
       }

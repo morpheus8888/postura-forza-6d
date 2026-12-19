@@ -9,7 +9,7 @@ const path=require("node:path");
     page.setDefaultTimeout(4000);
     const errors=[];
     page.on("pageerror",e=>{errors.push(e.message);console.error(e.message)});
-    const body=fs.readFileSync(path.join(__dirname,"../index.html"),"utf8").replace("window.appActions = {","Object.assign(window,{readBackup,STORE_KEY,catalog,personalDay,PLAN,warmPlan,plannedMinutes,cardioPlan,p,spec});window.appActions = {");
+    const body=fs.readFileSync(path.join(__dirname,"../index.html"),"utf8").replace("window.appActions = {","Object.assign(window,{readBackup,STORE_KEY,catalog,personalDay,PLAN,warmPlan,plannedMinutes,cardioPlan,p,spec,tickPlayer});window.appActions = {");
     await page.route("**/*",route=>route.request().url()==="http://localhost/"?
       route.fulfill({contentType:"text/html",body}):route.abort());
     await page.goto("http://localhost/");
@@ -78,6 +78,19 @@ const path=require("node:path");
     assert(await page.evaluate(()=>p.phase==="READY"&&spokenText.at(-1).includes("47 gradi")));
     await click("#stop");await click("#modalOk");
     assert.equal(await page.evaluate(()=>sessionStorage.getItem("tyger.live")),null);
+    const cues=await page.evaluate(()=>{
+      appActions.jumpDay(5);appActions.play();appActions.skip();
+      p.exIdx=p.dayObj.exercises.findIndex(e=>e.variants.some(v=>v.id==="m94"));
+      appActions.liveVariant("m94");appActions.skip();
+      if(spec().variant.id!=="m94"||p.period!==4||p.phase!=="WORK")throw Error("goblet");
+      spokenText.length=0;
+      return [1.4,1.5,1.9,2.5].map(t=>{
+        p.time=t;p.prev=performance.now();tickPlayer();
+        return spokenText.filter(s=>s==="Spingi").length;
+      });
+    });
+    assert.deepEqual(cues,[0,1,1,1]);
+    await click("#stop");await click("#modalOk");
     await click("#audioSetup");
     assert(await page.locator("#voiceCard").isVisible());
     await page.getByText("Attiva la mia scheda").click();

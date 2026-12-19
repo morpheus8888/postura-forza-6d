@@ -1822,7 +1822,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           {"id":"m97","name":"Pullover al cavo","anim":"lat_pull","prop":"cable","cue":"Busto verticale, braccia tese. Dalle orecchie scendi fino all’ombelico.","photo":null}
         ]},
         {"id":"ul6_rear","main":false,"primary":false,"spinal":false,"pp":"pull","mode":"accessory","baseSets":3,"intra":75,"inter":90,"reps":{"high":"12-15","mid":"10-12","low":"10-12"},"musclesP":["deltoid"],"musclesS":["trapezius","rhomboids"],variants:[
-          {"id":"m99","name":"Alzate a 90° su Panca","anim":"row","prop":"incline_bench","cue":"Petto in appoggio. Apri le braccia ai lati senza slancio.","photo":null},
+          {"id":"m99","name":"Alzate a 90° su Panca","anim":"row","prop":"prone_bench","cue":"Braccia verticali. Apri ai lati fino alla linea delle spalle.","photo":null},
           {"id":"m16","name":"Rear Delt Macchina Matrix","anim":"rear_delt","prop":"matrix","photo":"Reverse_Machine_Flyes","cue":"Petto aderente allo schienale, zero elevazione spalle."},
           {"id":"m18","name":"Cavi Incrociati Alti","anim":"face_pull","prop":"cable","photo":"Cable_Rear_Delt_Fly","cue":"Apri in diagonale deprimendo le scapole."}
         ]},
@@ -1883,14 +1883,14 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       m92:["K","Saltelli ripetuti. Lo studio esamina la meccanica articolare a diverse frequenze, non prescrive il ritmo della scheda.",33975280],
       m93:["A","Salita sul rialzo. Il secondo protocollo distingue velocità normale e lavoro pliometrico. Qui la salita rapida è senza salto. Altezza e velocità sono illustrative.",20178285,32841300],
       m103:["K","Salita su un singolo gradino. La cinematica dipende anche dall’altezza del rialzo.",16146326],
-      m94:["A","Squat con carico frontale. La velocità di risalita è una scelta della scheda. Il secondo studio misura i profili forza-velocità nello squat.",34341315,35038023],
+      m94:["P","Goblet squat con carico davanti al busto. Brandt usa una kettlebell, discesa in 1,5 s e risalita in meno di 1 s. La scheda usa un manubrio e, su 4 s, assegna 0,9 s alla risalita e 1,6 s alla pausa in piedi. L’anteprima può essere rallentata.",34341315,41133585],
       m101:["P","Oki e Nabekura studiano lo squat rapido a corpo libero. Gli altri riferimenti descrivono il gesto. La ripartizione tra discesa controllata e risalita rapida è una scelta della scheda.","10.34518/rjsp.13.0_40",22158095,32874102],
       m95:["K","Stacco su una gamba. I riferimenti descrivono l’appoggio monopodalico con manubri, gli effetti del carico e le forze muscolari.",40843842,38093908,35307884],
       m96:["A","Stacco rumeno con appoggio sfalsato. Il riferimento riguarda il gesto bilaterale, non la ripartizione del peso.",30662500],
       m104:["K","Tirata davanti al petto a busto verticale. La presa prona ampia è pari a 1,5 volte la distanza tra le spalle nel modello, come nella figura 2a del primo studio.",40981044,24245055,20543740],
       m105:["P","Remata con manubri, variante B/AB con braccia aperte a 90° rispetto al busto in chiusura. García-Jaén e colleghi indicano 45° nella descrizione generale e 47° nel metodo a pagina 1873. Il modello segue il metodo. Lo studio misura attività muscolare.","10.7752/jpes.2021.04236",40728831,23900903,32940548],
       m97:["P","Pulldown a braccia tese, figura 1b. Busto verticale, presa alla larghezza delle spalle. La barra passa dal livello del lobo dell’orecchio a quello dell’ombelico. Il modello stima questi punti dal collo e dal tronco.", "10.3390/app122111138"],
-      m99:["A","Apertura orizzontale prona. I riferimenti descrivono l’appoggio con rotazione esterna e il gesto a busto flesso. L’inclinazione della panca è illustrativa.",40671042,41964926],
+      m99:["P","Panca piana rialzata, braccia inizialmente verticali. Apri fino alla linea delle spalle. La tabella 2 di Cools descrive il gesto con manubri. Lim studia anche la posizione a 90° senza carico, con un solo braccio.",17606671,25642047],
       m98:["P","Elevazione delle braccia a Y. Lo studio analizza i segnali di movimento scapolare, senza fissare l’angolo della panca.",37458020]
     };
     const aerobicRefs={
@@ -1902,6 +1902,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     const cardioId=plan=>plan.title.startsWith("Cyclette")?"cyclette":plan.title.startsWith("Stepper")?"stepper":"tapis";
     const sourceData=id=>motionRefs[id]||aerobicRefs[id];
     const bibliography={
+      "41133585":["Brandt et al. (2025)","Kettlebell Training vs. Plyometric Training: A Comparison of Jump Performance in Volleyball and Basketball Athletes."],
+      "17606671":["Cools et al. (2007)","Rehabilitation of scapular muscle balance: which exercises to prescribe?"],
+      "25642047":["Lim et al. (2015)","A comparison of trapezius muscle activities of different shoulder abduction angles and rotation conditions during prone horizontal abduction."],
       "10.7752/jpes.2021.04236":["García-Jaén et al. (2021)","Electromyographical responses of the lumbar, dorsal and shoulder musculature during the bent-over row exercise: a comparison between standing and bench postures (a preliminary study)"],
       "10.34518/rjsp.13.0_40":["Oki e Nabekura (2021)", "Effects of rapid bodyweight squat training on the rate of force development (RFD)"],
       "https://highfit.com.br/wp-content/uploads/2017/03/MARCHETTI2015-ABwheel.pdf#page=3":["Marchetti et al. (2015)", "Muscle Activation Pattern During Isometric Ab Wheel Rollout Exercise in Different Shoulder Angle-Positions"],
@@ -2182,7 +2185,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       button.textContent=n===1?"Fonte":"Fonti ("+n+")";
       button.setAttribute("aria-label","Fonti per "+variant.name);
     }
-    function movementTiming({name="",anim="",cue=""},period){
+    function movementTiming({id,name="",anim="",cue=""},period){
         const lowerFirst=["rdl","squat","lunge","pressa"].includes(anim)&&!name.includes("Step-Up")||
           /Nordic|Push-Up|Estensioni/.test(name);
         const hold=Number(cue.match(/(\d+(?:,\d+)?)s\b/)?.[1]?.replace(",",".")||0);
@@ -2190,9 +2193,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         const slow=/3 secondi/.test(cue);
         const eccentric=slow?Math.min(.62,3/period):(1-peak)*.56;
         const first=lowerFirst?eccentric:1-peak-eccentric;
-        const turn=name.includes("dinamico")?.58:name.includes("Step-Up rapido")?.39:
+        // Brandt et al., kettlebell training. Preserve proportions in slow preview.
+        const turn=id==="m94"?1.5/4:name.includes("dinamico")?.58:name.includes("Step-Up rapido")?.39:
           /Superserie|\+ Rear Delt/.test(name)?.5:first+peak;
-        return {lowerFirst,peak,first,turn};
+        return {lowerFirst,peak,first,turn,ascent:id==="m94"?.9/4:.24};
     }
     function machineCardio(day,easy=false){
       const bike=day%2===1||day===4,step=day===2;
@@ -2730,7 +2734,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         if (!show) return;
 
         const {name,anim}=this.curVariant;
-        r.dbL.visible=(["dumbbells","incline_bench","lunge_bench"].includes(p) && !/Chest Press|Pulley|Goblet|Push-Up|Bird|Superman/.test(name)) || /Y-Raise/.test(name);
+        r.dbL.visible=(["dumbbells","incline_bench","lunge_bench","prone_bench"].includes(p) && !/Chest Press|Pulley|Goblet|Push-Up|Bird|Superman/.test(name)) || /Y-Raise/.test(name);
         r.dbR.visible=r.dbL.visible;
         if(name.includes("Suitcase")){
           r.dbR.visible=this.activeRight();
@@ -2742,13 +2746,17 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           db.children[1].visible=db.children[2].visible=!this.trapFrame.visible;
         }
         r.bb.visible = anim==="roll" || /Bilanciere|Hip Thrust Pesante|T-Bar/.test(name);
+        const proneFly=p==="prone_bench";
+        r.bench.scale.set(proneFly?.62:1,proneFly?1.38:1,proneFly?1.3:1);
         r.bench.rotation.y=Math.PI/2;
+
         r.bench.position.set(.42,0,-.45);
         if(anim==="leg_curl"){r.bench.rotation.y=0;r.bench.position.set(0,0,.39)}
         if(anim==="hip_thrust"){r.bench.position.set(.42,-.066,-.598)}
         if(anim==="leg_curl")r.bench.position.y=-.046;
         if(name.includes("Step-Up"))r.bench.position.set(.42,-.24,.29);
-        r.bench.visible=(p==="hip_bench" && !/Bridge|Nordic/.test(name)) || p==="lunge_bench";
+        if(proneFly){r.bench.rotation.y=0;r.bench.position.set(0,0,.37)}
+        r.bench.visible=proneFly||(p==="hip_bench" && !/Bridge|Nordic/.test(name)) || p==="lunge_bench";
         const supportedRow=["m10","m105"].includes(this.curVariant.id);
         const [back,base,knees,post]=r.incBench.children;
         knees.visible=post.visible=supportedRow;
@@ -2756,7 +2764,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         base.scale.y=supportedRow?1.37:1;
         base.position.y=supportedRow?.345:.31;
         back.scale.x=supportedRow?.8:name.includes("Y-Raise")?.69:1;
-        r.incBench.visible=/Appoggio|Y-Raise|Spinte Manubri|T-Bar|90° su Panca/.test(name);
+        r.incBench.visible=/Appoggio|Y-Raise|Spinte Manubri|T-Bar/.test(name);
         r.roman.visible=p==="roman_chair" && !/Bird|Superman/.test(name);
         r.cableCol.visible=(p==="cable"||p==="bandface") && !/Band|Trazioni/.test(name);
         this.assist.visible=name.includes("Trazioni");
@@ -2790,18 +2798,21 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           this.jumpTime=t;
           return {v:t,cyc,label:t<.38?"PREPARA":t<.64?"STACCO":t<.83?"ATTERRA":"RECUPERA"};
         }
-        const {lowerFirst,peak,first}=movementTiming(this.curVariant,period);
+        const {lowerFirst,peak,first,turn,ascent}=movementTiming(this.curVariant,period);
         const smooth=t=>.5-.5*Math.cos(Math.PI*t);
         const going=cyc<first,stopped=!going && cyc<first+peak;
         let v=going?smooth(cyc/first):stopped?1:smooth((1-cyc)/(1-first-peak));
-        if(name.includes("dinamico"))v=cyc<.58?smooth(cyc/.58):1-smooth(Math.min(1,(cyc-.58)/.24));
+        if(name.includes("dinamico")){
+          const descending=cyc<turn;
+          v=descending?smooth(cyc/turn):1-smooth(Math.min(1,(cyc-turn)/ascent));
+          return {v,cyc,label:descending?"SCENDI":cyc<turn+ascent?"SPINGI":"FERMO"};
+        }
         if(name.includes("Step-Up rapido"))v=cyc<.39?smooth(cyc/.39):smooth((1-cyc)/.61);
         // Two movements share a neutral pose, so joins never switch posture in a single frame.
         if(/Superserie|\+ Rear Delt/.test(name)){
           const t=THREE.MathUtils.clamp((cyc-.16)/.68,0,1);
           v=smooth(t<.5?t*2:2-2*t);
         }
-        if(name.includes("dinamico"))return {v,cyc,label:cyc<.58?"SCENDI":cyc<.82?"SPINGI":"FERMO"};
         if(name.includes("Step-Up rapido"))return {v,cyc,label:cyc<.39?"SPINGI":"SCENDI"};
         const label=stopped?"FERMO":going===lowerFirst?"ECCENTRICA":"CONCENTRICA";
         return {v,label,cyc};
@@ -3072,6 +3083,20 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         }else if(anim==="row" || /Y-Raise/.test(name) || (name.includes("+ Rear Delt")&&this.subPhase)){
           const seated=name.includes("Pulley"),inclined=/Appoggio|Panca|Y-Raise|T-Bar/.test(name);
           const combo=name.includes("+ Rear Delt");
+          if(this.curVariant.id==="m99"){
+            // Cools et al., table 2. Prone horizontal abduction.
+            hip(.82,-.1,90);
+            const a=v*Math.PI/2;
+            both((s,k)=>{
+              rot(s+"UpLeg",-10.5);
+              rot(s+"Leg",10.5-4.66);
+              pitch(s+"Foot",165);
+              const direction=vec(k*Math.sin(a),-Math.cos(a),0);
+              aimAt(s+"Arm",s+"ForeArm",direction.clone());
+              aimAt(s+"ForeArm",s+"Hand",direction);
+            });
+            return;
+          }
           if(combo){
             hip(standing-.055*this.transition,-.16*this.transition,44*this.transition);
             legs();
@@ -3683,6 +3708,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           if(variant.anim==="roll"){this.controls.target.set(0,.45,.5);this.camera.position.set(2.4,.95,1.05)}
           if(variant.anim==="lunge")this.camera.position.set(2.53,1.25,1.06);
           if(/Y-Raise|90°/.test(variant.name))this.camera.position.set(1.86,1.65,-1.92);
+          if(variant.id==="m99"){
+            this.controls.target.set(0,.64,-.06);
+            this.camera.position.set(.9,2.14,-2.16);
+          }
           if(/Step-Up|Trazioni|Salto|Pogo/.test(variant.name)){
             this.controls.target.y=1.16;this.camera.position.set(2.96,1.41,1.52);
           }
@@ -4171,7 +4200,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     // The local Italian clips work even when the OS has no Italian speech engine.
     let audioContext,spoken=0,wake,clips,voiceWarning=false,loadingVoice=true;
     const sources=new Set(),buffers=new Map();
-    const voiceReady=fetch("./coach-it-v21.json").then(r=>r.ok?r.json():null)
+    const voiceReady=fetch("./coach-it-v22.json").then(r=>r.ok?r.json():null)
       .then(data=>clips=data).catch(()=>null).finally(()=>{loadingVoice=false});
     function unlockAudio(){
       try{
@@ -4358,7 +4387,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       render();
     }
     function moveName(v){
-      return v.name+(["m10","m105"].includes(v.id)?" · panca 47°":/Y-Raise|90° su Panca/.test(v.name)?" · panca 40°":"");
+      if(v.id==="m99")return v.name+" · piana rialzata 0°";
+      return v.name+(["m10","m105"].includes(v.id)?" · panca 47°":/Y-Raise/.test(v.name)?" · panca 40°":"");
     }
     function prepare(){
       closeEntry();
@@ -4423,8 +4453,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         if(!r.hold && current().mode!=="plyo" && p.period>=3 && p.turn!==n&&n<=r.max){
           const v=spec().variant;
           const time=p.time%p.period;
-          const {turn,lowerFirst}=movementTiming(v,p.period);
-          if(time>=turn*p.period&&time<p.period-.85){
+          const {turn,lowerFirst,ascent}=movementTiming(v,p.period);
+          if(time>=turn*p.period&&time<Math.min(p.period-.85,v.name.includes("dinamico")?(turn+ascent)*p.period:Infinity)){
             p.turn=n;
             speakIT(v.name.includes("Step-Up")?"Scendi":v.name.includes("dinamico")?"Spingi":
               lowerFirst&&!/Nordic|Push-Up|Estensioni/.test(v.name)?"Risali":"Ritorna");
@@ -5016,7 +5046,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     /* =========================================================================
        7. EXPOSE ACTIONS
     ========================================================================= */
-    const release=21;
+    const release=22;
     let available=0,deferred=0,checking=false,releaseStatus="";
     function showRelease(){
       el("updateNotice").hidden=p.active||available<=release||available===deferred;
