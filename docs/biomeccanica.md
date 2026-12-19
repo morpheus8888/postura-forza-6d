@@ -107,3 +107,7 @@ Per il face pull con elastico, la [guida A5 del protocollo AGUEDA, pagina 10](ht
 Nei dieci esercizi con puleggia il cavo segue la gola della ruota. Il modello usa un raggio di 65 mm e un cavo di 7 mm di raggio. Per ogni posa il test verifica il raccordo dell’arco con i due tratti rettilinei, la tangenza in entrata e in uscita e l’allineamento con il piano della ruota. Il controllo delle collisioni dei tratti rettilinei con il corpo comprende anche il tratto di ritorno. L’elastico conserva il proprio ancoraggio fisso.
 
 Queste dimensioni sono scelte grafiche. Il controllo riguarda la geometria del modello e non misura la tensione del cavo o il carico sulle articolazioni.
+
+### Aperture inverse ai cavi alti
+
+Per entrambe le occorrenze di m18 il manuale di [Evans (2007), pp. 26–27](https://books.google.com/books/about/Bodybuilding_Anatomy.html?id=tkBBvgAACAAJ) descrive la presa incrociata, le carrucole alte davanti al corpo e l’apertura ad arco fino alla T. Il collegamento rimanda alla scheda bibliografica. Il test confronta ciascuna mano con la spalla opposta alla partenza e con quella dello stesso lato all’arrivo. Verifica anche raggio costante, separazione delle prese e stabilità del tronco. Le misure del modello, incluso lo sfalsamento verticale necessario a far passare un avambraccio sopra l’altro, sono illustrative. Gli studi riportati nella scheda non misurano queste distanze.

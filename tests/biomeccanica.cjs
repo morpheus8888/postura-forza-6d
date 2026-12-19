@@ -282,7 +282,15 @@ function check(x) {
           const origin=end(a,-1),delta=end(a,1).sub(origin),point=new THREE.Vector3();
           const ray=new THREE.Ray(origin,delta.normalize());
           const gap=Math.sqrt(ray.distanceSqToSegment(end(b,-1),end(b,1),point));
-          assert(point.distanceTo(origin)<a.scale.y&&point.distanceTo(origin)>0,name+" incrocio");
+          if(i===90)assert(point.distanceTo(origin)<a.scale.y&&point.distanceTo(origin)>0,name+" incrocio");
+          pin("Neck");pin("Hips");
+          assert(palm.distanceTo(pos("RightHand"))>.14,name+" separazione prese");
+          for(const [side,other] of [["Left","Right"],["Right","Left"]]){
+            const hand=pos(side+"Hand"),upper=pos(side+"Arm");
+            assert(Math.abs(hand.distanceTo(upper)-.531)<.002,name+" arco");
+            if(!i)assert(Math.abs(hand.x-pos(other+"Arm").x)<.004&&hand.z>upper.z+.28,name+" partenza");
+            if(i===90)assert(Math.abs(hand.z-upper.z)<.005&&Math.abs(hand.y-upper.y)<.045,name+" arrivo a T");
+          }
           const radii=[a,b].reduce((r,l)=>r+l.scale.x*l.geometry.parameters.radiusTop,0);
           assert(gap-radii>.012,name+" distanza superfici "+(gap-radii));
         }

@@ -1729,7 +1729,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         ]},
         {"id":"ul2_rear","main":false,"primary":false,"spinal":false,"pp":"pull","mode":"accessory","baseSets":3,"intra":75,"inter":90,"reps":{"high":"12-15","mid":"10-12","low":"10-12"},"musclesP":["deltoid"],"musclesS":["trapezius","rhomboids"],variants:[
           {"id":"m16","name":"Rear Delt Macchina Matrix","anim":"rear_delt","prop":"matrix","photo":"Reverse_Machine_Flyes","cue":"Petto aderente allo schienale, zero elevazione spalle."},
-          {"id":"m18","name":"Cavi Incrociati Alti","anim":"face_pull","prop":"cable","photo":"Cable_Rear_Delt_Fly","cue":"Apri in diagonale deprimendo le scapole."},
+          {"id":"m18","name":"Cavi Incrociati Alti","anim":"face_pull","prop":"cable","photo":"Cable_Rear_Delt_Fly","cue":"Mani davanti alle spalle opposte. Apri ad arco, leggermente in basso, fino a formare una T."},
           {"id":"m50","name":"Alzate 90° Manubri","anim":"row","prop":"incline_bench","photo":null,"cue":"Busto flesso, apri ai lati con gomiti leggermente piegati."}
         ]},
         {"id":"ul2_face","main":false,"primary":false,"spinal":false,"pp":"pull","mode":"accessory","baseSets":3,"intra":75,"inter":90,"reps":{"high":"12-15","mid":"10-12","low":"10-12"},"musclesP":["deltoid","trapezius","rhomboids"],"musclesS":[],variants:[
@@ -1832,7 +1832,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         {"id":"ul6_rear","main":false,"primary":false,"spinal":false,"pp":"pull","mode":"accessory","baseSets":3,"intra":75,"inter":90,"reps":{"high":"12-15","mid":"10-12","low":"10-12"},"musclesP":["deltoid"],"musclesS":["trapezius","rhomboids"],variants:[
           {"id":"m99","name":"Alzate a 90° su Panca","anim":"row","prop":"prone_bench","cue":"Braccia verticali. Apri ai lati fino alla linea delle spalle.","photo":null},
           {"id":"m16","name":"Rear Delt Macchina Matrix","anim":"rear_delt","prop":"matrix","photo":"Reverse_Machine_Flyes","cue":"Petto aderente allo schienale, zero elevazione spalle."},
-          {"id":"m18","name":"Cavi Incrociati Alti","anim":"face_pull","prop":"cable","photo":"Cable_Rear_Delt_Fly","cue":"Apri in diagonale deprimendo le scapole."}
+          {"id":"m18","name":"Cavi Incrociati Alti","anim":"face_pull","prop":"cable","photo":"Cable_Rear_Delt_Fly","cue":"Mani davanti alle spalle opposte. Apri ad arco, leggermente in basso, fino a formare una T."}
         ]},
         {"id":"ul6_yraise","main":false,"primary":false,"spinal":false,"pp":"pull","mode":"accessory","baseSets":3,"intra":75,"inter":90,"reps":{"high":"12-15","mid":"10-12","low":"10-12"},"musclesP":["trapezius","deltoid"],"musclesS":[],variants:[
           {"id":"m98","name":"Y-Raise su Panca inclinata","anim":"row","prop":"incline_bench","cue":"Carico leggero. Solleva le braccia a Y senza compensare con la schiena.","photo":null}
@@ -1866,7 +1866,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       m19:["P","Larsen, figura 2. Un manubrio alla volta, gomito esteso, dal fianco a 90° nel piano frontale e ritorno. Coratella illustra la posizione finale. Il ritmo segue la scheda.","10.3390/ijerph17176015",40692697],
       m21:["P","Alzata laterale da seduti con manubri. Il primo studio include questa variante. Il secondo descrive l’arco di abduzione in piedi.",42245754,40692697],
       m16:["P","Apertura orizzontale alla macchina. Lo studio confronta le impugnature, senza vincolare il modello di macchina.",23302754],
-      m18:["P","I primi due protocolli includono aperture inverse ai cavi. Per la cinematica si usa come confronto l’apertura con manubri. Altezza e incrocio dei cavi sono illustrativi.",35052334,37887399,41964926],
+      m18:["P","Evans, pp. 26–27. Carrucole alte davanti al corpo, mani davanti alle spalle opposte. Apri ad arco leggermente verso il basso fino a formare una T. Liao e Voudouris includono il gesto nei protocolli. Zhu studia i manubri. Altezza esatta e sfalsamento delle prese sono scelte grafiche.","https://books.google.com/books/about/Bodybuilding_Anatomy.html?id=tkBBvgAACAAJ",35052334,37887399,41964926],
       m50:["K","Zhu, figure 2 e 4a. Con busto flesso, le braccia partono verticali e si aprono ai lati. In chiusura il modello riprende i 90° di apertura e i 35° di flessione del gomito. L’inclinazione del busto è illustrativa.",41964926],
       m85:["K","Zhu, figure 2 e 4b. In piedi, tira verso il viso separando le mani. Il modello usa come riferimenti finali 74° di abduzione e 130° di flessione del gomito. La curva intermedia è ricostruita.",41964926],
       m86:["P","AGUEDA, guida A5, pagina 10. Piedi alla larghezza delle anche, presa prona e braccia tese. Ancora l’elastico all’altezza del naso. Tira verso il viso tenendo le spalle basse e i gomiti alla loro altezza fino a piegarli a 90°. La tensione non è simulata.",37960912,"https://raw.githubusercontent.com/aguedaprojectugr/Fernandez_Gamez.B-Resistance-Exercise-Program-in-Cognitively-Normal-Older-Adults/e97eaabdcb99b5d7c6f3d5a915541f14865e37ab/English/File%20A5.%20Resistance%20exercise%20program%20of%20the%20AGUEDA%20trial%20Paper%20guide.pdf#page=10"],
@@ -1910,6 +1910,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     const cardioId=plan=>plan.title.startsWith("Cyclette")?"cyclette":plan.title.startsWith("Stepper")?"stepper":"tapis";
     const sourceData=id=>motionRefs[id]||aerobicRefs[id];
     const bibliography={
+      "https://books.google.com/books/about/Bodybuilding_Anatomy.html?id=tkBBvgAACAAJ":["Evans (2007)","Bodybuilding Anatomy · Reverse Cable Crossover, pp. 26–27 · Manuale tecnico, Human Kinetics"],
       "https://minds.wisconsin.edu/bitstream/handle/1793/53487/BoehlerBrittany2011.pdf#page=13":["Boehler (2011)","Electromyographic Analysis of the Triceps Brachii Muscle During a Variety of Triceps Exercises · Tesi di master, figura 6"],
       "12620784":["Wang et al. (2003)","Lower-extremity biomechanics during forward and lateral stepping activities in older adults."],
       "https://raw.githubusercontent.com/aguedaprojectugr/Fernandez_Gamez.B-Resistance-Exercise-Program-in-Cognitively-Normal-Older-Adults/e97eaabdcb99b5d7c6f3d5a915541f14865e37ab/English/File%20A5.%20Resistance%20exercise%20program%20of%20the%20AGUEDA%20trial%20Paper%20guide.pdf#page=10":["AGUEDA (2023)","Resistance exercise program of the AGUEDA trial · Paper guide A5, p. 10 · Standing face pull"],
@@ -3293,8 +3294,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
               aimAt(s+"ForeArm",s+"Hand",vec(k*Math.sin(a),0,Math.cos(a)));
             }
             else if(name.includes("Incrociati")){
-              const arc=-.18+v*1.46;
-              arm(s,k*.51*Math.sin(arc),.14-.22*v,.51*Math.cos(arc),vec(k,-1,-.28));
+              // Evans, pp. 26–27. Offset the grips while the forearms cross.
+              const dy=.14-.18*v+k*.10*(1-v);
+              const radius=Math.sqrt(.531**2-dy**2);
+              const start=-Math.asin(.368/Math.sqrt(.531**2-(.14+k*.10)**2));
+              const arc=start+(Math.PI/2-start)*v;
+              arm(s,k*radius*Math.sin(arc),dy,radius*Math.cos(arc),vec(k,-1,-.28));
             }
             else arm(s,k*.528*Math.sin(.11+v*1.52),0,.528*Math.cos(.11+v*1.52),vec(0,-1,-.28));
           });
@@ -4490,7 +4495,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     // The local Italian clips work even when the OS has no Italian speech engine.
     let audioContext,spoken=0,wake,clips,voiceWarning=false,loadingVoice=true;
     const sources=new Set(),buffers=new Map();
-    const voiceReady=fetch("./coach-it-v36.json").then(r=>r.ok?r.json():null)
+    const voiceReady=fetch("./coach-it-v37.json").then(r=>r.ok?r.json():null)
       .then(data=>clips=data).catch(()=>null).finally(()=>{loadingVoice=false});
     function unlockAudio(){
       try{
@@ -5336,7 +5341,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     /* =========================================================================
        7. EXPOSE ACTIONS
     ========================================================================= */
-    const release=36;
+    const release=37;
     let available=0,deferred=0,checking=false,releaseStatus="";
     function showRelease(){
       el("updateNotice").hidden=p.active||available<=release||available===deferred;
