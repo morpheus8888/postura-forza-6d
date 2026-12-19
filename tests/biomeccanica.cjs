@@ -435,7 +435,13 @@ function check(x) {
       if (/Front Squat Bilanciere|Stacco Rumeno Bilanciere/.test(name))
         pin(s + "Load", pos(s + "Hand").setY(0));
     }
-    if (/Step-Up|Affondi Indietro/.test(name)) pin("LeftFoot");
+    if(x.id==="m93"){
+      const phase=i%200;
+      assert(!v.propRefs.dbL.visible&&!v.propRefs.dbR.visible,name);
+      if(phase>=40&&phase<=160)pin("LeftFoot");
+      if(phase<=40||phase>=160)pin("RightFoot");
+      if(phase===0)assert(Math.abs(pos("LeftFoot").z-pos("RightFoot").z)<.001);
+    }else if (/Step-Up|Affondi Indietro/.test(name)) pin("LeftFoot");
     if (anim === "hip_thrust")
       pin("support", pos("LeftArm").lerp(pos("RightArm"), 0.5));
   }
@@ -680,7 +686,7 @@ if (process.env.MUSCLES_GLB)
           p.time=i*period/40;
           v.animateRig(0);v.drawTrace();
           assert.equal(v.guideSide(),lead);
-          assert(pos(lead+"Foot").distanceTo(start)<.001,id+" appoggio");
+          if(id!=="m93")assert(pos(lead+"Foot").distanceTo(start)<.001,id+" appoggio");
           const a=new THREE.Box3(),b=new THREE.Box3();
           for(const j of vertices){
             body.getVertexPosition(j,vert).applyMatrix4(body.matrixWorld);
@@ -691,15 +697,25 @@ if (process.env.MUSCLES_GLB)
               assert(vert.y>=deck.max.y-.002,id+" intersezione gradino");
           }
           const close=(x,y)=>assert(Math.abs(x-y)<.003,id+" "+i+" "+x+" / "+y);
+          if(id==="m93"){
+            if(i>=8&&i<=32){
+              close(a.min.y,.20);
+              assert(a.min.z>deck.min.z&&a.max.z<deck.max.z);
+            }else close(b.min.y,0);
+            if(!i){close(a.min.y,0);close(b.min.y,0)}
+            if(i>=18&&i<=20){
+              close(b.min.y,.20);
+              assert(b.min.z>deck.min.z&&b.max.z<deck.max.z);
+              assert(pos("Hips").y>hip.y+.20);
+            }
+            if(i===8||i===32)close(b.min.y,0);
+            continue;
+          }
           close(a.min.y,step?.20:0);
           if(step){
             assert(a.min.z>deck.min.z&&a.max.z<deck.max.z);
             if(!i)close(b.min.y,0);
-            if(id==="m93"&&i===12){
-              close(b.min.y,.20);
-              assert(b.min.z>deck.min.z&&b.max.z<deck.max.z);
-              assert(pos("Hips").y>hip.y+.25);
-            }
+
           }else{
             close(b.min.y,0);
             close(b.max.z,a.min.z);

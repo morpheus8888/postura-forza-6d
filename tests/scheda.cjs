@@ -95,6 +95,19 @@ const path=require("node:path");
       assert.deepEqual(sequence,[["READY","Destra"],["WORK","Destra"],["SIDE","Sinistra"],["WORK","Sinistra"],["REST_SET","Destra"],["WORK","Destra"]]);
       await click("#stop");await click("#modalOk");
     }
+    const descent=await page.evaluate(()=>{
+      appActions.jumpDay(5);appActions.play();appActions.skip();
+      p.exIdx=p.dayObj.exercises.findIndex(e=>e.variants.some(v=>v.id==="m93"));
+      appActions.liveVariant("m93");appActions.skip();
+      if(spec().variant.id!=="m93"||p.period!==5||p.phase!=="WORK")throw Error("step");
+      spokenText.length=0;
+      return [2.25,2.50,2.61,2.80,3.2].map(t=>{
+        p.time=t;p.prev=performance.now();tickPlayer();
+        return spokenText.filter(s=>s==="Scendi").length;
+      });
+    });
+    assert.deepEqual(descent,[0,0,1,1,1]);
+    await click("#stop");await click("#modalOk");
     const cues=await page.evaluate(()=>{
       appActions.jumpDay(5);appActions.play();appActions.skip();
       p.exIdx=p.dayObj.exercises.findIndex(e=>e.variants.some(v=>v.id==="m94"));

@@ -70,7 +70,9 @@ Per il goblet squat dinamico il [protocollo di Brandt et al.](https://www.mdpi.c
 
 ## Step-up e stacco rumeno B-Stance
 
-[Mair et al.](https://doi.org/10.3390/jcm8010041) descrivono ripetizioni rapide su un gradino di 20 cm guidate a turno dai due lati. La scheda mantiene i manubri al posto del giubbotto dello studio e usa lo stesso rialzo nella variante controllata. Per lo step-up rapido riserva 1,5 s alla salita e 3,5 s al ritorno. Questi tempi ripartiscono i 5 s della scheda e non sono una misura effettuata dagli autori.
+Lo step-up rapido usa il rialzo di 20 cm e il carico esterno nullo della prima settimana di [Mair et al., tabella 1](https://doi.org/10.3390/jcm8010041). La sequenza segue lo step-up frontale studiato da [Wang et al.](https://pmc.ncbi.nlm.nih.gov/articles/PMC3460801/) su 21 cm. Il piede guida sale per primo e lascia il gradino per ultimo. Entrambi i piedi tornano a terra a ogni ciclo. La freccia segue il bacino. La linea tratteggiata evidenzia la gamba guida. La variante controllata mantiene i manubri e il piede guida sul gradino.
+
+Il ciclo di 5 secondi della scheda assegna 1 secondo al primo appoggio, 1,25 alla salita, 0,35 alla pausa e 2,4 alla discesa. Il comando “Scendi” coincide con il termine della pausa a 2,6 secondi. Questi tempi sono scelte dell’app. Il modello mostra la sequenza di contatti e non misura la spinta di ciascun piede.
 
 Per il B-Stance, la [figura 1 di Mooney et al.](https://pmc.ncbi.nlm.nih.gov/articles/PMC13297019/#ejsc70204-fig-0001) descrive l’allineamento della punta arretrata con il tallone anteriore e l’arretramento del bacino. Come nello studio, la dimostrazione usa un bilanciere. Il test esamina il passaggio dell’asta davanti alle gambe in 33 pose per lato e controlla che entrambe le mani rimangano sulla barra. L’app non stima la quota di carico su ciascun piede.
 
