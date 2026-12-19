@@ -1847,8 +1847,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       m55:["P","Ponte da terra con bilanciere, confrontato con hip thrust tramite elettromiografia.",35586943],
       m69:["P","Sollevamento dei talloni in piedi. L’attrezzo e il carico sono illustrativi.",38156065],
       m106:["P","Flessione plantare a ginocchio esteso. Il protocollo studiato usa un carico.",38156065],
-      m82:["P","Rotolamento in avanti con ruota da appoggio sulle ginocchia. Lo studio misura l’attività muscolare.",16649890],
-      m83:["A","Stesso gesto con ruota, con escursione ridotta per la dimostrazione.",16649890],
+      m82:["P","Partenza in ginocchio con braccia verticali. Il modello arriva a circa 150° tra braccio e tronco. La figura 1 documenta posizioni statiche. Il passaggio continuo e la scelta dell’escursione sono illustrativi.","https://highfit.com.br/wp-content/uploads/2017/03/MARCHETTI2015-ABwheel.pdf#page=3",16649890],
+      m83:["P","Partenza in ginocchio con braccia verticali. Il modello arriva a circa 90° tra braccio e tronco. La figura 1 documenta posizioni statiche. Il passaggio continuo e la scelta dell’escursione sono illustrativi.","https://highfit.com.br/wp-content/uploads/2017/03/MARCHETTI2015-ABwheel.pdf#page=3",16649890],
       m23:["P","Trazione assistita alla macchina con mani fisse. Il secondo studio misura la scapola nella versione senza assistenza. La pedana segue le ginocchia.","10.19080/JPFMTS.2018.05.555669",26383875],
       m22:["P","Presa neutra stretta e busto verticale. La figura 2e usa la distanza tra gli acromion. Il modello la stima dai centri delle spalle.",40981044,24245055],
       m10:["P","Remata con manubri e torace sostenuto su panca inclinata. I 40° sono una scelta del modello. Il terzo studio descrive il gesto di tirata su panca.",38689579,40728831,23900903],
@@ -1884,7 +1884,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       m93:["A","Salita sul rialzo. Il secondo protocollo distingue velocità normale e lavoro pliometrico. Qui la salita rapida è senza salto. Altezza e velocità sono illustrative.",20178285,32841300],
       m103:["K","Salita su un singolo gradino. La cinematica dipende anche dall’altezza del rialzo.",16146326],
       m94:["A","Squat con carico frontale. La velocità di risalita è una scelta della scheda. Il secondo studio misura i profili forza-velocità nello squat.",34341315,35038023],
-      m101:["A","Squat a corpo libero. I riferimenti non definiscono la velocità di risalita della scheda.",22158095,32874102],
+      m101:["P","Oki e Nabekura studiano lo squat rapido a corpo libero. Gli altri riferimenti descrivono il gesto. La ripartizione tra discesa controllata e risalita rapida è una scelta della scheda.","10.34518/rjsp.13.0_40",22158095,32874102],
       m95:["K","Stacco su una gamba. I riferimenti descrivono l’appoggio monopodalico con manubri, gli effetti del carico e le forze muscolari.",40843842,38093908,35307884],
       m96:["A","Stacco rumeno con appoggio sfalsato. Il riferimento riguarda il gesto bilaterale, non la ripartizione del peso.",30662500],
       m104:["K","Tirata davanti al petto a busto verticale. La presa prona ampia è pari a 1,5 volte la distanza tra le spalle nel modello, come nella figura 2a del primo studio.",40981044,24245055,20543740],
@@ -1902,6 +1902,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     const cardioId=plan=>plan.title.startsWith("Cyclette")?"cyclette":plan.title.startsWith("Stepper")?"stepper":"tapis";
     const sourceData=id=>motionRefs[id]||aerobicRefs[id];
     const bibliography={
+      "10.34518/rjsp.13.0_40":["Oki e Nabekura (2021)", "Effects of rapid bodyweight squat training on the rate of force development (RFD)"],
+      "https://highfit.com.br/wp-content/uploads/2017/03/MARCHETTI2015-ABwheel.pdf#page=3":["Marchetti et al. (2015)", "Muscle Activation Pattern During Isometric Ab Wheel Rollout Exercise in Different Shoulder Angle-Positions"],
   "10.19080/JPFMTS.2018.05.555669": [
     "Hewit et al. (2018)",
     "A Comparison of Muscle Activation during the Pull-up and Three Alternative Pulling Exercises"
@@ -2160,7 +2162,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       const label={K:"Biomeccanica",P:"Protocollo di esercizio",A:"Movimento affine"}[type];
       const links=ids.map(id=>{
         const [author,title]=bibliography[id];
-        const url=typeof id==="number"?"https://pubmed.ncbi.nlm.nih.gov/"+id+"/":"https://doi.org/"+id;
+        const url=typeof id==="number"?"https://pubmed.ncbi.nlm.nih.gov/"+id+"/":id.startsWith("https://")?id:"https://doi.org/"+id;
         return `<a class="study" target="_blank" rel="noopener noreferrer" href="${url}">${escapeText(author)} ↗<small>${escapeText(title)}</small></a>`;
       });
       return `<p><b class="studyType">${label}.</b> ${note}</p>${links.join("")}
@@ -2888,13 +2890,22 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             else arm(s,k*.074,-.522*Math.cos(a),.522*Math.sin(a),vec(k,0,-1));
           });
         }else if(anim==="roll"){
-          const u=name.includes("corta")?.55*v:v,lean=60+9*u;
+          // Marchetti et al. Fig. 1. Rotate the knee–axle vector as a
+          // rigid unit until the axle is one wheel radius above the floor.
+          // Offset accounts for the neck–hip axis and the narrow grip.
+          const angle=(57+(name.includes("corta")?35:95)*v)*rad;
+          const knee=point("LeftLeg"),shoulder=point("LeftArm");
+          const length=Math.sqrt((upper+fore-.00011)**2-(shoulder.x-.108)**2);
+          const y=shoulder.y-knee.y-length*Math.cos(angle);
+          const z=shoulder.z-knee.z+length*Math.sin(angle);
+          const distance=Math.hypot(y,z),rise=.11-.082;
+          const lean=(Math.acos(rise/distance)-Math.atan2(z,y))/rad;
           hip(0,0,lean);
           both(s=>rot(s+"Leg",90-lean-4.66));
           pin("LeftLeg",vec(.36*1.78/6.58618,.082,0));
           both((s,k)=>{
             pitch(s+"Foot",165);
-            this.reach(s,false,vec(.108*k,.11,.9+.39*u),vec(k,0,-1));
+            this.reach(s,false,vec(.108*k,.11,Math.sqrt(distance**2-rise**2)),vec(k,0,-1));
           });
         }else if(anim==="calfseat"){
           hip(.58+.039*v,0);
@@ -4971,7 +4982,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     /* =========================================================================
        7. EXPOSE ACTIONS
     ========================================================================= */
-    const release=18;
+    const release=19;
     let available=0,deferred=0,checking=false,releaseStatus="";
     function showRelease(){
       el("updateNotice").hidden=p.active||available<=release||available===deferred;

@@ -37,3 +37,7 @@ Per gli attrezzi impugnati la mano distesa viene sostituita da una presa modella
 La linea verde segue l’intera escursione del punto tracciato, campionata in 65 istanti del ciclo. La punta indica il verso del movimento. Il tratteggio azzurro collega punti del modello e mostra la postura corrente. La prospettiva può accorciare il percorso sullo schermo.
 
 Il [registro delle fonti](fonti-esercizi.md) distingue studi biomeccanici, protocolli e gesti affini. Per controllare le citazioni esegui `node tests/fonti.cjs` con Playwright e Chromium. Il test apre le schede e controlla i riferimenti associati senza contattare gli editori.
+
+## Ruota addominale
+
+Il modello parte con le mani sotto le spalle. I controlli misurano entrambi i lati, l’angolo del gomito sopra 175°, il centro della ruota a 11 cm dal suolo e le ginocchia ferme. Il massimo tra omero e asse collo–bacino è 90° nella corsa corta e 150° in quella lunga, con tolleranza di 1°. Questi controlli confrontano la geometria con posizioni della [figura 1 di Marchetti e colleghi](https://highfit.com.br/wp-content/uploads/2017/03/MARCHETTI2015-ABwheel.pdf#page=3). Lo studio valuta contrazioni isometriche. Il percorso intermedio è calcolato sul modello.

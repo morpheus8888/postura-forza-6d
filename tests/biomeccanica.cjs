@@ -41,7 +41,7 @@ function check(x) {
   const traceBounds=new THREE.Box3();
   v.animPlaying=true;
   v.pathPoints=[];
-  let drawn=false;
+  let drawn=false, maxFlexion=0;
   const cable=x.prop==="cable"||x.prop==="bandface";
   const firstHand=new THREE.Vector3();
   v.curVariant = x;
@@ -73,6 +73,19 @@ function check(x) {
       }
     }
     traceBounds.expandByPoint(v.traceJoint().getWorldPosition(new THREE.Vector3()));
+    if(anim==="roll"){
+      for(const side of ["Left","Right"]){
+        pin(side+"Leg");
+        const a=pos(side+"Arm"),b=pos(side+"ForeArm"),c=pos(side+"Hand");
+        if(!i)assert(Math.abs(a.z-c.z)<.005,name+" avambraccio iniziale");
+        assert(Math.abs(c.y-.11)<.001,name+" asse della ruota");
+        assert(a.clone().sub(b).angleTo(c.clone().sub(b))*180/Math.PI>175,name+" gomito");
+        const angle=b.sub(a).angleTo(pos("Hips").sub(pos("Neck")))*180/Math.PI;
+        maxFlexion=Math.max(angle,maxFlexion);
+        assert(angle<(x.id==="m83"?91:151),name+" escursione");
+      }
+      assert(Math.abs(v.propRefs.bb.position.y-.11)<.001,name+" ruota sul pavimento");
+    }
     if(cable){
       checked.add(x.id);
       if(x.id!=="m23")for(const side of ["Left","Right"])pin(side+"Foot");
@@ -257,6 +270,7 @@ function check(x) {
     if (anim === "hip_thrust")
       pin("support", pos("LeftArm").lerp(pos("RightArm"), 0.5));
   }
+  if(anim==="roll")assert(Math.abs(maxFlexion-(x.id==="m83"?90:150))<1,name+" angolo finale "+maxFlexion);
   assert(drawn,name+" freccia assente");
   v.animPlaying=false;
   assert(traceBounds.getSize(new THREE.Vector3()).length()>.02,name+" traiettoria immobile");
