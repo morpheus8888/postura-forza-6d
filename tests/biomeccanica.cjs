@@ -92,7 +92,14 @@ function check(x) {
       const palm=pos("LeftHand"),elbow=pos("LeftForeArm");
       if(!i)firstHand.copy(palm);
       const {stations,bar,main}=v.cables;
-      if(x.id==="m23")assert(!v.propRefs.cableCol.visible&&v.propRefs.bb.visible);
+      if(x.id==="m23"){
+        assert(!v.propRefs.cableCol.visible&&v.propRefs.bb.visible&&v.assist.visible);
+        pin("shaft",v.propRefs.bb.position.clone());
+        assert(Math.abs(v.assist.children[0].position.y+.099-pos("LeftLeg").y)<.001);
+        assert(Math.abs(v.assist.children[0].position.z-pos("LeftLeg").z)<.05);
+        if(!i)assert(pos("LeftArm").distanceTo(palm)>.535,name+" estensione");
+        if(i===90)assert(pos("Neck").y+.2*1.78/6.58618>v.propRefs.bb.position.y,name+" mento");
+      }
       else{
         assert(v.propRefs.cableCol.visible);
         const end=(mesh,sign)=>new THREE.Vector3(0,sign*mesh.scale.y/2,0).applyQuaternion(mesh.quaternion).add(mesh.position);
@@ -104,7 +111,8 @@ function check(x) {
             assert(end(bar,j?1:-1).distanceTo(h)<1e-5,name+" barra");
             assert(end(main,1).distanceTo(bar.position)<1e-5,name+" gancio");
           }else{
-            assert(end(line,1).distanceTo(h)<1e-5,name+" estremità");
+            const attachment=["m84","m89"].includes(x.id)?end(handle,1):h;
+            assert(end(line,1).distanceTo(attachment)<1e-5,name+" estremità");
             assert(end(line,-1).distanceTo(main.visible?end(main,1):origin)<1e-5,name+" rinvio");
             if(main.visible)assert(Math.abs(line.scale.y-(x.id==="m11"?.18:name.includes("Face Pull")?.36:.315))<.001,name+" lunghezza corda");
           }
@@ -316,6 +324,81 @@ if (process.env.MUSCLES_GLB)
     v.buildRig(scene, scene.children, scale);
     const body = v.rig.children.find((o) => o.isSkinnedMesh),
       vert = new THREE.Vector3();
+    // Test the swept radius of each visible free cable or bar against the
+    // rendered anatomical triangles. The segment ends have rounded caps.
+    const checkedLines=new Set();
+    for(const x of variants){
+      if(!["cable","bandface"].includes(x.prop)||checkedLines.has(x.id))continue;
+      checkedLines.add(x.id);
+      v.curVariant=x;v.updatePropsVisibility();
+      const {stations,main,bar}=v.cables;
+      const head=v.bones.mixamorigNeck.children.find(c=>c.isMesh);
+      const shell=head.geometry.attributes.position,offset=body.geometry.attributes.position.count;
+      const headIdx=Array.from(head.geometry.index.array,k=>k+offset);
+      const idx=body.geometry.index.array;
+      const points=[],ray=new THREE.Ray(),hit=new THREE.Vector3(),axis=new THREE.Vector3();
+      const tip=new THREE.Vector3(),bounds=new THREE.Box3(),face=new THREE.Triangle();
+      const edgeNear=(a,b,r2,length)=>ray.distanceSqToSegment(a,b,hit)<r2&&
+        hit.distanceToSquared(ray.origin)<=length*length;
+      const errors=new Set();
+      const seen=new Uint32Array(body.geometry.attributes.position.count);
+      for(let i=0;i<=32;i++){
+        v.animTime=7.2*i/32;v.animateRig(0);
+        const count=Math.min(body.geometry.drawRange.count,idx.length);
+        head.updateWorldMatrix(true,false);
+        for(let j=0;j<shell.count;j++)(points[offset+j]??=new THREE.Vector3()).fromBufferAttribute(shell,j).applyMatrix4(head.matrixWorld);
+        for(let j=0;j<count;j++){
+          const k=idx[j];if(seen[k]===i+1)continue;
+          seen[k]=i+1;
+          body.getVertexPosition(k,points[k]??=new THREE.Vector3()).applyMatrix4(body.matrixWorld);
+        }
+        const lines=[main,bar,...stations.map(s=>s.line)];
+        if(x.id==="m23"){
+          // The fixed bar extends past both hands. Split it at each grip.
+          const shaft=v.propRefs.bb.children[0],half=shaft.scale.y*shaft.geometry.parameters.height/2;
+          const part=(x1,x2)=>({
+            visible:true,geometry:shaft.geometry,quaternion:shaft.quaternion,
+            scale:{x:1,y:(x2-x1)/shaft.geometry.parameters.height},
+            position:v.propRefs.bb.position.clone().add(new THREE.Vector3((x1+x2)/2,0,0))
+          });
+          lines.splice(0,4,null,part(-.30,.30),part(.30,half),part(-half,-.30));
+        }
+        for(const [n,line] of lines.entries()){
+          if(!line?.visible)continue;
+          // The moulded grip wraps the final 55 mm. Check the axis even
+          // there, and the full radius along the unobstructed section.
+          const radius=line.geometry.parameters.radiusTop*line.scale.x;
+          if(x.id==="m23"&&n===3)line.quaternion=line.quaternion.clone().invert();
+          const trim=n===0||["m84","m89"].includes(x.id)?0:.055,length=line.scale.y*line.geometry.parameters.height-trim*(n===1?2:1);
+          assert(radius>0&&length>0,x.name);
+          const total=line.scale.y*line.geometry.parameters.height;
+          const center=line.position;
+          axis.set(0,1,0).applyQuaternion(line.quaternion);
+          ray.direction.copy(axis);ray.origin.copy(center).addScaledVector(axis,-total/2+(n===1?trim:0));
+          tip.copy(center).addScaledVector(axis,total/2-trim);
+          bounds.makeEmpty().expandByPoint(ray.origin).expandByPoint(tip).expandByScalar(radius);
+          const full=new THREE.Ray(ray.origin.clone().addScaledVector(axis,n===1?-trim:0),axis);
+          bounds.expandByPoint(full.origin).expandByPoint(tip.clone().addScaledVector(axis,trim));
+          const r2=radius*radius;
+          for(const [idx,limit] of [[body.geometry.index.array,count],[headIdx,headIdx.length]])for(let j=0;j<limit;j+=3){
+            const a=points[idx[j]],b=points[idx[j+1]],c=points[idx[j+2]];
+            if(Math.min(a.x,b.x,c.x)>bounds.max.x||Math.max(a.x,b.x,c.x)<bounds.min.x||
+               Math.min(a.y,b.y,c.y)>bounds.max.y||Math.max(a.y,b.y,c.y)<bounds.min.y||
+               Math.min(a.z,b.z,c.z)>bounds.max.z||Math.max(a.z,b.z,c.z)<bounds.min.z)continue;
+            face.set(a,b,c);
+            if(!(full.intersectTriangle(a,b,c,false,hit)&&hit.distanceTo(full.origin)<=total||
+              edgeNear(a,b,r2,length)||edgeNear(b,c,r2,length)||edgeNear(c,a,r2,length)||
+              face.closestPointToPoint(ray.origin,hit).distanceToSquared(ray.origin)<r2||
+              face.closestPointToPoint(tip,hit).distanceToSquared(tip)<r2))continue;
+            const m=scene.children.find(m=>idx[j]>=m.userData.first&&idx[j]<m.userData.first+m.geometry.attributes.position.count);
+            errors.add(n+" "+(m?.name||"testa")+" "+i);
+          }
+        }
+      }
+      assert.deepEqual([...errors].slice(0,5),[],x.name+" intersezioni "+[...errors].slice(0,5));
+    }
+    assert.equal(checkedLines.size,12);
+    console.log("OK · 12 varianti × 33 pose, cavi e barre rispetto al corpo e alla testa");
     for (const x of variants) {
       v.curVariant = x;
       v.updatePropsVisibility();

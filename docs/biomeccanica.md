@@ -41,3 +41,13 @@ Il [registro delle fonti](fonti-esercizi.md) distingue studi biomeccanici, proto
 ## Ruota addominale
 
 Il modello parte con le mani sotto le spalle. I controlli misurano entrambi i lati, l’angolo del gomito sopra 175°, il centro della ruota a 11 cm dal suolo e le ginocchia ferme. Il massimo tra omero e asse collo–bacino è 90° nella corsa corta e 150° in quella lunga, con tolleranza di 1°. Questi controlli confrontano la geometria con posizioni della [figura 1 di Marchetti e colleghi](https://highfit.com.br/wp-content/uploads/2017/03/MARCHETTI2015-ABwheel.pdf#page=3). Lo studio valuta contrazioni isometriche. Il percorso intermedio è calcolato sul modello.
+
+## Cavi, corde e barre
+
+Con `MUSCLES_GLB` impostato, il test campiona 33 istanti per ciascuna delle 12 varianti. Confronta gli assi dei tratti visibili con i triangoli della superficie anatomica e della testa. Sul tratto libero verifica anche lo spessore con un cilindro a estremità arrotondate. Dove il segmento termina nel pugno, gli ultimi 55 mm ricadono nell’area della presa e si verifica solo l’asse. Per le trazioni la barra è suddivisa in tre segmenti alle due impugnature.
+
+- Le alzate laterali agganciano il cavo all’estremità anteriore della presa. Nelle extrarotazioni l’aggancio è sopra il pugno.
+- Nel pushdown la stazione è più distante e il gomito rimane fermo poco davanti al fianco.
+- Nel pulley largo la barra si arresta davanti al torace. Nelle trazioni assistite la barra è fissa e il supporto segue le ginocchia. L’altezza del mento è stimata dal profilo della testa.
+
+Le distanze di montaggio sono adattamenti al modello. Il controllo riguarda campioni discreti, esclude il contatto fra cavi incrociati e non misura le forze alle articolazioni. Per i protocolli e i limiti di ogni esercizio consulta il [registro](fonti-esercizi.md).
