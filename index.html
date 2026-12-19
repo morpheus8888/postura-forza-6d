@@ -1799,12 +1799,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           {"id":"m103","name":"Step-Up controllato su rialzo basso","anim":"lunge","prop":"lunge_bench","cue":"Rialzo di venti centimetri. Piede tutto in appoggio. Sali senza slancio.","photo":null}
         ]},
         {"id":"ul5_speed","main":false,"primary":false,"spinal":false,"pp":"legs","mode":"power","period":4,"baseSets":3,"intra":105,"inter":90,"reps":{"high":"5","mid":"5","low":"5"},"musclesP":["quadriceps","gluteus_maximus"],"musclesS":[],variants:[
-          {"id":"m94","name":"Goblet Squat dinamico","anim":"squat","prop":"dumbbells","cue":"Carico leggero. Risali rapidamente mantenendo i piedi a terra.","photo":null},
+          {"id":"m94","name":"Goblet Squat dinamico","anim":"squat","prop":"kettlebell","cue":"Kettlebell al petto. Risali rapidamente mantenendo i piedi a terra.","photo":null},
           {"id":"m101","name":"Squat dinamico a corpo libero","anim":"squat","prop":"none","cue":"Controlla la discesa e risali rapidamente senza saltare.","photo":null}
         ]},
         {"id":"ul5_balance","main":false,"primary":true,"spinal":true,"pp":"legs","mode":"strength","baseSets":3,"intra":75,"inter":90,"reps":{"high":"6/lato","mid":"6/lato","low":"6/lato"},"musclesP":["gluteus_maximus","hamstrings"],"musclesS":[],variants:[
           {"id":"m95","name":"Stacco Rumeno monopodalico","anim":"rdl","prop":"dumbbells","cue":"Estendi la gamba libera indietro. Mantieni il bacino stabile.","photo":null},
-          {"id":"m96","name":"Stacco Rumeno B-Stance","anim":"rdl","prop":"dumbbells","cue":"Punta dietro in linea col tallone davanti. Porta indietro il bacino.","photo":null}
+          {"id":"m96","name":"Stacco Rumeno B-Stance","anim":"rdl","prop":"barbell","cue":"Bilanciere vicino alle gambe. Punta dietro in linea col tallone davanti. Bacino indietro.","photo":null}
         ]},
         {"id":"ul5_leg","main":false,"primary":false,"spinal":false,"pp":"legs","mode":"accessory","baseSets":3,"intra":75,"inter":90,"reps":{"high":"12-15","mid":"10-12","low":"10-12"},"musclesP":["hamstrings"],"musclesS":["calves"],variants:[
           {"name":"Leg Curl seduto","anim":"seatedcurl","prop":"seatedcurl","cue":"Schiena appoggiata. Fletti le ginocchia in controllo senza forzare.","photo":null,"id":"m71"},
@@ -1891,10 +1891,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       m92:["K","Saltelli ripetuti. Lo studio esamina la meccanica articolare a diverse frequenze, non prescrive il ritmo della scheda.",33975280],
       m93:["D","Mair e colleghi descrivono step-up rapidi su 20 cm con entrambe le gambe guida e giubbotto zavorrato. Il modello usa manubri e mantiene il piede guida sul rialzo. La discesa controllata e la durata sono scelte della scheda.",30621121,16146326],
       m103:["K","Salita su un singolo gradino. Per il rialzo di 20 cm il modello usa la misura di Mair. Il ritmo controllato è della scheda.",16146326,30621121],
-      m94:["D","Goblet squat con carico davanti al busto. Brandt usa una kettlebell, discesa in 1,5 s e risalita in meno di 1 s. La scheda usa un manubrio e, su 4 s, assegna 0,9 s alla risalita e 1,6 s alla pausa in piedi. L’anteprima può essere rallentata.",34341315,41133585],
+      m94:["P","Kettlebell davanti al petto con entrambe le mani. Brandt descrive 1,5 s di discesa e meno di 1 s di risalita. Su 4 s la scheda usa 0,9 s per risalire e 1,6 s di pausa in piedi.",34341315,41133585],
       m101:["P","Oki e Nabekura studiano lo squat rapido a corpo libero. Gli altri riferimenti descrivono il gesto. La ripartizione tra discesa controllata e risalita rapida è una scelta della scheda.","10.34518/rjsp.13.0_40",22158095,32874102],
       m95:["K","Stacco su una gamba. I riferimenti descrivono l’appoggio monopodalico con manubri, gli effetti del carico e le forze muscolari.",40843842,38093908,35307884],
-      m96:["D","Mooney e colleghi, figura 1. Punta posteriore in linea con il tallone anteriore e bacino indietro. Lo studio usa un bilanciere, il modello due manubri. La ripartizione delle forze non è misurata.",42348402,30662500],
+      m96:["P","Mooney, figura 1. Bilanciere in entrambe le mani, punta posteriore in linea con il tallone anteriore. Arretra il bacino in discesa e torna in piedi. La distribuzione delle forze non è simulata.",42348402,30662500],
       m104:["K","Tirata davanti al petto a busto verticale. La presa prona ampia è pari a 1,5 volte la distanza tra le spalle nel modello, come nella figura 2a del primo studio.",40981044,24245055,20543740],
       m105:["P","Remata con manubri, variante B/AB con braccia aperte a 90° rispetto al busto in chiusura. García-Jaén e colleghi indicano 45° nella descrizione generale e 47° nel metodo a pagina 1873. Il modello segue il metodo. Lo studio misura attività muscolare.","10.7752/jpes.2021.04236",40728831,23900903,32940548],
       m97:["P","Pulldown a braccia tese, figura 1b. Busto verticale, presa alla larghezza delle spalle. La barra passa dal livello del lobo dell’orecchio a quello dell’ombelico. Il modello stima questi punti dal collo e dal tronco.", "10.3390/app122111138"],
@@ -2702,6 +2702,17 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         const foot=new THREE.Mesh(new THREE.BoxGeometry(.36,.04,.36),accentMat);
         foot.position.y=.02;
         seat.add(mSeat.clone(),post,foot);this.propsGroup.add(seat);
+        const bell=new THREE.Group();
+        const weight=new THREE.Mesh(new THREE.SphereGeometry(.089,36,24),accentMat);
+        weight.scale.y=.94;
+        const sole=new THREE.Mesh(new THREE.CylinderGeometry(.057,.053,.015,32),padMat);
+        sole.position.y=-.068;
+        const rail=new THREE.CatmullRomCurve3([
+          [-.049,.042],[-.074,.073],[-.074,.125],[-.074,.17],[-.059,.19],[0,.193],
+          [.059,.19],[.074,.17],[.074,.125],[.074,.073],[.049,.042]
+        ].map(([x,y])=>new THREE.Vector3(x,y,0)));
+        bell.add(weight,sole,new THREE.Mesh(new THREE.TubeGeometry(rail,64,.018,12),darkMetal));
+        this.propsGroup.add(bell);
         const goblet=makeDB();goblet.rotation.z=Math.PI/2;this.propsGroup.add(goblet);
         const legPad=new THREE.Mesh(new THREE.CylinderGeometry(.062,.062,.43,20),padMat);
         legPad.rotation.z=Math.PI/2;
@@ -2759,7 +2770,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           balanceRail.add(support,base);
         }
         this.propsGroup.add(balanceRail);
-        this.propRefs = { balanceRail,step,wheel,legPad,hack,band,grips,goblet,seat,dbL, dbR, bb, bench, incBench, roman, cableCol, matrix };
+        this.propRefs = { balanceRail,step,wheel,legPad,hack,band,grips,goblet,bell,seat,dbL, dbR, bb, bench, incBench, roman, cableCol, matrix };
       },
 
       activeRight(){
@@ -2789,7 +2800,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         for(const db of [r.dbL,r.dbR]){
           db.children[1].visible=db.children[2].visible=!this.trapFrame.visible;
         }
-        r.bb.visible = anim==="roll" || /Bilanciere|Hip Thrust Pesante|T-Bar/.test(name);
+        r.bb.visible = p==="barbell" || anim==="roll" || /Bilanciere|Hip Thrust Pesante|T-Bar/.test(name);
         const proneFly=p==="prone_bench";
         r.bench.scale.set(proneFly?.62:1,proneFly?1.38:1,proneFly?1.3:1);
         r.bench.rotation.y=Math.PI/2;
@@ -2825,10 +2836,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         this.sled.visible=anim==="pressa"||anim==="seatedcurl";
         this.plate.visible=anim==="pressa";
         r.grips.visible=name.includes("Push-Up");
-        r.goblet.visible=name.includes("Goblet");
+        r.bell.visible=p==="kettlebell";
+        r.goblet.visible=!r.bell.visible&&name.includes("Goblet");
         r.matrix.visible = (p === "matrix");
         const singleGrip=["m84","m89"].includes(this.curVariant.id);
-        const both=(r.cableCol.visible&&!singleGrip)||r.bb.visible||r.grips.visible||r.goblet.visible;
+        const both=(r.cableCol.visible&&!singleGrip)||r.bb.visible||r.grips.visible||r.goblet.visible||r.bell.visible;
         const closed=[both||r.dbL.visible,both||r.dbR.visible];
         if(singleGrip)closed[this.activeRight()?1:0]=true;
         this.setClosedHands(...closed);
@@ -3090,7 +3102,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           // Keep the front load above the foot through the descent.
           this.rig.position.z+=.072-shoulderMid().z-(goblet? .19:.062);
           legs(ankle,0,.181);
-          both((s,k)=>arm(s,k*(goblet?-.132:.118),goblet?-.068:.022,goblet? .19:.062,goblet?vec(.32*k,-.85,1):vec(0,-.12,1)));
+          both((s,k)=>arm(s,this.curVariant.id==="m94"?k*.074-point(s+"Arm").x:k*(goblet?-.132:.118),goblet?-.068:.022,this.curVariant.id==="m94"?.258:goblet? .19:.062,goblet?vec(.32*k,-.85,1):vec(0,-.12,1)));
         }else if(anim==="lunge"){
           const split=name.includes("Bulgari"),step=name.includes("Step-Up");
           const stride=split||step?1:THREE.MathUtils.smoothstep(v,0,.62);
@@ -3344,6 +3356,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         if(anim==="calfseat"||anim==="calf")return this.heelMarker;
         if(anim==="back_ext" || /Nordic|Push-Up|Trazioni|Good Morning/.test(name))
           return this.bones.mixamorigNeck;
+        if(this.curVariant.id==="m94")return this.bones.mixamorigLeftHand;
         if(["jump","approach","pogo","squat","lunge","hip_thrust"].includes(anim))return this.bones.mixamorigHips;
         if(anim==="pressa")return this.activeRight()?this.bones.mixamorigRightFoot:this.bones.mixamorigLeftFoot;
         if(anim==="seatedcurl"||anim==="leg_curl" || (anim==="carry" && !name.includes("Scrollate")))
@@ -3540,6 +3553,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             this.tLever.children[0].scale.y=pivot.distanceTo(end)/1.7;
             this.tLever.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),end.sub(pivot).normalize());
           }
+          if(refs.bell.visible){
+            refs.bell.position.lerpVectors(_vA,_vB,.5);
+            refs.bell.position.y-=.125;
+          }
           if(refs.goblet.visible){
             refs.goblet.position.lerpVectors(_vA,_vB,.5);
             refs.goblet.position.y-=.11;
@@ -3563,7 +3580,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
               grip.hand.children[0].scale.set(1,.93,.93);
             }else{
               grip.hand.children[0].scale.setScalar(1);
-              if(refs.cableCol.visible&&this.curVariant.id==="m89")axis.set(0,1,0);
+              if(refs.bell.visible||(refs.cableCol.visible&&this.curVariant.id==="m89"))axis.set(0,1,0);
               else if(refs.cableCol.visible)axis.set(...(/Presa Neutra|Cavo Basso|Laterali/.test(this.curVariant.name)?[0,0,1]:[1,0,0]));
               else if(refs.grips.visible||refs.goblet.visible)axis.set(0,0,1);
               else axis.applyQuaternion((i?refs.dbR:refs.dbL).quaternion);
@@ -3886,6 +3903,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           }
           if(/Step-Up|Trazioni|Salto|Pogo/.test(variant.name)){
             this.controls.target.y=1.16;this.camera.position.set(2.96,1.41,1.52);
+          }
+          if(variant.id==="m94"){
+            this.controls.target.set(0,.92,-.10);
+            this.camera.position.set(2.94,1.22,-.58);
           }
           if(variant.id==="m96"){
             this.controls.target.set(0,.88,-.04);
@@ -4388,7 +4409,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     // The local Italian clips work even when the OS has no Italian speech engine.
     let audioContext,spoken=0,wake,clips,voiceWarning=false,loadingVoice=true;
     const sources=new Set(),buffers=new Map();
-    const voiceReady=fetch("./coach-it-v29.json").then(r=>r.ok?r.json():null)
+    const voiceReady=fetch("./coach-it-v32.json").then(r=>r.ok?r.json():null)
       .then(data=>clips=data).catch(()=>null).finally(()=>{loadingVoice=false});
     function unlockAudio(){
       try{
@@ -5234,7 +5255,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     /* =========================================================================
        7. EXPOSE ACTIONS
     ========================================================================= */
-    const release=31;
+    const release=32;
     let available=0,deferred=0,checking=false,releaseStatus="";
     function showRelease(){
       el("updateNotice").hidden=p.active||available<=release||available===deferred;

@@ -298,7 +298,7 @@ function check(x) {
       const r = v.propRefs,
         db = j ? r.dbR : r.dbL;
       const closed =
-        db.visible || r.bb.visible || r.grips.visible || r.goblet.visible || (r.cableCol.visible&&(!["m84","m89"].includes(x.id)||!j));
+        db.visible || r.bell.visible || r.bb.visible || r.grips.visible || r.goblet.visible || (r.cableCol.visible&&(!["m84","m89"].includes(x.id)||!j));
       assert.equal(hand.visible, closed, name + " presa");
       if (!closed) continue;
       if (i)
@@ -321,7 +321,7 @@ function check(x) {
       const axis = new THREE.Vector3(1, 0, 0).applyQuaternion(hand.quaternion);
       // Sample all four digits in local handle space. Each should reach
       // the shaft in at least three quadrants, with less than 1 mm clearance.
-      if (!i && (db.visible || r.bb.visible || r.grips.visible)) {
+      if (!i && (db.visible || r.bell.visible || r.bb.visible || r.grips.visible)) {
         const mesh = hand.children[0],
           verts = mesh.geometry.attributes.position;
         const radius = r.bb.visible ? 0.016 : 0.018;
@@ -359,6 +359,13 @@ function check(x) {
           name + " bilanciere",
         );
       }
+      if(x.id==="m96")assert(r.bb.visible&&!db.visible&&Math.abs(center.z-.139)<.001,name+" asta");
+      if(x.id==="m94"){
+        assert(r.bell.visible&&!db.visible&&!r.goblet.visible&&Math.abs(axis.y)>.999);
+        const rail=r.bell.children[2].geometry.parameters.path;
+        const horn=rail.getPoint(j?.2:.8).add(r.bell.position);
+        assert(center.distanceTo(horn)<.001&&Math.abs(horn.z-.140)<.001,name+" presa");
+      }else assert(!r.bell.visible);
       if (r.goblet.visible)
         assert(
           Math.abs(Math.abs(center.x) - 0.066) < 0.001 &&
@@ -687,11 +694,11 @@ if (process.env.MUSCLES_GLB)
     p.active=false;
     console.log("OK · 240 pose dei piedi, appoggi e lato guida di step-up e B-Stance");
     const checkedLines=new Set();
-    for(const x of variants){
-      if(!["cable","bandface"].includes(x.prop)||checkedLines.has(x.id))continue;
+    for(const x of [...variants].sort((a,b)=>Number(["m96","m94"].includes(b.id))-Number(["m96","m94"].includes(a.id)))){
+      if(!["cable","bandface","kettlebell","barbell"].includes(x.prop)||checkedLines.has(x.id))continue;
       checkedLines.add(x.id);
       const original=v.activeRight;
-      for(const right of (["m84","m89"].includes(x.id)?[false,true]:[false])){
+      for(const right of (["m84","m89","m96"].includes(x.id)?[false,true]:[false])){
       v.activeRight=()=>right;
       v.curVariant=x;v.updatePropsVisibility();
       const {stations,main,bar}=v.cables;
@@ -716,22 +723,34 @@ if (process.env.MUSCLES_GLB)
           body.getVertexPosition(k,points[k]??=new THREE.Vector3()).applyMatrix4(body.matrixWorld);
         }
         const lines=[main,bar,...stations.map(s=>s.line),...stations.map(s=>s.feedLine),...stations.flatMap(s=>s.loops)];
-        if(x.id==="m23"){
-          // The fixed bar extends past both hands. Split it at each grip.
+        if(x.id==="m94"){
+          const bell=v.propRefs.bell;
+          const radius=bell.children[0].geometry.parameters.radius;
+          for(let j=0;j<count;j+=3){
+            face.set(points[idx[j]],points[idx[j+1]],points[idx[j+2]]);
+            if(face.closestPointToPoint(bell.position,hit).distanceTo(bell.position)<radius){
+              const m=scene.children.find(m=>idx[j]>=m.userData.first&&idx[j]<m.userData.first+m.geometry.attributes.position.count);
+              errors.add(m.name+" "+i);
+            }
+          }
+          continue;
+        }
+        if(x.id==="m23"||x.prop==="barbell"){
+          const grip=Math.abs(pos("LeftHand").x);
           const shaft=v.propRefs.bb.children[0],half=shaft.scale.y*shaft.geometry.parameters.height/2;
           const part=(x1,x2)=>({
             visible:true,geometry:shaft.geometry,quaternion:shaft.quaternion,
             scale:{x:1,y:(x2-x1)/shaft.geometry.parameters.height},
             position:v.propRefs.bb.position.clone().add(new THREE.Vector3((x1+x2)/2,0,0))
           });
-          lines.splice(0,4,null,part(-.30,.30),part(.30,half),part(-half,-.30));
+          lines.splice(0,lines.length,null,part(-grip,grip),part(grip,half),part(-half,-grip));
         }
         for(const [n,line] of lines.entries()){
           if(!line?.visible)continue;
           // The moulded grip wraps the final 55 mm. Check the axis even
           // there, and the full radius along the unobstructed section.
           const radius=line.geometry.parameters.radiusTop*line.scale.x;
-          if(x.id==="m23"&&n===3)line.quaternion=line.quaternion.clone().invert();
+          if((x.id==="m23"||x.prop==="barbell")&&n===3)line.quaternion=line.quaternion.clone().invert();
           const trim=n>=4||n===0||["m84","m89"].includes(x.id)?0:.055,length=line.scale.y*line.geometry.parameters.height-trim*(n===1?2:1);
           assert(radius>0&&length>0,x.name);
           const total=line.scale.y*line.geometry.parameters.height;
@@ -762,8 +781,8 @@ if (process.env.MUSCLES_GLB)
       }
       v.activeRight=original;
     }
-    assert.equal(checkedLines.size,12);
-    console.log("OK · 12 varianti e lato opposto di alzate ed extrarotazioni × 33 pose, cavi e barre rispetto al corpo e alla testa");
+    assert.equal(checkedLines.size,15);
+    console.log("OK · 15 varianti e lato opposto di alzate, extrarotazioni e B-Stance × 33 pose, cavi e barre rispetto al corpo e alla testa");
     for (const x of variants) {
       v.curVariant = x;
       v.updatePropsVisibility();
