@@ -785,34 +785,40 @@ body:has(#builder[open]){overflow:hidden}
         shader(gl.FRAGMENT_SHADER,`
           precision highp float;
           varying vec2 shot,art;
-          uniform sampler2D film,logo;
+          uniform sampler2D film,logo,cutout;
           uniform float t;
           void main(){
             vec3 fur=texture2D(film,shot).rgb;
             vec3 mark=texture2D(logo,art).rgb;
-            vec2 q=abs(art-.5);
-            float face=length((art-vec2(.5,.46))*vec2(1.13,1.));
-            float shaft=abs(art.y-.67);
-            float eyes=length((q-vec2(.1,.088))*vec2(1.,1.5));
+            vec2 q=vec2(abs(art.x-.5),art.y);
+            float eye=length((q-vec2(.1,.412))*vec2(1.,1.4));
             float inside=step(0.,shot.x)*step(shot.x,1.)*step(0.,shot.y)*step(shot.y,1.);
-            float ink=smoothstep(.03,.49,t);
+            float silhouette=texture2D(cutout,art).r;
+            // Keep the irises warm. Compress the fur into ink before the drawn
+            // stripes replace it, travelling from both eyes to jaw and weights.
             float gray=dot(fur,vec3(.299,.587,.114));
-            vec3 etch=vec3(smoothstep(.18,.67,gray));
-            fur=mix(fur,etch,ink*(.16+.84*smoothstep(.016,.043,eyes)));
-            float radius=length(q);
-            float region=min(face,shaft*1.9+.18);
-            float draw=smoothstep(.12+region*.49,.54+region*.49,t);
-            float matte=smoothstep(.41,.78,t);
-            float plate=1.-smoothstep(.495,.5,length((gl_FragCoord.xy-vec2(360.,391.5))/518.4));
-            float head=1.-smoothstep(.27,.355,face);
-            float bar=1.-smoothstep(.025,.055,shaft);
-            float outline=max(head,max(bar,1.-smoothstep(.22,.85,mark.r)));
-            float paper=smoothstep(.73,1.,t);
-            float alpha=mix(inside,plate*mix(outline,1.,paper),matte);
-            float rim=1.-smoothstep(.32,.51,radius);
+            float distanceFromEyes=length((q-vec2(.1,.412))*vec2(.95,1.08));
+            float front=distanceFromEyes+.032*(gray-.5);
+            float ink=smoothstep(.01,.34,t)*smoothstep(.012,.036,eye);
+            vec3 etched=vec3(smoothstep(.20,.66,gray));
+            fur=mix(fur,etched,ink);
+            float jaw=smoothstep(.565,.643,art.y);
+            float bite=smoothstep(.405,.50,t-.035*q.x);
+            float draw=mix(smoothstep(.13,.295,t-front*.84),bite,jaw);
+            float head=1.-smoothstep(.27,.38,length((art-vec2(.5,.46))*vec2(1.05,1.)));
+            float bar=1.-smoothstep(.02,.062,abs(art.y-.67));
+            float focus=mix(max(head,bar),silhouette,smoothstep(.19,.57,t));
+            float bg=1.-smoothstep(.015,.43,t);
+            // Hide the old whiskers and bar as each corresponding stroke settles.
             vec3 color=mix(fur,mark,draw);
-            color=mix(color,vec3(.067,.078,.082),(.95-.95*rim)*sin(3.14159*matte)*(1.-draw));
-            gl_FragColor=vec4(color,alpha);
+            color*=1.-draw*(1.-smoothstep(.5,.99,silhouette));
+            float alpha=mix(inside*mix(bg,1.,focus),silhouette,max(draw,smoothstep(.43,.69,t)));
+            // Grow the disk behind the isolated artwork only during pullback.
+            float r=length((gl_FragCoord.xy-vec2(360.,391.5))/518.4);
+            float radius=.17+.33*smoothstep(.63,.98,t);
+            float paper=(1.-smoothstep(radius-.004,radius,r))*smoothstep(.58,.73,t);
+            color=mix(color,mark,paper);
+            gl_FragColor=vec4(color,max(alpha,paper));
           }`);
         gl.linkProgram(program);
         if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
@@ -826,8 +832,8 @@ body:has(#builder[open]){overflow:hidden}
           [169,219,25,57,99,137,172,226],
           [211,270,24,54,95,134,168,226],
           [244,308,22,51,91,133,170,226],
-          [280,353,20,45,82,125,162,226],
-          [302,366,21,49,85,125,161,226],
+          [280,346,21,46,84,127,164,226],
+          [302,359,21,49,85,125,161,226],
           [340,376,25,51,91,129,163,226],
           [366,403,26,52,93,131,166,226],
           [430,437,24,54,96,134,171,226],
@@ -838,7 +844,7 @@ body:has(#builder[open]){overflow:hidden}
         function vertex(i,j){
           const row=rows[i],k=Math.abs(j),sign=Math.sign(j);
           const x=sign*(k===0?0:k===7?420:row[k+1]);
-          const bar=i===8?Math.max(0,k-2)*3:0;
+          const bar=i===8?Math.min(18,Math.max(0,k-1)*3.6):0;
           const chin=i===10?Math.min(k,3)*5:0;
           points.push(168+x,row[1]-chin,256+sign*xs[k],row[0]+bar);
         }
@@ -858,9 +864,42 @@ body:has(#builder[open]){overflow:hidden}
           gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,source);
           gl.uniform1i(gl.getUniformLocation(program,name),unit);
         }
+        // Find only white pixels connected to the outside of the artwork.
+        // The enclosed whites of the muzzle, whiskers and plates stay opaque.
+        function silhouette(){
+          const mask=document.createElement("canvas"),n=512;
+          mask.width=mask.height=n;
+          const ctx=mask.getContext("2d");
+          ctx.drawImage(logo,0,0,n,n);
+          const pixels=ctx.getImageData(0,0,n,n),data=pixels.data;
+          const queue=new Int32Array(n*n),seen=new Uint8Array(n*n);
+          let end=0;
+          function visit(k){
+            if(!seen[k]&&data[k*4+1]>122){seen[k]=1;queue[end++]=k}
+          }
+          visit(0);
+          for(let head=0;head<end;head++){
+            const k=queue[head];
+            if(k%n)visit(k-1);
+            if(k%n<n-1)visit(k+1);
+            if(k>=n)visit(k-n);
+            if(k<n*n-n)visit(k+n);
+          }
+          for(let k=0;k<seen.length;k++)data[k*4]=seen[k]?0:255;
+          ctx.putImageData(pixels,0,0);
+          return mask;
+        }
+        let ready=false;
+        function bindArtwork(){
+          texture(1,"logo",logo);
+          texture(2,"cutout",silhouette());
+          ready=true;
+        }
+        if(logo.naturalWidth)bindArtwork();
         return ()=>{
           if(!logo.naturalWidth||gl.isContextLost())return;
-          texture(0,"film",video);texture(1,"logo",logo);
+          if(!ready)bindArtwork();
+          texture(0,"film",video);
           const v=video.getBoundingClientRect(),m=logo.getBoundingClientRect();
           const cx=v.left+v.width*168/360,cy=v.top+v.height/2;
           const scale=m.width/(v.height*.72);
@@ -871,12 +910,12 @@ body:has(#builder[open]){overflow:hidden}
           const ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
           function draw(){
             const ms=performance.now()-begin;
-            gl.uniform1f(t,Math.min(1,ms/850));
-            gl.uniform1f(shape,ease((ms-490)/420));
+            gl.uniform1f(t,Math.min(1,ms/1370));
+            gl.uniform1f(shape,ease((ms-370)/680));
             gl.drawArrays(gl.TRIANGLES,0,points.length/4);
-            const travel=ease((ms-910)/540);
+            const travel=ease((ms-840)/690);
             canvas.style.transform=`translate(${dx*travel}px,${dy*travel}px) scale(${1+(scale-1)*travel})`;
-            if(ms<1450&&!gl.isContextLost())frame=requestAnimationFrame(draw);
+            if(ms<1530&&!gl.isContextLost())frame=requestAnimationFrame(draw);
             else{canvas.remove();intro.classList.remove("morphing");releaseMorph?.()}
           }
           draw();
@@ -3802,7 +3841,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     /* =========================================================================
        7. EXPOSE ACTIONS
     ========================================================================= */
-    const release=9;
+    const release=10;
     let available=0,deferred=0,checking=false,releaseStatus="";
     function showRelease(){
       el("updateNotice").hidden=p.active||available<=release||available===deferred;
