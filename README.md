@@ -49,7 +49,7 @@ Dalla cartella del progetto avvia `python3 -m http.server 8000 --bind 127.0.0.1`
 Apri **Impostazioni → Crea scheda da zero** oppure tocca **+ Scheda** nella barra superiore. Il calendario nella stessa barra apre le quattro settimane. Il microfono apre i comandi vocali.
 
 1. Scegli il giorno. Cerca per esercizio o muscolo tra 54 movimenti, varianti incluse.
-2. Usa **+** per inserire fino a sei movimenti diversi, le frecce per ordinarli e **×** sulla riga per rimuoverli. I giorni vuoti sono di riposo.
+2. Usa **+** per inserire tutti i movimenti diversi che desideri dal catalogo, le frecce per ordinarli e **×** sulla riga per rimuoverli. I giorni vuoti sono di riposo.
 3. Tocca **Imposta 4 settimane** sull’esercizio. Nella [tabella settimanale](docs/settimane.png) cambia solo i campi che desideri personalizzare. Inserisci ripetizioni singole o un intervallo come 8–10. Per le tenute inserisci una durata in secondi. Il recupero tra le serie è in secondi, con 0 per ripartire subito. Il cambio tra esercizi diversi resta quello previsto dal programma.
 4. Premi **Applica alla scheda**. Svuota un campo per tornare al valore automatico in grigio, usa ↺ per ripristinare una settimana o **Ripristina le 4 settimane** per tutto l’esercizio.
 5. Ripeti per gli altri giorni e premi **Salva e attiva**. La chiusura senza salvataggio scarta le modifiche.
@@ -212,7 +212,7 @@ Il codice originale è distribuito con [licenza MIT](LICENSE). Font, icone, mode
 
 ## Aggiornamenti
 
-In **Impostazioni** trovi la versione installata e **Verifica aggiornamenti**. TygerGym controlla anche all’apertura, quando torna in primo piano e quando torna la connessione. Se c’è una versione nuova puoi scegliere **Aggiorna ora** o **Più tardi**. Durante la seduta l’avviso rimane nascosto. Per pubblicare una nuova versione incrementa insieme il numero in `version.json`, la costante `release` in `index.html` e la versione della cache in `sw.js`.
+In fondo a **Impostazioni** trovi la versione installata e **Verifica aggiornamenti**. TygerGym controlla anche all’apertura, quando torna in primo piano e quando torna la connessione. Se c’è una versione nuova puoi scegliere **Aggiorna ora** o **Più tardi**. Durante la seduta l’avviso rimane nascosto. Per pubblicare una nuova versione incrementa insieme il numero in `version.json`, la costante `release` in `index.html` e la versione della cache in `sw.js`.
 
 ### Intro di avvio
 

@@ -3074,7 +3074,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     }
     function validPlan(days){
       return Array.isArray(days)&&days.length===7&&days.every(ids=>Array.isArray(ids)&&
-        ids.length<=6&&new Set(ids).size===ids.length&&ids.every(id=>catalog.has(id)))&&days.some(ids=>ids.length);
+        new Set(ids).size===ids.length&&ids.every(id=>catalog.has(id)))&&days.some(ids=>ids.length);
     }
     // Overrides follow the selected movement even when its position changes.
     const doseKey=(day,id)=>day+":"+id;
@@ -3184,7 +3184,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       const ids=draftDays[n],day=personalDay(PLAN[n],ids,draftDoses);
       el("buildDays").innerHTML=PLAN.map((d,i)=>`<button aria-pressed="${i===n}" onclick="appActions.showBuildDay(${i})">${d.short}<b>${draftDays[i].length||"–"}</b></button>`).join("");
       el("buildDay").textContent=day.title.split(" — ")[0];
-      el("buildCount").textContent=ids.length+" / 6 esercizi";
+      el("buildCount").textContent=ids.length+(ids.length===1?" esercizio":" esercizi");
       el("buildList").innerHTML=day.exercises.map((ex,i)=>{
         const s=getExSpec(ex,state.week),name=s.variant.name;
         return `<div class="buildRow"><button class="editDose" aria-label="Programma ${name}" onclick="appActions.editDose(${i})"><span>${i+1}. ${name}</span><small>${s.sets} × ${s.reps} · recupero ${fmt(s.intra)}</small><em>${ex.doses?"Modifica":"Imposta"} 4 settimane →</em></button>
@@ -3196,7 +3196,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         "Sett. "+state.week+" · "+plannedMinutes(day,state.week)+" min con riscaldamento e "+day.cardio.title.toLowerCase()+". Tocca un esercizio per impostare le 4 settimane.":
         "Aggiungi gli esercizi nell’ordine desiderato. I giorni vuoti restano di riposo.";
       const count=draftDays.filter(a=>a.length).length;
-      if(ids.length===6)el("buildHint").textContent+=" Per aggiungere un altro esercizio, rimuovine uno.";
       el("buildSummary").textContent=count?count+(count===1?" giorno":" giorni")+" · "+draftDays.flat().length+" esercizi":"Scegli il primo esercizio";
       el("activatePlan").disabled=!count;
       listMoves();
@@ -3212,22 +3211,29 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         if(!words.every(w=>(name+" "+muscles).toLowerCase().includes(w)))continue;
         const taken=ids.includes(id);
         lines.push(`<div class="buildRow"><span>${name}<small>${muscles}</small></span>
-          <button class="addMove" aria-label="Aggiungi ${name}" ${taken||ids.length>=6?"disabled":""} onclick="appActions.addMove('${id}')">${taken?"✓":"+"}</button></div>`);
+          <button class="addMove" aria-label="Aggiungi ${name}" ${taken?"disabled":""} onclick="appActions.addMove('${id}')">${taken?"✓":"+"}</button></div>`);
       }
       el("buildCatalog").innerHTML=lines.join("")||'<p class="muted">Nessun risultato. Cambia il filtro o la ricerca.</p>';
     }
     function addMove(id){
       const ids=draftDays[editDay];
-      if(ids.length>=6||ids.includes(id)||!catalog.has(id))return;
+      if(ids.includes(id)||!catalog.has(id))return;
+      const scroll=builder.querySelector(".builderScroll");
+      const catalogTop=el("buildCatalog").getBoundingClientRect().top;
+      const browsing=!el("buildSearch").value&&ids.length>=3;
       ids.push(id);
       el("buildSearch").value="";
       showBuildDay(editDay);
+      if(browsing)scroll.scrollTop=el("buildCatalog").getBoundingClientRect().top-catalogTop;
+      else if(ids.length>3)el("buildList").lastElementChild.scrollIntoView({block:"nearest"});
     }
     function changeMove(i,delta){
       const ids=draftDays[editDay];
       if(!delta)delete draftDoses[doseKey(editDay+1,ids.splice(i,1)[0])];
       else if(ids[i+delta])[ids[i],ids[i+delta]]=[ids[i+delta],ids[i]];
       showBuildDay(editDay);
+      const row=el("buildList").children[Math.min(i+delta,ids.length-1)];
+      row?.scrollIntoView({block:"nearest"});
     }
     function switchPlan(custom,days=state.personal){
       if(p.active||(custom&&!validPlan(days)))return;
@@ -3281,7 +3287,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       restored.custom=!!restored.personal&&data.custom===true;
       restored.freePace=data.freePace===true;
       restored.upperFirst=data.upperFirst===true;
-      if(!integer(restored.previewExIdx,0,5))restored.previewExIdx=0;
+      if(!integer(restored.previewExIdx,0,catalog.size-1))restored.previewExIdx=0;
       if(!["oggi","mese","progressi","impostazioni"].includes(restored.tab))restored.tab="oggi";
       return restored;
     }
@@ -3878,7 +3884,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         const s=getExSpec(ex,state.week),active=state.previewExIdx===i;
         return `<section class="exerciseLine">
           <button class="exerciseTitle" aria-expanded="${active}" onclick="appActions.previewEx(${i})">
-            <span class="stepIndex">0${i+1}</span><span><b>${s.variant.name}</b>
+            <span class="stepIndex">${String(i+1).padStart(2,"0")}</span><span><b>${s.variant.name}</b>
             <small>${s.sets} × ${s.reps} · Recupero ${fmt(s.intra)}</small></span>${icon("chevron-right")}
           </button>
           ${active?`${ex.variants.length>1?`<select class="select-in" aria-label="Variante esercizio" onchange="appActions.setVariant('${ex.id}',this.value,${i})">
@@ -4017,11 +4023,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           </div>
           <p class="muted mt-2">${state.freePace?"La voce indica l’obiettivo. Tocca Cambia lato o Fine serie quando hai finito. Il recupero parte da solo. Gli esercizi a secondi restano cronometrati.":"La voce scandisce le ripetizioni. Il recupero parte dopo l’ultima ripetizione o quando tocchi Fine serie."}</p>
         </section>
-        <section class="card">
-          <h3>TygerGym · Versione ${release}</h3>
-          <p id="releaseStatus" class="muted mt-2" role="status"></p>
-          <button class="btn btn-ghost btn-full mt-2" onclick="appActions.checkRelease()">Verifica aggiornamenti</button>
-        </section>
         <section class="card routine">
           <h3>${state.custom?"La mia settimana":"Inizio della settimana"}</h3>
           <div ${state.custom?"hidden":""}>
@@ -4068,6 +4069,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           <p class="muted mt-2"><b>iPhone · Safari</b><br>Condividi → Aggiungi alla schermata Home → Aggiungi. Se disponibile, attiva Apri come app web.</p>
           <p class="muted mt-2">I dati restano sul dispositivo. Usa il backup JSON per trasferirli.</p>
         </div>
+        <section class="card">
+          <h3>TygerGym · Versione ${release}</h3>
+          <p id="releaseStatus" class="muted mt-2" role="status"></p>
+          <button class="btn btn-ghost btn-full mt-2" onclick="appActions.checkRelease()">Verifica aggiornamenti</button>
+        </section>
       `;
     }
 
@@ -4080,7 +4086,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     /* =========================================================================
        7. EXPOSE ACTIONS
     ========================================================================= */
-    const release=14;
+    const release=15;
     let available=0,deferred=0,checking=false,releaseStatus="";
     function showRelease(){
       el("updateNotice").hidden=p.active||available<=release||available===deferred;

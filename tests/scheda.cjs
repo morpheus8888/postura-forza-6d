@@ -58,6 +58,27 @@ const path=require("node:path");
     await page.getByText("Attiva la mia scheda").click();
     await page.evaluate(()=>appActions.jumpDay(7));
     assert.equal(await page.locator(".stepIndex").count(),2);
+    await click("#planShortcut");
+    for(let i=0;i<10;i++)await page.locator(".addMove:enabled").first().click();
+    assert.equal(await page.innerText("#buildCount"),"12 esercizi");
+    await click("#activatePlan");
+    await page.reload();
+    await page.evaluate(()=>appActions.jumpDay(7));
+    assert.equal(await page.locator(".stepIndex").count(),12);
+    assert.equal(await page.locator(".stepIndex").nth(9).innerText(),"10");
+    await page.evaluate(()=>{
+      appActions.previewEx(11);appActions.selectWeek(2);
+      const backup=readBackup(localStorage.getItem(STORE_KEY));
+      if(backup.previewExIdx!==11||backup.personal[6].length!==12)throw Error("long backup");
+      appActions.play();appActions.skip();
+      for(let i=0;i<11;i++)appActions.skipExercise();
+      if(p.exIdx!==11||p.phase!=="READY")throw Error("last exercise");
+      appActions.skipExercise();
+      if(p.phase!=="CARDIO")throw Error("cardio");
+    });
+    await page.reload();
+    await click("#nav-impostazioni");
+    assert.equal(await page.locator("#mainView > :last-child #releaseStatus").count(),1);
     assert.deepEqual(errors,[]);
     console.log("OK · editor, 54 movimenti × 4 settimane, domenica, avvio, backup e ripristino programma");
   }finally{await browser.close()}
