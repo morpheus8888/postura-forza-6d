@@ -75,7 +75,7 @@ const path=require("node:path");
     assert.match(await page.innerText("#move"),/Pulley/);
     await page.selectOption("#cue select","m10");
     await click("#next");
-    assert(await page.evaluate(()=>p.phase==="READY"&&spokenText.at(-1).includes("40 gradi")));
+    assert(await page.evaluate(()=>p.phase==="READY"&&spokenText.at(-1).includes("47 gradi")));
     await click("#stop");await click("#modalOk");
     assert.equal(await page.evaluate(()=>sessionStorage.getItem("tyger.live")),null);
     await click("#audioSetup");

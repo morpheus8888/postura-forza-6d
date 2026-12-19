@@ -51,3 +51,9 @@ Con `MUSCLES_GLB` impostato, il test campiona 33 istanti per ciascuna delle 12 v
 - Nel pulley largo la barra si arresta davanti al torace. Nelle trazioni assistite la barra è fissa e il supporto segue le ginocchia. L’altezza del mento è stimata dal profilo della testa.
 
 Le distanze di montaggio sono adattamenti al modello. Il controllo riguarda campioni discreti, esclude il contatto fra cavi incrociati e non misura le forze alle articolazioni. Per i protocolli e i limiti di ogni esercizio consulta il [registro](fonti-esercizi.md).
+
+## Rematori con petto in appoggio
+
+Per il rematore stretto e quello alto il modello riprende le varianti B/AD e B/AB di [García-Jaén e colleghi, pagina 1873](https://efsupit.ro/index.php/jpes/article/download/1953/1953#page=3). La descrizione generale riporta 45°, il metodo indica una regolazione di 47°. Schermata, appoggio 3D e guida vocale usano quest’ultimo valore. La figura 1 mostra le ginocchia sulla seduta. La larghezza delle imbottiture e la traiettoria intermedia sono adattate al modello.
+
+Il test misura l’orientamento della panca, gli appoggi fissi, la distanza laterale dei manubri dal bordo e l’estensione iniziale dei gomiti. Controlla che nella variante stretta i gomiti rimangano vicini al busto e in quella alta gli omeri raggiungano 90° rispetto all’asse del tronco in chiusura. Con il modello anatomico caricato controlla anche la prossimità di torace e gambe ai due cuscini in 17 pose. La tolleranza di 5 mm è una scelta grafica. Lo studio misura l’attività muscolare e non fornisce coordinate della mano per l’intero ciclo.

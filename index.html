@@ -1851,7 +1851,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       m83:["P","Partenza in ginocchio con braccia verticali. Il modello arriva a circa 90° tra braccio e tronco. La figura 1 documenta posizioni statiche. Il passaggio continuo e la scelta dell’escursione sono illustrativi.","https://highfit.com.br/wp-content/uploads/2017/03/MARCHETTI2015-ABwheel.pdf#page=3",16649890],
       m23:["P","Trazione assistita alla macchina con mani fisse. Il secondo studio misura la scapola nella versione senza assistenza. La pedana segue le ginocchia.","10.19080/JPFMTS.2018.05.555669",26383875],
       m22:["P","Presa neutra stretta e busto verticale. La figura 2e usa la distanza tra gli acromion. Il modello la stima dai centri delle spalle.",40981044,24245055],
-      m10:["P","Remata con manubri e torace sostenuto su panca inclinata. I 40° sono una scelta del modello. Il terzo studio descrive il gesto di tirata su panca.",38689579,40728831,23900903],
+      m10:["P","Remata con manubri, variante B/AD con gomiti vicini al busto. García-Jaén e colleghi indicano 45° nella descrizione generale e 47° nel metodo a pagina 1873. Il modello segue il metodo. Lo studio misura attività muscolare.","10.7752/jpes.2021.04236",38689579,40728831,23900903],
       m11:["K","Remata seduta a busto verticale con gomiti inizialmente estesi. Il triangolo si avvicina all’addome, come nella figura 1 del secondo studio.",18076253,43081124],
       m43:["K","Busto verticale, gomiti inizialmente estesi. La barra si avvicina al margine inferiore del petto, come nella figura 1 del secondo studio.",18076253,43081124],
       m84:["P","Alzata laterale fino alla linea delle spalle. La puleggia è all’altezza iniziale della mano. Il modello mostra due lati insieme.",40692697],
@@ -1888,7 +1888,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       m95:["K","Stacco su una gamba. I riferimenti descrivono l’appoggio monopodalico con manubri, gli effetti del carico e le forze muscolari.",40843842,38093908,35307884],
       m96:["A","Stacco rumeno con appoggio sfalsato. Il riferimento riguarda il gesto bilaterale, non la ripartizione del peso.",30662500],
       m104:["K","Tirata davanti al petto a busto verticale. La presa prona ampia è pari a 1,5 volte la distanza tra le spalle nel modello, come nella figura 2a del primo studio.",40981044,24245055,20543740],
-      m105:["A","Remata alta con torace sostenuto. Il modello combina appoggio e gomiti più aperti rispetto alla remata stretta.",40728831,23900903,32940548],
+      m105:["P","Remata con manubri, variante B/AB con braccia aperte a 90° rispetto al busto in chiusura. García-Jaén e colleghi indicano 45° nella descrizione generale e 47° nel metodo a pagina 1873. Il modello segue il metodo. Lo studio misura attività muscolare.","10.7752/jpes.2021.04236",40728831,23900903,32940548],
       m97:["P","Pulldown a braccia tese, figura 1b. Busto verticale, presa alla larghezza delle spalle. La barra passa dal livello del lobo dell’orecchio a quello dell’ombelico. Il modello stima questi punti dal collo e dal tronco.", "10.3390/app122111138"],
       m99:["A","Apertura orizzontale prona. I riferimenti descrivono l’appoggio con rotazione esterna e il gesto a busto flesso. L’inclinazione della panca è illustrativa.",40671042,41964926],
       m98:["P","Elevazione delle braccia a Y. Lo studio analizza i segnali di movimento scapolare, senza fissare l’angolo della panca.",37458020]
@@ -1902,6 +1902,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     const cardioId=plan=>plan.title.startsWith("Cyclette")?"cyclette":plan.title.startsWith("Stepper")?"stepper":"tapis";
     const sourceData=id=>motionRefs[id]||aerobicRefs[id];
     const bibliography={
+      "10.7752/jpes.2021.04236":["García-Jaén et al. (2021)","Electromyographical responses of the lumbar, dorsal and shoulder musculature during the bent-over row exercise: a comparison between standing and bench postures (a preliminary study)"],
       "10.34518/rjsp.13.0_40":["Oki e Nabekura (2021)", "Effects of rapid bodyweight squat training on the rate of force development (RFD)"],
       "https://highfit.com.br/wp-content/uploads/2017/03/MARCHETTI2015-ABwheel.pdf#page=3":["Marchetti et al. (2015)", "Muscle Activation Pattern During Isometric Ab Wheel Rollout Exercise in Different Shoulder Angle-Positions"],
   "10.19080/JPFMTS.2018.05.555669": [
@@ -2609,7 +2610,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         iPad.rotation.x = THREE.MathUtils.degToRad(-40);
         const iBase = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.62, 0.08), darkMetal);
         iBase.position.set(0, 0.31, 0.28);
-        incBench.add(iPad, iBase);
+        const kneeSeat=new THREE.Mesh(new THREE.BoxGeometry(.34,.064,.55),padMat);
+        kneeSeat.position.set(0,.239,-.528);
+        const seatLeg=new THREE.Mesh(new THREE.BoxGeometry(.07,.287,.07),darkMetal);
+        seatLeg.position.set(0,.0635,-.58);
+        incBench.add(iPad, iBase,kneeSeat,seatLeg);
         this.propsGroup.add(incBench);
 
         // 5. Roman Chair 45°
@@ -2744,8 +2749,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         if(anim==="leg_curl")r.bench.position.y=-.046;
         if(name.includes("Step-Up"))r.bench.position.set(.42,-.24,.29);
         r.bench.visible=(p==="hip_bench" && !/Bridge|Nordic/.test(name)) || p==="lunge_bench";
-        r.incBench.children[0].rotation.x=THREE.MathUtils.degToRad(name.includes("Spinte Manubri")?-30:-40);
-        r.incBench.children[0].scale.x=name.includes("Y-Raise")?.69:1;
+        const supportedRow=["m10","m105"].includes(this.curVariant.id);
+        const [back,base,knees,post]=r.incBench.children;
+        knees.visible=post.visible=supportedRow;
+        back.rotation.x=THREE.MathUtils.degToRad(supportedRow?-47:name.includes("Spinte Manubri")?-30:-40);
+        base.scale.y=supportedRow?1.37:1;
+        base.position.y=supportedRow?.345:.31;
+        back.scale.x=supportedRow?.8:name.includes("Y-Raise")?.69:1;
         r.incBench.visible=/Appoggio|Y-Raise|Spinte Manubri|T-Bar|90° su Panca/.test(name);
         r.roman.visible=p==="roman_chair" && !/Bird|Superman/.test(name);
         r.cableCol.visible=(p==="cable"||p==="bandface") && !/Band|Trazioni/.test(name);
@@ -3066,7 +3076,23 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             hip(standing-.055*this.transition,-.16*this.transition,44*this.transition);
             legs();
           }else if(seated){hip(.54,0);legs(ankle+.19,.693)}
-          else if(inclined){
+          else if(["m10","m105"].includes(this.curVariant.id)){
+            // García-Jaén et al., p. 1873, Fig. 1. Supported B/AB and B/AD.
+            hip(.723,-.13,42);
+            bench.rotation.y=0;bench.position.set(0,.08,.01);
+            both((s,k)=>{
+              rot(s+"Leg",90-42-4.66);
+              pitch(s+"Foot",165);
+              const high=this.curVariant.id==="m105";
+              const a=(19+71*v)*rad;
+              const extension=75*v*rad;
+              const direction=high?vec(k*Math.sin(a),-Math.cos(a),0):
+                vec(.14*k,-Math.cos(extension),-Math.sin(extension));
+              aimAt(s+"Arm",s+"ForeArm",direction);
+              aimAt(s+"ForeArm",s+"Hand",vec(k*(high?.18*(1-v):.14),-1,0));
+            });
+            return;
+          }else if(inclined){
             hip(.723,-.13,49);
             legs(.07,-.60);
             bench.rotation.y=0;bench.position.set(0,.033,.01);
@@ -3089,7 +3115,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
               const start=Math.sqrt((upper+fore-.0002)**2-x*x-y*y);
               arm(s,x*k,y,start+((wide?.215:.17)-start)*v,wide?vec(k,-.36,-1):vec(.05*k,-1,-1));
             }
-            else if(this.curVariant.id==="m105")arm(s,k*(.09+.18*v),-.524+.278*v,.015-.104*v,vec(k,0,-.55));
             else arm(s,k*(name.includes("T-Bar")?.086:.07+.045*v),-.529+.225*v,.012-.204*v,vec(.28*k,0,-1));
           });
         }else if(anim==="rear_delt" || anim==="face_pull"){
@@ -3202,7 +3227,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         // cannot describe the movement. Follow the moving segment instead.
         if(/Bird-Dog/.test(name))return p.active && p.phase==="WORK" && !p.side
           ? this.bones.mixamorigRightHand : this.bones.mixamorigLeftHand;
-        if(this.propRefs.cableCol?.visible)return this.bones.mixamorigLeftHand;
+        if(this.propRefs.cableCol?.visible||anim==="row")return this.bones.mixamorigLeftHand;
         if(anim==="calfseat"||anim==="calf")return this.bones.mixamorigLeftFoot;
         if(anim==="back_ext" || /Nordic|Push-Up|Trazioni|Good Morning/.test(name))
           return this.bones.mixamorigNeck;
@@ -3339,7 +3364,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           }
           if(this.propRefs.band.visible)this.propRefs.band.geometry.setFromPoints([_vA,_vB]);
           if (this.propRefs.dbL.visible || this.propRefs.dbR.visible) {
-            const neutral=/Rumeno|Affondi|Step-Up|Walk|Suitcase|Hammer|Trap Bar|Scrollate|Laterali|90°|Y-Raise|Good Morning|Appoggio/.test(this.curVariant.name);
+            const neutral=this.curVariant.id!=="m105"&&/Rumeno|Affondi|Step-Up|Walk|Suitcase|Hammer|Trap Bar|Scrollate|Laterali|90°|Y-Raise|Good Morning|Appoggio/.test(this.curVariant.name);
             // In a hammer curl the handle follows the forearm through horizontal.
             for(const [db,side,center] of [[this.propRefs.dbL,"Left",_vA],[this.propRefs.dbR,"Right",_vB]]){
               db.rotation.set(0,neutral?Math.PI/2:0,0);
@@ -3649,6 +3674,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           }
           if(/Push-Up|Bird-Dog|Superman|Bridge/.test(variant.name)){
             this.controls.target.y=.39;this.camera.position.set(2.45,.95,.81);
+          }
+          if(["m10","m105"].includes(variant.id)){
+            this.controls.target.set(0,.82,-.09);
+            this.camera.position.set(...(variant.id==="m105"?[1.15,1.65,-2.14]:[2.48,1.36,-.97]));
           }
           if(variant.anim==="overhead")this.controls.target.y=1.04;
           if(variant.anim==="roll"){this.controls.target.set(0,.45,.5);this.camera.position.set(2.4,.95,1.05)}
@@ -4142,7 +4171,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     // The local Italian clips work even when the OS has no Italian speech engine.
     let audioContext,spoken=0,wake,clips,voiceWarning=false,loadingVoice=true;
     const sources=new Set(),buffers=new Map();
-    const voiceReady=fetch("./coach-it-v18.json").then(r=>r.ok?r.json():null)
+    const voiceReady=fetch("./coach-it-v21.json").then(r=>r.ok?r.json():null)
       .then(data=>clips=data).catch(()=>null).finally(()=>{loadingVoice=false});
     function unlockAudio(){
       try{
@@ -4329,7 +4358,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       render();
     }
     function moveName(v){
-      return v.name+(/Appoggio|Y-Raise|90° su Panca/.test(v.name)?" · panca 40°":"");
+      return v.name+(["m10","m105"].includes(v.id)?" · panca 47°":/Y-Raise|90° su Panca/.test(v.name)?" · panca 40°":"");
     }
     function prepare(){
       closeEntry();
@@ -4987,7 +5016,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     /* =========================================================================
        7. EXPOSE ACTIONS
     ========================================================================= */
-    const release=20;
+    const release=21;
     let available=0,deferred=0,checking=false,releaseStatus="";
     function showRelease(){
       el("updateNotice").hidden=p.active||available<=release||available===deferred;

@@ -73,6 +73,24 @@ function check(x) {
       }
     }
     traceBounds.expandByPoint(v.traceJoint().getWorldPosition(new THREE.Vector3()));
+    if(["m10","m105"].includes(x.id)){
+      const [pad,,seat]=v.propRefs.incBench.children;
+      assert(seat.visible&&Math.abs(pad.rotation.x*180/Math.PI+47)<.001,name+" panca");
+      pin("Hips");pin("Neck");
+      for(const side of ["Left","Right"]){
+        pin(side+"Leg");
+        const shoulder=pos(side+"Arm"),elbow=pos(side+"ForeArm"),hand=pos(side+"Hand");
+        const arm=elbow.clone().sub(shoulder);
+        const bend=arm.clone().negate().angleTo(hand.clone().sub(elbow))*180/Math.PI;
+        if(!i)assert(bend>169,name+" estensione iniziale");
+        if(x.id==="m10")assert(Math.abs(arm.x)<.04,name+" gomito vicino al busto");
+        if(i===90&&x.id==="m105"){
+          const angle=arm.angleTo(pos("Hips").sub(pos("Neck")))*180/Math.PI;
+          assert(Math.abs(angle-90)<.5&&Math.abs(bend-90)<.5,name+" abduzione e gomito");
+        }
+        assert(Math.abs(hand.x)>(x.id==="m105"?.14:.065)+.17*pad.scale.x,name+" dischi e panca");
+      }
+    }
     if(anim==="roll"){
       for(const side of ["Left","Right"]){
         pin(side+"Leg");
@@ -406,7 +424,8 @@ if (process.env.MUSCLES_GLB)
         (b) => b.visible,
       );
       if (support) {
-        const pad = support.children[0];
+        const supportedRow=["m10","m105"].includes(x.id);
+        for(const pad of supportedRow?[support.children[0],support.children[2]]:[support.children[0]]){
         pad.geometry.computeBoundingBox();
         const b = pad.geometry.boundingBox.max;
         const localPoint = new THREE.Vector3();
@@ -415,12 +434,16 @@ if (process.env.MUSCLES_GLB)
           v.animateRig(0);
           support.updateMatrixWorld(true);
           const inv = pad.matrixWorld.clone().invert();
+          let gap=Infinity;
           for (const m of scene.children.slice(24)) {
-            for (let j = 0; j < m.geometry.attributes.position.count; j += 7) {
+            for (let j = 0; j < m.geometry.attributes.position.count; j += supportedRow?1:7) {
               body
                 .getVertexPosition(m.userData.first + j, localPoint)
                 .applyMatrix4(body.matrixWorld)
                 .applyMatrix4(inv);
+              if(supportedRow&&Math.abs(localPoint.x)<b.x&&Math.abs(localPoint.z)<b.z&&
+                 (pad===support.children[2]?/tibialis|longus/.test(m.name):/pectoralis-major/.test(m.name)))
+                gap=Math.min(gap,Math.abs(localPoint.y-b.y));
               const depth = Math.min(
                 b.x - Math.abs(localPoint.x),
                 b.y - Math.abs(localPoint.y),
@@ -430,6 +453,8 @@ if (process.env.MUSCLES_GLB)
                 throw Error(x.name + " panca " + m.name + " " + depth);
             }
           }
+          if(supportedRow)assert(gap<.005,x.name+" distanza appoggio "+gap);
+        }
         }
       }
       const drawn = new Set(body.geometry.index.array.subarray(0,body.geometry.drawRange.count));
