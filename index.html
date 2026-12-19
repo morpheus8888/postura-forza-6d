@@ -676,7 +676,7 @@ body.home #timerDock{padding:calc(16px + env(safe-area-inset-top)) 20px 14px}
 #tygerIntro img{border-radius:50%;background:white}
 #tygerIntro strong{position:relative;display:flex;font:italic 800 36px/1.2 Manrope,sans-serif;letter-spacing:-1.6px}
 #tygerIntro span{animation:tygerWord .32s var(--wordDelay,.12s) cubic-bezier(.16,1,.3,1) both}
-#tygerIntro.film{--wordDelay:1.65s}
+#tygerIntro.film{--wordDelay:1.83s}
 #tygerIntro span+span{color:var(--lime);animation-delay:calc(var(--wordDelay,.12s) + .07s);--start:22px}
 #tygerIntro.reveal:not(.film) img{animation:plainMark .45s ease-out both}
 @keyframes plainMark{from{opacity:0;transform:scale(1.12)}}
@@ -785,7 +785,11 @@ body:has(#builder[open]){overflow:hidden}
         shader(gl.FRAGMENT_SHADER,`
           precision highp float;
           varying vec2 shot,art;
-          uniform sampler2D film,logo,cutout,profile;
+          uniform sampler2D film,logo,cutout,profile,filmField,logoField;
+          vec3 distances(vec3 encoded){
+            vec3 d=(encoded*255.-128.)/12.9;
+            return d*abs(d);
+          }
           uniform float t, disk;
           void main(){
             vec3 fur=texture2D(film,shot).rgb;
@@ -815,19 +819,24 @@ body:has(#builder[open]){overflow:hidden}
             float alpha=inside*mix(1.,mask,smoothstep(.01,.30,t));
             vec3 color=drawing;
             if(t>.42){
-              // Move the etched features with the mesh. Replace ink at its
-              // moving boundary, avoiding two sets of translucent stripes.
-              float progress=smoothstep(.42,.99,t);
-              float field=mix(printColor.r,mark.r,progress);
-              float stroke=smoothstep(.37,.63,field);
-              float tint=max(mark.r-mark.b,printColor.r-printColor.b);
-              float edge=smoothstep(0.,.26,progress)*(1.-smoothstep(.74,1.,progress));
-              // Surfaces present in just one outline fade to transparent,
-              // never through the white background of the icon.
-              float a=alpha*(1.-progress),b=silhouette*progress;
-              vec3 pigment=(drawing*a+mark*b)/max(a+b,.0001);
-              color=mix(pigment,vec3(stroke),edge*(1.-tint)*alpha*silhouette);
-              alpha=a+b;
+              float u=clamp((t-.42)/.58,0.,1.);
+              vec3 a=distances(texture2D(filmField,shot).rgb)/1.5;
+              vec3 b=distances(texture2D(logoField,art).rgb)*.9;
+              // A continuous contour wave from forehead to muzzle to plates.
+              float delay=.19*smoothstep(.15,.83,art.y)+.08*smoothstep(.18,.4,abs(art.x-.5));
+              float p=smoothstep(delay,.72+delay,u);
+              vec3 edge=mix(a,b,p);
+              // Maintain stroke weight where narrow stripes bend across one
+              // another. This correction vanishes at both exact endpoints.
+              float middle=4.*p*(1.-p);
+              float detail=1.-smoothstep(.51,.68,art.y);
+              edge.x-=middle*detail*min(1.18,.18*abs(a.x-b.x));
+              vec3 fill=smoothstep(vec3(-1.),vec3(1.),edge);
+              vec3 paint=mix(vec3(fill.x),vec3(1.,.62,.08),fill.z);
+              float enter=smoothstep(0.,.14,u);
+              float settle=smoothstep(.84,1.,u);
+              color=mix(mix(drawing,paint,enter),mark,settle);
+              alpha=mix(mix(alpha,fill.y,enter),silhouette,settle);
             }
             // Grow the disk behind the isolated artwork only during pullback.
             float r=length((gl_FragCoord.xy-vec2(360.,391.5))/518.4);
@@ -839,36 +848,32 @@ body:has(#builder[open]){overflow:hidden}
         gl.linkProgram(program);
         if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
         gl.useProgram(program);
-        // Rows: artwork Y, film Y, then half widths at the nose, eyes,
-        // cheeks, ears and ends of the bar. The bar offsets follow the bend in the artwork.
-        const rows=[
-          [-120,-50,24,52,94,135,171,226],
-          [78,105,24,54,94,146,174,226],
-          [116,139,23,49,86,141,170,226],
-          [169,219,25,57,99,137,172,226],
-          [211,266,24,54,95,134,168,226],
-          [244,308,22,51,91,133,170,226],
-          [280,356,21,46,84,127,164,226],
-          [302,365,21,49,85,125,161,226],
-          [340,374,25,51,91,129,163,226],
-          [366,403,26,52,93,131,166,226],
-          [430,423,24,54,96,134,171,226],
-          [550,580,26,53,97,135,171,226],
-          [680,710,26,53,97,135,171,226]
+        // Corresponding half-face landmarks. Each row gives the Y coordinates
+        // down one column, from the ear through the jaw and into the bar.
+        // The narrow metal grips expand into plates while the shaft bends.
+        const columns=[
+          // logo X, distance from shot centre, logo Ys, film Ys (360 x 640)
+          [0,0,   [80,109,138,169,210,249,280,304,327,341,353,390,430],[111,135,157,191,265,305,356,365,370,374,388,408,419]],
+          [24,22, [83,110,141,171,211,247,280,308,328,341,353,393,417],[116,136,157,188,265,306,354,362,369,374,390,409,417]],
+          [51,54, [94,119,150,175,211,244,275,302,327,341,353,383,407],[125,147,168,194,266,299,325,347,365,374,384,395,406]],
+          [76,76, [103,126,150,178,205,234,266,303,332,344,354,377,392],[131,156,172,198,256,281,307,331,366,374,384,391,403]],
+          [98,94, [99,123,147,173,210,243,272,312,335,347,357,369,393],[121,150,170,195,245,283,310,323,366,374,386,393,402]],
+          [118,118,[81,114,141,172,204,238,270,305,339,350,360,382,407],[110,142,163,181,212,261,288,310,363,374,386,397,407]],
+          [133,135,[95,122,151,179,211,239,274,301,318,352,389,402,416],[104,133,147,184,217,264,289,310,362,374,384,387,402]],
+          [153,145,[108,132,161,188,224,260,280,301,311,356,392,405,416],[107,128,143,201,233,269,290,311,362,374,384,387,402]],
+          [187,159,[108,132,161,188,224,260,280,308,320,360,392,408,418],[107,128,143,201,233,269,290,311,362,374,384,387,402]],
+          [207,172,[108,132,161,188,224,260,280,327,353,363,372,402,420],[107,128,143,201,233,269,290,311,362,374,386,399,420]],
+          [410,425,[108,132,161,188,224,260,280,327,353,363,372,402,420],[107,128,143,201,233,269,290,311,362,374,386,399,420]]
         ];
-        const points=[],xs=[0,24,51,91,132,165,208,410];
+        const points=[];
         function vertex(i,j){
-          const row=rows[i],k=Math.abs(j),sign=Math.sign(j);
-          const x=sign*(k===0?0:k===7?420:row[k+1]);
-          const bar=i===8?Math.min(18,Math.max(0,k-1)*3.6):0;
-          const chin=i===10?Math.min(k,3)*5:0;
-          return [168+x,row[1]-chin,256+sign*xs[k],row[0]+bar];
+          const [x,width,logoY,filmY]=columns[Math.abs(j)],sign=Math.sign(j);
+          const y=i<0?-120:logoY[i]??680,sy=i<0?-50:filmY[i]??710;
+          return [168+sign*width,sy,256+sign*x,y];
         }
-        for(let i=0;i<rows.length-1;i++)for(let j=-7;j<7;j++){
-          // Subdivide each landmark patch so the eyelids, ears and jaw
-          // can move independently without creasing the surrounding stripes.
+        for(let i=-1;i<13;i++)for(let j=1-columns.length;j<columns.length-1;j++){
           const a=vertex(i,j),b=vertex(i,j+1),c=vertex(i+1,j),d=vertex(i+1,j+1);
-          const n=6;
+          const n=4;
           function append(x,y){
             const u=x/n,v=y/n;
             for(let k=0;k<4;k++)points.push((a[k]*(1-u)+b[k]*u)*(1-v)+(c[k]*(1-u)+d[k]*u)*v);
@@ -916,16 +921,64 @@ body:has(#builder[open]){overflow:hidden}
           ctx.putImageData(pixels,0,0);
           return mask;
         }
-        let ready=false;
+        // Encode signed distances for the stripes, outline and iris separately.
+        // Each edge advances in space instead of switching on a colour threshold.
+        function distanceMap(image,outline,source){
+          const c=document.createElement("canvas");
+          const w=c.width=outline.width,h=c.height=outline.height,n=w*h;
+          const ctx=c.getContext("2d",{willReadFrequently:true});
+          ctx.drawImage(image,0,0,w,h);
+          const pixels=ctx.getImageData(0,0,w,h),rgba=pixels.data;
+          const matte=outline.getContext("2d").getImageData(0,0,w,h).data;
+          const lum=new Float32Array(n),labels=new Uint8Array(n),dist=new Float32Array(n);
+          for(let i=0;i<n;i++)lum[i]=(.299*rgba[i*4]+.587*rgba[i*4+1]+.114*rgba[i*4+2])/255;
+          for(let i=0;i<n;i++){
+            const x=i%w,y=(i/w)|0,k=4*i;
+            const inside=matte[k]>127;
+            let white=lum[i]>.5,eye=rgba[k]-rgba[k+2]>65;
+            if(source){
+              const d=2*w;
+              const avg=(lum[i-d-2]+lum[i-d+2]+lum[i+d-2]+lum[i+d+2])*.25;
+              const level=(y>570&&y<607&&Math.abs(x-252)<65) ? .25 : .438;
+              white=lum[i]+.85*(lum[i]-avg)>level;
+              eye=Math.abs(y-400)<13&&Math.hypot((Math.abs(x-252)-80)/18,(y-400)/13)<.8&&lum[i]>.074;
+            }
+            labels[i]=(inside?2:0)|(inside&&white&&!eye?1:0)|(eye?4:0);
+          }
+          for(let channel=0;channel<3;channel++){
+            const flag=1<<channel;
+            dist.fill(96);
+            for(let i=w+1;i<n-w-1;i++){
+              if(((labels[i]^labels[i-1])|(labels[i]^labels[i+1])|
+                  (labels[i]^labels[i-w])|(labels[i]^labels[i+w]))&flag)dist[i]=.5;
+              else dist[i]=Math.min(96,dist[i-1]+1,dist[i-w]+1,dist[i-w-1]+1.414,dist[i-w+1]+1.414);
+            }
+            for(let i=n-w-2;i>w;i--){
+              const d=dist[i]=Math.min(dist[i],dist[i+1]+1,dist[i+w]+1,dist[i+w+1]+1.414,dist[i+w-1]+1.414);
+              rgba[4*i+channel]=128+Math.round((labels[i]&flag?1:-1)*12.9*Math.sqrt(d));
+            }
+          }
+          // Clamp-to-edge sampling must see exterior distances, not white pixels.
+          for(let i=0;i<n;i++){
+            if(i<=w||i>=n-w-1)rgba[4*i]=rgba[4*i+1]=rgba[4*i+2]=0;
+            rgba[i*4+3]=255;
+          }
+          ctx.putImageData(pixels,0,0);
+          return c;
+        }
+        let ready=false,sourceMask;
         function bindArtwork(){
           texture(1,"logo",logo);
-          texture(2,"cutout",silhouette());
+          const outline=silhouette();
+          texture(2,"cutout",outline);
+          texture(5,"logoField",distanceMap(logo,outline,false));
           // Outline traced in source pixels from frame 123 of tyger-bite.webm.
           const matte=document.createElement("canvas");
           matte.width=540;matte.height=960;
           const brush=matte.getContext("2d");
           brush.fillStyle="white";
           brush.fill(new Path2D("M0 543 H158 Q131 524 136 497 Q37 488 36 400 Q33 314 108 247 Q15 240 34 167 Q39 148 79 174 L147 197 Q250 138 360 197 L455 157 Q489 145 471 214 Q461 240 400 251 Q476 329 467 412 Q456 479 368 496 Q366 522 345 543 H540 V581 H309 Q306 623 255 628 Q198 625 193 581 H0 Z"));
+          sourceMask=matte;
           texture(3,"profile",matte);
           ready=true;
         }
@@ -934,6 +987,7 @@ body:has(#builder[open]){overflow:hidden}
           if(!logo.naturalWidth||gl.isContextLost())return;
           if(!ready)bindArtwork();
           texture(0,"film",video);
+          texture(4,"filmField",distanceMap(video,sourceMask,true));
           const v=video.getBoundingClientRect(),m=logo.getBoundingClientRect();
           const cx=v.left+v.width*168/360,cy=v.top+v.height/2;
           const scale=m.width/(v.height*.72);
@@ -944,13 +998,19 @@ body:has(#builder[open]){overflow:hidden}
           const ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
           function draw(){
             const ms=performance.now()-begin;
-            gl.uniform1f(t,Math.min(1,ms/1370));
-            gl.uniform1f(disk,ease((ms-1320)/440));
-            gl.uniform1f(shape,ease((ms-560)/805));
+            gl.uniform1f(t,ms<=575.4?ms/1370:Math.min(1,.42+.58*(ms-575.4)/955));
+            gl.uniform1f(disk,ease((ms-1535)/320));
+            gl.uniform1f(shape,ease((ms-575.4)/955));
             gl.drawArrays(gl.TRIANGLES,0,points.length/4);
-            const travel=ease((ms-1290)/600);
+            const travel=ease((ms-1515)/490);
             canvas.style.transform=`translate(${dx*travel}px,${dy*travel}px) scale(${1+(scale-1)*travel})`;
-            if(ms<1890&&!gl.isContextLost())frame=requestAnimationFrame(draw);
+            // Present the fully registered frame before handing off to the
+            // identical static icon. A slow frame must not skip the endpoint.
+            if(ms<2005&&!gl.isContextLost())frame=requestAnimationFrame(draw);
+            else if(!gl.isContextLost()&&!canvas.dataset.settled){
+              canvas.dataset.settled="true";
+              frame=requestAnimationFrame(draw);
+            }
             else{canvas.remove();intro.classList.remove("morphing");releaseMorph?.()}
           }
           draw();
@@ -3873,7 +3933,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     /* =========================================================================
        7. EXPOSE ACTIONS
     ========================================================================= */
-    const release=12;
+    const release=13;
     let available=0,deferred=0,checking=false,releaseStatus="";
     function showRelease(){
       el("updateNotice").hidden=p.active||available<=release||available===deferred;
