@@ -77,3 +77,14 @@ Il controllo con il modello anatomico campiona 40 pose per ciascuna delle tre va
 Quando il percorso proiettato misura meno di 31 pixel sull’asse più lungo, un riquadro laterale mostra gli stessi punti ingranditi, con indicazione della scala. Rimane visibile la traiettoria originale sul corpo. Il riquadro richiede almeno 245 × 152 pixel e una traccia distinguibile dalla proiezione di un punto. Il test applica le inquadrature iniziali dell’app alle 67 voci in aree di 320 × 185, 390 × 345 e 320 × 510 pixel. Controlla i 65 punti di ogni percorso e confronta le coordinate con il dettaglio ingrandito. La rotazione manuale della camera può alterare la visibilità.
 
 Per le alzate sui polpacci il test verifica l’appoggio dei piedi in 25 pose per variante. Da seduti verifica anche che il bacino rimanga fermo, il contatto con la seduta e la flessione del ginocchio prossima a 90°. [Kinoshita et al.](https://pubmed.ncbi.nlm.nih.gov/38156065/) confrontano il ginocchio flesso e quello esteso. [Ferri-Caruana et al.](https://doi.org/10.3390/app15158731) descrivono l’esecuzione bilaterale da posizione neutra con appoggio leggero delle mani. [Rodrigues et al.](https://pubmed.ncbi.nlm.nih.gov/38535412/) includono la variante in piedi con manubri.
+
+## Face pull e alzate a busto flesso
+
+Le figure 2 e 4 di [Zhu et al.](https://doi.org/10.37190/abb/217836) riportano gli angoli articolari e le posizioni iniziali e finali per dieci partecipanti. Il modello usa come riferimento i valori terminali del grafico. La flessione del gomito è zero a braccio esteso.
+
+| Movimento | Apertura finale | Flessione finale del gomito |
+| --- | ---: | ---: |
+| Alzate a busto flesso con manubri | 90° | 35° |
+| Face pull in piedi | 74° | 130° |
+
+Il test calcola l’apertura dal segmento spalla–gomito nel piano verticale frontale del modello al termine della tirata. Misura la flessione tra omero e avambraccio su entrambi i lati. La tolleranza numerica di 0,2° controlla la riproduzione dei valori nel software. Non è una precisione clinica né un intervallo raccomandato. Il percorso intermedio è calcolato sullo scheletro digitale e non replica i dati individuali dei partecipanti. Per la versione con elastico l’app usa gli stessi angoli come adattamento. [Il protocollo AGUEDA](https://pubmed.ncbi.nlm.nih.gov/37960912/) documenta la posizione dell’ancoraggio.

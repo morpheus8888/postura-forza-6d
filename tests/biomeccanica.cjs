@@ -73,6 +73,26 @@ function check(x) {
       }
     }
     traceBounds.expandByPoint(v.traceJoint().getWorldPosition(new THREE.Vector3()));
+    if(["m85","m86","m50"].includes(x.id)){
+      const pull=x.id!=="m50";
+      pin("Hips");pin("Neck");
+      const separation=pos("LeftHand").distanceTo(pos("RightHand"));
+      if(pull)assert(separation>.148&&separation<.72,name+" separazione prese");
+      for(const side of ["Left","Right"]){
+        const arm=pos(side+"ForeArm").sub(pos(side+"Arm"));
+        const fore=pos(side+"Hand").sub(pos(side+"ForeArm"));
+        const flexion=arm.angleTo(fore)*180/Math.PI;
+        if(!i)assert(flexion<.1,name+" partenza");
+        if(i===90){
+          // Zhu et al., Fig. 2. Compare the terminal values directly on
+          // the posed segments, independently of the animation controls.
+          const opening=Math.atan2(Math.abs(arm.x),-arm.y)*180/Math.PI;
+          assert(Math.abs(arm.z)<.001,name+" piano finale");
+          assert(Math.abs(opening-(pull?74:90))<.2,name+" apertura "+opening);
+          assert(Math.abs(flexion-(pull?130:35))<.2,name+" flessione "+flexion);
+        }
+      }
+    }
     if(anim==="calfseat"){
       pin("Hips");pin("Neck");
       const knee=pos("LeftLeg"),foot=pos("LeftFoot");

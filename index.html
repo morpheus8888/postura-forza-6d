@@ -1729,10 +1729,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         {"id":"ul2_rear","main":false,"primary":false,"spinal":false,"pp":"pull","mode":"accessory","baseSets":3,"intra":75,"inter":90,"reps":{"high":"12-15","mid":"10-12","low":"10-12"},"musclesP":["deltoid"],"musclesS":["trapezius","rhomboids"],variants:[
           {"id":"m16","name":"Rear Delt Macchina Matrix","anim":"rear_delt","prop":"matrix","photo":"Reverse_Machine_Flyes","cue":"Petto aderente allo schienale, zero elevazione spalle."},
           {"id":"m18","name":"Cavi Incrociati Alti","anim":"face_pull","prop":"cable","photo":"Cable_Rear_Delt_Fly","cue":"Apri in diagonale deprimendo le scapole."},
-          {"id":"m50","name":"Alzate 90° Manubri","anim":"row","prop":"incline_bench","photo":"Seated_Bent-Over_Rear_Delt_Raise","cue":"Movimento lento e controllato."}
+          {"id":"m50","name":"Alzate 90° Manubri","anim":"row","prop":"incline_bench","photo":null,"cue":"Busto flesso, apri ai lati con gomiti leggermente piegati."}
         ]},
         {"id":"ul2_face","main":false,"primary":false,"spinal":false,"pp":"pull","mode":"accessory","baseSets":3,"intra":75,"inter":90,"reps":{"high":"12-15","mid":"10-12","low":"10-12"},"musclesP":["deltoid","trapezius","rhomboids"],"musclesS":[],variants:[
-          {"id":"m85","name":"Face Pull al cavo","anim":"face_pull","prop":"cable","cue":"Porta la corda verso la fronte e separa le mani.","photo":null},
+          {"id":"m85","name":"Face Pull al cavo","anim":"face_pull","prop":"cable","cue":"Tira la corda verso il viso e separa le mani.","photo":null},
           {"id":"m86","name":"Face Pull con elastico","anim":"face_pull","prop":"bandface","cue":"Elastico ancorato ad altezza viso. Evita slanci.","photo":null}
         ]},
         {"id":"ul2_curl","main":false,"primary":false,"spinal":false,"pp":"pull","mode":"accessory","baseSets":3,"intra":75,"inter":90,"reps":{"high":"12-15","mid":"10-12","low":"10-12"},"musclesP":["biceps_brachii"],"musclesS":["forearms"],variants:[
@@ -1866,9 +1866,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       m21:["P","Alzata laterale da seduti con manubri. Il primo studio include questa variante. Il secondo descrive l’arco di abduzione in piedi.",42245754,40692697],
       m16:["P","Apertura orizzontale alla macchina. Lo studio confronta le impugnature, senza vincolare il modello di macchina.",23302754],
       m18:["P","I primi due protocolli includono aperture inverse ai cavi. Per la cinematica si usa come confronto l’apertura con manubri. Altezza e incrocio dei cavi sono illustrativi.",35052334,37887399,41964926],
-      m50:["K","Apertura delle braccia a busto flesso con manubri. Il riferimento analizza la cinematica del gesto.",41964926],
-      m85:["K","Tirata verso il viso in piedi con mani che si separano. La curva è calcolata sul modello, non importata dallo studio.",41964926],
-      m86:["P","Il protocollo AGUEDA colloca l’ancoraggio dell’elastico all’altezza della testa. Il secondo studio analizza la tirata in piedi. La tensione non è simulata.",37960912,41964926],
+      m50:["K","Zhu, figure 2 e 4a. Con busto flesso, le braccia partono verticali e si aprono ai lati. In chiusura il modello riprende i 90° di apertura e i 35° di flessione del gomito. L’inclinazione del busto è illustrativa.",41964926],
+      m85:["K","Zhu, figure 2 e 4b. In piedi, tira verso il viso separando le mani. Il modello usa come riferimenti finali 74° di abduzione e 130° di flessione del gomito. La curva intermedia è ricostruita.",41964926],
+      m86:["D","AGUEDA descrive l’ancoraggio all’altezza della testa. Il modello trasferisce al gesto con elastico gli angoli finali del face pull di Zhu. La tensione non è simulata.",37960912,41964926],
       m52:["P","Flessione del gomito con avambraccio in presa neutra. Lo studio confronta tre prese.",36976950],
       m0:["P","Stacco rumeno bilaterale con manubri nel primo protocollo. La cerniera d’anca è confrontata con lo studio cinetico sul bilanciere. La presa neutra è illustrativa.",22992430,30662500],
       m1:["K","Stacco rumeno con bilanciere. Il confronto riguarda le forze e i momenti articolari.",30662500],
@@ -3091,6 +3091,17 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         }else if(anim==="row" || /Y-Raise/.test(name) || (name.includes("+ Rear Delt")&&this.subPhase)){
           const seated=name.includes("Pulley"),inclined=/Appoggio|Panca|Y-Raise|T-Bar/.test(name);
           const combo=name.includes("+ Rear Delt");
+          if(this.curVariant.id==="m50"){
+            // Zhu et al., Figs. 2 and 4. Sweep the arm out from vertical
+            // and let the forearm trail the humerus in the same plane.
+            hip(.797,-.251,78);legs(.069,0,.151);
+            both((s,k)=>{
+              const direction=a=>vec(k*Math.sin(a),-Math.cos(a),0);
+              aimAt(s+"Arm",s+"ForeArm",direction(90*v*rad));
+              aimAt(s+"ForeArm",s+"Hand",direction((90-35)*v*rad));
+            });
+            return;
+          }
           if(this.curVariant.id==="m99"){
             // Cools et al., table 2. Prone horizontal abduction.
             hip(.82,-.1,90);
@@ -3154,7 +3165,21 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           if(anim==="rear_delt"){hip(.59,-.015);legs(.07,.413)}
           else{hip(standing,-.02);legs()}
           both((s,k)=>{
-            if(name.includes("Face Pull"))arm(s,k*(-.122+.215*v),.03+.124*v,.51-.38*v,vec(k,0,-.2));
+            if(name.includes("Face Pull")){
+              // Zhu et al. Fig. 2, standing face pull. Orient the upper arm
+              // from a forward reach to 74° in the frontal plane. Rotate
+              // the forearm about the elbow through 130° of flexion.
+              const sweep=(-10+100*(.68*v+.32*v*v))*rad,drop=(-12+28*v*v)*rad;
+              const upperDir=vec(k*Math.sin(sweep)*Math.cos(drop),-Math.sin(drop),Math.cos(sweep)*Math.cos(drop));
+              const inward=vec(-k*Math.cos(sweep),0,Math.sin(sweep));
+              const raised=vec(k*Math.sin(sweep)*Math.sin(drop),Math.cos(drop),Math.cos(sweep)*Math.sin(drop));
+              const twist=62*rad*THREE.MathUtils.smoothstep(v,.08,1);
+              const normal=inward.multiplyScalar(Math.cos(twist)).addScaledVector(raised,Math.sin(twist));
+              const flexion=130*rad*v;
+              const foreDir=upperDir.clone().multiplyScalar(Math.cos(flexion)).addScaledVector(normal,Math.sin(flexion));
+              aimAt(s+"Arm",s+"ForeArm",upperDir);
+              aimAt(s+"ForeArm",s+"Hand",foreDir);
+            }
             else if(name.includes("Extrarotazioni")){
               const a=(-28+83*v)*rad;
               aimAt(s+"Arm",s+"ForeArm",vec(.085*k,-1,0));
@@ -3773,7 +3798,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             if(/Laterali|Incrociati|Extrarotazioni/.test(variant.name)){
               this.controls.target.z=.12;this.camera.position.set(.88,1.64,-3.52);
             }
-            if(/Face Pull|Pullover|Pushdown|Pulley/.test(variant.name))this.camera.position.set(3.12,1.55,-1.23);
+            if(/Face Pull/.test(variant.name))this.camera.position.set(2.54,2.42,2.55);
+            if(/Pullover|Pushdown|Pulley/.test(variant.name))this.camera.position.set(3.12,1.55,-1.23);
           }
           this.controls.update();
       },
@@ -4261,7 +4287,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     // The local Italian clips work even when the OS has no Italian speech engine.
     let audioContext,spoken=0,wake,clips,voiceWarning=false,loadingVoice=true;
     const sources=new Set(),buffers=new Map();
-    const voiceReady=fetch("./coach-it-v23.json").then(r=>r.ok?r.json():null)
+    const voiceReady=fetch("./coach-it-v25.json").then(r=>r.ok?r.json():null)
       .then(data=>clips=data).catch(()=>null).finally(()=>{loadingVoice=false});
     function unlockAudio(){
       try{
@@ -5107,7 +5133,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     /* =========================================================================
        7. EXPOSE ACTIONS
     ========================================================================= */
-    const release=24;
+    const release=25;
     let available=0,deferred=0,checking=false,releaseStatus="";
     function showRelease(){
       el("updateNotice").hidden=p.active||available<=release||available===deferred;
