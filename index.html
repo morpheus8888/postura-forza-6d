@@ -10,7 +10,7 @@
   <meta name="apple-mobile-web-app-title" content="TygerGym" />
   <title>TygerGym</title>
   <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/png" href="./icon-192.png">
+  <link rel="icon" type="image/png" href="./tyger-192.png">
 
   <!-- Three.js r169 ES Modules via unpkg -->
   <script type="importmap">
@@ -665,7 +665,7 @@ body.home #timerDock{padding:calc(16px + env(safe-area-inset-top)) 20px 14px}
 .atlas-static-note{display:none!important}.credits{color:#b4bebe;font-size:11px;margin:10px 0}.credits a{color:inherit}.home #stageSubbar{padding:0 12px}.live #stageSection{position:relative}
 .live #stageSection::after{content:"●  Primari     ●  Secondari";white-space:pre;position:absolute;bottom:2px;left:50%;transform:translateX(-50%);font-size:11px;background:linear-gradient(90deg,#ff8071 47%,#ffc26a 48%);background-clip:text;color:transparent;pointer-events:none}
 #tygerIntro{position:fixed;inset:0;z-index:99999;background:#111415;color:#fff;display:grid;place-content:center;justify-items:center;gap:20px;border:0;width:100%;height:100%;padding:0;cursor:pointer;animation:tygerOut .28s 1.24s ease-in both}
-#tygerIntro img{background:white;padding:7px;border-radius:50%;animation:tygerIn .56s cubic-bezier(.2,.82,.22,1.14) both}
+#tygerIntro img{background:white;padding:0;border-radius:50%;animation:tygerIn .56s cubic-bezier(.2,.82,.22,1.14) both}
 #tygerIntro strong{display:flex;font:italic 800 36px/1.2 Manrope,sans-serif;letter-spacing:-1.6px}
 #tygerIntro span{animation:tygerWord .42s .24s cubic-bezier(.16,1,.3,1) both}
 #tygerIntro span+span{color:var(--lime);animation-delay:.38s;--start:22px}
@@ -677,7 +677,7 @@ body.home #timerDock{padding:calc(16px + env(safe-area-inset-top)) 20px 14px}
 </head>
 <body>
   <button id="tygerIntro" aria-label="Salta intro TygerGym" onclick="this.remove()" onanimationend="if(event.target===this)this.remove()">
-    <img src="./tiger-gym.jpg" alt="" width="144" height="144" fetchpriority="high">
+    <img src="./tyger-192.png" alt="" width="144" height="144" fetchpriority="high">
     <strong><span>Tyger</span><span>Gym</span></strong>
   </button>
   <aside id="updateNotice" hidden role="status" style="position:fixed;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:2000;width:min(94%,420px);text-align:center;background:#202624;color:white;border:1px solid var(--lime);border-radius:16px;padding:12px">
@@ -913,7 +913,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </symbol></svg>
 
 <header id="timerDock">
-  <div id="brand"><div class="brandName"><img src="./tiger-gym.jpg" width="32" height="32" alt="" style="border-radius:50%">TygerGym</div>
+  <div id="brand"><div class="brandName"><img src="./tyger-192.png" width="32" height="32" alt="" style="border-radius:50%">TygerGym</div>
     <button id="audioSetup" onclick="appActions.setTab('impostazioni')"></button></div>
   <div id="weekstrip"></div>
   <div id="sessionClock"><span>Tempo attivo <b id="elapsed"></b></span><span>Fine prevista <b id="finishAt"></b></span></div>
@@ -3415,7 +3415,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     /* =========================================================================
        7. EXPOSE ACTIONS
     ========================================================================= */
-    const release=4;
+    const release=5;
     let available=0,deferred=0,checking=false,releaseStatus="";
     function showRelease(){
       el("updateNotice").hidden=p.active||available<=release||available===deferred;

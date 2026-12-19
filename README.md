@@ -183,7 +183,7 @@ Il progetto è statico. Per usare GitHub Pages seleziona il ramo `main` e la car
 
 ## Identità visiva
 
-Il logo proviene dal [profilo di Tiger Gym](https://www.instagram.com/tigergym_025/). Il logo e le icone derivate sono esclusi dalla licenza del codice. Per pubblicare una copia usa un logo tuo. Includi anche `tiger-gym.jpg` e `version.json` nella distribuzione.
+L’icona adatta il logo del [profilo di Tiger Gym](https://www.instagram.com/tigergym_025/). Il logo e le icone derivate sono esclusi dalla licenza del codice. Per pubblicare una copia usa un logo tuo. Includi anche le icone `tyger-*.png` e `version.json` nella distribuzione.
 
 ## Licenza
 
