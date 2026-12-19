@@ -77,13 +77,20 @@ function check(x) {
       const pull=x.id!=="m50";
       pin("Hips");pin("Neck");
       const separation=pos("LeftHand").distanceTo(pos("RightHand"));
-      if(pull)assert(separation>.148&&separation<.72,name+" separazione prese");
+      if(pull)assert(separation>.148&&separation<(x.id==="m86"?2*pos("LeftArm").distanceTo(pos("LeftForeArm"))+pos("LeftArm").distanceTo(pos("RightArm"))+.001:.72),name+" separazione prese "+separation+" "+i);
       for(const side of ["Left","Right"]){
         const arm=pos(side+"ForeArm").sub(pos(side+"Arm"));
         const fore=pos(side+"Hand").sub(pos(side+"ForeArm"));
         const flexion=arm.angleTo(fore)*180/Math.PI;
         if(!i)assert(flexion<.1,name+" partenza");
-        if(i===90){
+        if(x.id==="m86"){
+          assert(Math.abs(arm.y)<.001,name+" altezza gomito");
+          assert(Math.abs(pos(side+"Foot").x-pos(side+"UpLeg").x)<.002,name+" appoggio");
+          if(i===90){
+            assert(Math.abs(flexion-90)<.2,name+" flessione finale");
+            assert(Math.abs(pos(side+"Hand").y-pos("Neck").y-.146)<.06,name+" altezza presa");
+          }
+        }else if(i===90){
           // Zhu et al., Fig. 2. Compare the terminal values directly on
           // the posed segments, independently of the animation controls.
           const opening=Math.atan2(Math.abs(arm.x),-arm.y)*180/Math.PI;
@@ -242,7 +249,18 @@ function check(x) {
           }
           assert(feedLine.visible===column.visible&&wrapped.visible===column.visible,name);
           if(main.visible&&j)continue;
-          if(x.id==="m86"){assert(!column.visible&&end(main,-1).distanceTo(origin)<1e-5,name);continue}
+          const {rack,rung,elastic,cord}=v.cables;
+          assert.equal(rack.visible,x.id==="m86");
+          if(x.id==="m86"){
+            assert(!main.visible&&!column.visible&&line.visible&&line.material===elastic,name);
+            const start=end(line,-1);
+            assert(Math.abs(start.y-pos("Neck").y-.146)<.001,name+" altezza elastico");
+            assert(Math.abs(start.z-rung.position.z+.02)<.001&&Math.abs(start.x-(j?-.026:.026))<.001,name+" ancoraggio");
+            if(!i)assert(line.scale.y<.72,name+" partenza");
+            if(i===90)assert(line.scale.y>1.07,name+" tirata");
+            continue;
+          }
+          assert(line.material===cord,name+" ripristino cavo");
           assert(column.visible,name);
           const axis=new THREE.Vector3(0,1,0).applyQuaternion(wheel.quaternion);
           const vertex=k=>new THREE.Vector3().fromBufferAttribute(wrapped.geometry.attributes.position,k);

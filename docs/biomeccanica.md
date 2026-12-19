@@ -91,9 +91,11 @@ Le figure 2 e 4 di [Zhu et al.](https://doi.org/10.37190/abb/217836) riportano g
 | Movimento | Apertura finale | Flessione finale del gomito |
 | --- | ---: | ---: |
 | Alzate a busto flesso con manubri | 90° | 35° |
-| Face pull in piedi | 74° | 130° |
+| Face pull al cavo | 74° | 130° |
 
-Il test calcola l’apertura dal segmento spalla–gomito nel piano verticale frontale del modello al termine della tirata. Misura la flessione tra omero e avambraccio su entrambi i lati. La tolleranza numerica di 0,2° controlla la riproduzione dei valori nel software. Non è una precisione clinica né un intervallo raccomandato. Il percorso intermedio è calcolato sullo scheletro digitale e non replica i dati individuali dei partecipanti. Per la versione con elastico l’app usa gli stessi angoli come adattamento. [Il protocollo AGUEDA](https://pubmed.ncbi.nlm.nih.gov/37960912/) documenta la posizione dell’ancoraggio.
+Il test calcola l’apertura dal segmento spalla–gomito nel piano verticale frontale del modello al termine della tirata. Misura la flessione tra omero e avambraccio su entrambi i lati. La tolleranza numerica di 0,2° controlla la riproduzione dei valori nel software. Non è una precisione clinica né un intervallo raccomandato. Il percorso intermedio è calcolato sullo scheletro digitale e non replica i dati individuali dei partecipanti.
+
+Per il face pull con elastico, la [guida A5 del protocollo AGUEDA, pagina 10](https://raw.githubusercontent.com/aguedaprojectugr/Fernandez_Gamez.B-Resistance-Exercise-Program-in-Cognitively-Normal-Older-Adults/e97eaabdcb99b5d7c6f3d5a915541f14865e37ab/English/File%20A5.%20Resistance%20exercise%20program%20of%20the%20AGUEDA%20trial%20Paper%20guide.pdf#page=10) illustra la partenza in piedi con braccia estese, la presa prona e la tirata verso il viso con gomiti alla quota delle spalle e flessi a 90° in chiusura. Il modello stima l’altezza del naso a 14,6 cm sopra il riferimento del collo. I due rami si allungano dalla spalliera alle mani. La curva intermedia e la rotazione dell’avambraccio sono ricostruite. Il modello non calcola la forza elastica.
 
 ### Passaggio sulla carrucola
 

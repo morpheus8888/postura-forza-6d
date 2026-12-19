@@ -1734,7 +1734,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         ]},
         {"id":"ul2_face","main":false,"primary":false,"spinal":false,"pp":"pull","mode":"accessory","baseSets":3,"intra":75,"inter":90,"reps":{"high":"12-15","mid":"10-12","low":"10-12"},"musclesP":["deltoid","trapezius","rhomboids"],"musclesS":[],variants:[
           {"id":"m85","name":"Face Pull al cavo","anim":"face_pull","prop":"cable","cue":"Tira la corda verso il viso e separa le mani.","photo":null},
-          {"id":"m86","name":"Face Pull con elastico","anim":"face_pull","prop":"bandface","cue":"Elastico ancorato ad altezza viso. Evita slanci.","photo":null}
+          {"id":"m86","name":"Face Pull con elastico","anim":"face_pull","prop":"bandface","cue":"Ancora l’elastico all’altezza del naso. Tira verso il viso, gomiti alti a 90°.","photo":null}
         ]},
         {"id":"ul2_curl","main":false,"primary":false,"spinal":false,"pp":"pull","mode":"accessory","baseSets":3,"intra":75,"inter":90,"reps":{"high":"12-15","mid":"10-12","low":"10-12"},"musclesP":["biceps_brachii"],"musclesS":["forearms"],variants:[
           {"id":"m52","name":"Hammer Curl Manubri","anim":"push_minor","prop":"dumbbells","photo":"Hammer_Curls","cue":"Postura eretta senza dondolare."}
@@ -1869,7 +1869,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       m18:["P","I primi due protocolli includono aperture inverse ai cavi. Per la cinematica si usa come confronto l’apertura con manubri. Altezza e incrocio dei cavi sono illustrativi.",35052334,37887399,41964926],
       m50:["K","Zhu, figure 2 e 4a. Con busto flesso, le braccia partono verticali e si aprono ai lati. In chiusura il modello riprende i 90° di apertura e i 35° di flessione del gomito. L’inclinazione del busto è illustrativa.",41964926],
       m85:["K","Zhu, figure 2 e 4b. In piedi, tira verso il viso separando le mani. Il modello usa come riferimenti finali 74° di abduzione e 130° di flessione del gomito. La curva intermedia è ricostruita.",41964926],
-      m86:["D","AGUEDA descrive l’ancoraggio all’altezza della testa. Il modello trasferisce al gesto con elastico gli angoli finali del face pull di Zhu. La tensione non è simulata.",37960912,41964926],
+      m86:["P","AGUEDA, guida A5, pagina 10. Piedi alla larghezza delle anche, presa prona e braccia tese. Ancora l’elastico all’altezza del naso. Tira verso il viso tenendo le spalle basse e i gomiti alla loro altezza fino a piegarli a 90°. La tensione non è simulata.",37960912,"https://raw.githubusercontent.com/aguedaprojectugr/Fernandez_Gamez.B-Resistance-Exercise-Program-in-Cognitively-Normal-Older-Adults/e97eaabdcb99b5d7c6f3d5a915541f14865e37ab/English/File%20A5.%20Resistance%20exercise%20program%20of%20the%20AGUEDA%20trial%20Paper%20guide.pdf#page=10"],
       m52:["P","Flessione del gomito con avambraccio in presa neutra. Lo studio confronta tre prese.",36976950],
       m0:["P","Stacco rumeno bilaterale con manubri nel primo protocollo. La cerniera d’anca è confrontata con lo studio cinetico sul bilanciere. La presa neutra è illustrativa.",22992430,30662500],
       m1:["K","Stacco rumeno con bilanciere. Il confronto riguarda le forze e i momenti articolari.",30662500],
@@ -1910,6 +1910,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     const cardioId=plan=>plan.title.startsWith("Cyclette")?"cyclette":plan.title.startsWith("Stepper")?"stepper":"tapis";
     const sourceData=id=>motionRefs[id]||aerobicRefs[id];
     const bibliography={
+      "https://raw.githubusercontent.com/aguedaprojectugr/Fernandez_Gamez.B-Resistance-Exercise-Program-in-Cognitively-Normal-Older-Adults/e97eaabdcb99b5d7c6f3d5a915541f14865e37ab/English/File%20A5.%20Resistance%20exercise%20program%20of%20the%20AGUEDA%20trial%20Paper%20guide.pdf#page=10":["AGUEDA (2023)","Resistance exercise program of the AGUEDA trial · Paper guide A5, p. 10 · Standing face pull"],
       "38535412":["Rodrigues et al. (2023)","Comparing the Effects of Multicomponent and Concurrent Exercise Protocols on Muscle Strength in Older Adults."],
       "10.3390/app15158731":["Ferri-Caruana et al. (2025)","Differential Recruitment of Medial and Lateral Gastrocnemius During Heel Raises: Role of Ankle ROM, Unilateral Execution, and Limb Dominance"],
       "30621121":["Mair et al. (2019)","Low Volume, Home-Based Weighted Step Exercise Training Can Improve Lower Limb Muscle Power and Functional Ability in Community-Dwelling Older Women"],
@@ -2680,7 +2681,14 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           plate.position.set(sign*.128,.251,.769);plate.rotation.x=-.35;
           cableCol.add(plate);return plate;
         });
-        this.cables={stations,footrests,boom:rod(.045,darkMetal),main:rod(.007,cord),bar:rod(.016,darkMetal)};
+        const rack=new THREE.Group(),elastic=new THREE.MeshStandardMaterial({color:0x42cfa1,roughness:.7});
+        for(const x of [-.22,.22]){
+          const upright=new THREE.Mesh(new THREE.BoxGeometry(.038,2.1,.048),darkMetal);
+          upright.position.set(x,1.05,1.18);rack.add(upright);
+        }
+        const rung=rod(.02,darkMetal);
+        rack.add(rung);cableCol.add(rack);
+        this.cables={stations,footrests,rack,rung,elastic,cord,boom:rod(.045,darkMetal),main:rod(.007,cord),bar:rod(.016,darkMetal)};
         this.propsGroup.add(cableCol);
 
         // 7. Matrix Rear Delt Machine
@@ -3228,9 +3236,18 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           });
         }else if(anim==="rear_delt" || anim==="face_pull"){
           if(anim==="rear_delt"){hip(.59,-.015);legs(.07,.413)}
-          else{hip(standing,-.02);legs()}
+          else{hip(standing,-.02);legs(ankle,0,this.curVariant.id==="m86"?Math.abs(point("LeftUpLeg").x):.126)}
           both((s,k)=>{
-            if(name.includes("Face Pull")){
+            if(this.curVariant.id==="m86"){
+              // AGUEDA A5 p. 10. Keep both elbows level while the forearms turn up.
+              const sweep=(-10+100*(.5*v+.5*v*v))*rad, bend=90*v*rad;
+              const raise=57*rad*THREE.MathUtils.smoothstep(v,.15,1);
+              const humerus=vec(k*Math.sin(sweep),0,Math.cos(sweep));
+              const tangent=vec(-k*Math.cos(sweep)*Math.cos(raise),Math.sin(raise),Math.sin(sweep)*Math.cos(raise));
+              aimAt(s+"Arm",s+"ForeArm",humerus.clone());
+              aimAt(s+"ForeArm",s+"Hand",humerus.multiplyScalar(Math.cos(bend)).addScaledVector(tangent,Math.sin(bend)));
+            }
+            else if(name.includes("Face Pull")){
               // Zhu et al. Fig. 2, standing face pull. Orient the upper arm
               // from a forward reach to 74° in the frontal plane. Rotate
               // the forearm about the elbow through 130° of flexion.
@@ -3599,7 +3616,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             const straight=/Lat Machine|Pullover|Presa Ampia/.test(name);
             const lat=name.includes("Lat Machine");
             const midElbow=rotation?this.bones[this.activeRight()?"mixamorigRightForeArm":"mixamorigLeftForeArm"].getWorldPosition(new THREE.Vector3()).y:0;
-            const y=lat?2.16:/Incrociati|Pushdown|Pullover/.test(name)?2.04:
+            const band=prop==="bandface";
+            const y=band?this.bones.mixamorigNeck.getWorldPosition(new THREE.Vector3()).y+.146:lat?2.16:/Incrociati|Pushdown|Pullover/.test(name)?2.04:
               lateral?this.bones.mixamorigLeftArm.getWorldPosition(new THREE.Vector3()).y-this.bones.mixamorigLeftForeArm.position.length()-this.bones.mixamorigLeftHand.position.length():/Pulley/.test(name)?.68:rotation?midElbow:1.55;
             const {main,bar,stations,boom,footrests}=this.cables;
             for(const plate of footrests)plate.visible=name.includes("Pulley");
@@ -3617,7 +3635,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             let joint=mid;
             for(const {line} of stations)line.scale.x=line.scale.z=triangle?2.3:1;
             boom.visible=lat;
-            main.visible=!dual;bar.visible=straight;
+            const {rack,rung,elastic,cord}=this.cables;
+            rack.visible=band;
+            if(band)span(rung,new THREE.Vector3(-.22,y,1.18),new THREE.Vector3(.22,y,1.18));
+            main.visible=!dual&&!band;bar.visible=straight;
             if(straight)span(bar,_vA,_vB);
             for(const {sign,column,wheel,line,handle,wrapped,feedLine,loops} of stations){
               const hand=sign===1?_vA:_vB;
@@ -3670,7 +3691,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
                 span(main,exit,joint);
               }
               line.visible=handle.visible&&!straight;
-              if(line.visible)span(line,dual?exit:joint,attachment);
+              line.material=band?elastic:cord;
+              if(band){
+                const start=origin.clone().addScaledVector(new THREE.Vector3(sign,0,0),.026);
+                start.z=rung.position.z-.02;
+                span(line,start,hand);
+                line.scale.x=line.scale.z=1.65;
+              }else if(line.visible)span(line,dual?exit:joint,attachment);
               const neutral=/Presa Neutra|Cavo Basso|Laterali/.test(name);
               handle.rotation.set(neutral?Math.PI/2:0,0,neutral||rotation?0:Math.PI/2);
               handle.scale.y=lateral?.22:.148;
@@ -3919,7 +3946,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
               this.controls.target.z=.12;this.camera.position.set(.88,1.64,-3.52);
             }
             if(variant.id==="m89"){this.controls.target.set(0,1.08,.14);this.camera.position.set(.03,3.38,1.96)}
-            if(/Face Pull/.test(variant.name))this.camera.position.set(2.54,2.42,2.55);
+            if(variant.id==="m86")this.camera.position.set(3.13,2.38,1.38);
+            else if(/Face Pull/.test(variant.name))this.camera.position.set(2.54,2.42,2.55);
             if(/Pullover|Pushdown|Pulley/.test(variant.name))this.camera.position.set(3.12,1.55,-1.23);
           }
           this.controls.update();
@@ -4409,7 +4437,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     // The local Italian clips work even when the OS has no Italian speech engine.
     let audioContext,spoken=0,wake,clips,voiceWarning=false,loadingVoice=true;
     const sources=new Set(),buffers=new Map();
-    const voiceReady=fetch("./coach-it-v32.json").then(r=>r.ok?r.json():null)
+    const voiceReady=fetch("./coach-it-v33.json").then(r=>r.ok?r.json():null)
       .then(data=>clips=data).catch(()=>null).finally(()=>{loadingVoice=false});
     function unlockAudio(){
       try{
@@ -5255,7 +5283,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     /* =========================================================================
        7. EXPOSE ACTIONS
     ========================================================================= */
-    const release=32;
+    const release=33;
     let available=0,deferred=0,checking=false,releaseStatus="";
     function showRelease(){
       el("updateNotice").hidden=p.active||available<=release||available===deferred;
