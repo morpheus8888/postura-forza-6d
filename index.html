@@ -783,6 +783,23 @@ body:has(#builder[open]){overflow:hidden}
 #coachStrip #cue{margin:4px 0 0;max-width:none;text-align:left;text-wrap:pretty;line-height:1.34;font-size:14px;color:#e3e9e6}
 #coachStrip #cue:has(select){display:block;overflow:visible}
 #coachStrip select{display:block;width:100%;height:39px;font-weight:650;font-size:13px;border-color:#485351;background:#242c2b;color:var(--ink);text-overflow:ellipsis}
+#nextChoice{margin-bottom:12px}
+#nextChoice select,#coachStrip .chooseMove select{
+  width:100%;display:block;min-width:0;height:44px;padding:0 30px 0 12px;
+  font-family:inherit;font-weight:700;font-size:14px;
+  color:var(--lime);background-color:#253424;border:1px solid var(--lime);border-radius:11px;text-overflow:ellipsis;
+}
+#nextChoice label,#coachStrip .chooseMove #coachTitle{
+  display:block;color:var(--lime);font-weight:750;font-size:12px;letter-spacing:0;text-transform:none;
+}
+#nextChoice label{margin-bottom:4px}
+#nextChoice select:focus-visible,#coachStrip .chooseMove select:focus-visible{outline:2px solid white;outline-offset:2px}
+@keyframes changePulse{50%{background-color:#465d28;box-shadow:0 0 0 4px #c5ff5738}}
+@keyframes changeLabel{50%{color:var(--lime);opacity:.62}}
+@media(prefers-reduced-motion:no-preference){
+  #nextChoice:not([hidden]) select:not(:focus),body:not(:has(#result:not([hidden]))) #coachStrip .chooseMove select:not(:focus){animation:changePulse 1.5s ease-in-out 3}
+  .changePhase{animation:changeLabel 1.5s ease-in-out 3}
+}
 #coachStrip #tools{margin:0;gap:6px;max-width:39%}
 #coachStrip #tools button{background:#262e2e;border:1px solid #394443;color:#e6eeeb;border-radius:12px;padding:6px 10px;font-size:12px;line-height:1.25;font-weight:700}
 #coachStrip #tools .skipMove{display:flex;align-items:center;gap:7px;max-width:112px;text-align:left}
@@ -1487,6 +1504,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <button id="stop" aria-label="Ferma" title="Ferma" onclick="appActions.stop()"><span></span></button></div>
 </section>
 <form id="result" hidden>
+  <div id="nextChoice" hidden></div>
   <div class="topline"><b>Risultati</b><button type="button" id="later">Più tardi</button></div>
   <strong id="resultTitle"></strong><small id="resultTarget" class="muted"></small>
   <div class="row">
@@ -4510,7 +4528,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     // The local Italian clips work even when the OS has no Italian speech engine.
     let audioContext,spoken=0,wake,clips,voiceWarning=false,loadingVoice=true;
     const sources=new Set(),buffers=new Map();
-    const voiceReady=fetch("./coach-it-v37.json").then(r=>r.ok?r.json():null)
+    const voiceReady=fetch("./coach-it-v39.json").then(r=>r.ok?r.json():null)
       .then(data=>clips=data).catch(()=>null).finally(()=>{loadingVoice=false});
     function unlockAudio(){
       try{
@@ -4581,7 +4599,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         const parts=await Promise.all(keys.map(decodeClip));
         if(token!==spoken)return;
         const duration=parts.reduce((s,b)=>s+b.duration,0);
-        const rate=Math.min(1.35,Math.max(1.04,duration/(deadline||Infinity)));
+        const rate=Math.min(p.phase==="READY"?1.43:1.35,Math.max(1.04,duration/(deadline||Infinity)));
         let start=audioContext.currentTime+.012;
         parts.forEach((buffer,i)=>{
           const src=audioContext.createBufferSource();
@@ -4700,12 +4718,16 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       if(v.id==="m99")return v.name+" · piana rialzata 0°";
       return v.name+(["m10","m105"].includes(v.id)?" · panca 47°":/Y-Raise/.test(v.name)?" · panca 40°":"");
     }
+    function variantReminder(ex){
+      return ex.variants.length>1?"Puoi cambiare variante. ":"";
+    }
     function prepare(){
       closeEntry();
       const s=spec(), r=prescription();
       p.side=0;
       const pace=r.hold||state.freePace||sPogo()?"":` ${tempo(current())} secondi per ripetizione.`;
-      phase("READY",12,`Prepara ${moveName(s.variant)}. ${s.sets} serie, ${r.label}.${pace} ${s.variant.cue}`);
+      const reminder=p.phase==="READY"||p.phase==="REST_EX"&&p.time>=8?"":variantReminder(current());
+      phase("READY",12,`${reminder}Prepara ${moveName(s.variant)}. ${s.sets} serie, ${r.label}.${pace} ${s.variant.cue}`);
     }
     const sPogo=()=>current()?.id==="ul5_pogo";
     // The nominal duration estimates the finish time. Only the user's
@@ -4829,7 +4851,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       p.results.push(result);
       const end=p.exIdx+1===exercises().length;
       if(end)cardio(true);else phase("REST_EX",s.inter);
-      openEntry(result,end?"Stop. Inizia il cardio. "+cardioPrompt(p.cIntervals[0])+". ":"Stop. Recupera "+s.inter+" secondi. Prossimo esercizio. "+moveName(spec(exercises()[p.exIdx+1]).variant)+". ");
+      openEntry(result,end?"Stop. Inizia il cardio. "+cardioPrompt(p.cIntervals[0])+". ":"Stop. Recupera "+s.inter+" secondi. Prossimo esercizio. "+moveName(spec(exercises()[p.exIdx+1]).variant)+". "+variantReminder(exercises()[p.exIdx+1]));
     }
     function togglePause(){
       if(!p.active||p.phase==="DONE")return;
@@ -4888,11 +4910,18 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       el("meter").hidden=free;
       el("meter").firstElementChild.style.width=Math.max(0,100-100*p.time/p.duration)+"%";
       const choose=!pause&&(mode==="READY"||mode==="REST_EX")&&ex.variants.length>1;
-      el("coachTitle").textContent=pause?"In pausa":choose?"Scegli variante":warm?"Riscaldamento":card?"Cardio":working?
+      el("coachTitle").textContent=pause?"In pausa":choose?"Tocca per cambiare":warm?"Riscaldamento":card?"Cardio":working?
         (free?"Ritmo libero":r.hold?"Tenuta":p.period+" s / ripetizione"):mode.startsWith("REST")?"Recupero":mode==="SIDE"?"Cambio lato":"Tecnica";
-      if(choose){
-        if(force)el("cue").innerHTML=`<select aria-label="Variante esercizio" onchange="appActions.liveVariant(this.value)">${ex.variants.map(v=>`<option value="${v.id}" ${v.id===s.variant.id?"selected":""}>${escapeText(moveName(v))}</option>`).join("")}</select>`;
-      }else el("cue").textContent=p.simple&&working&&!pause?"":pause?"Ripresa automatica alla fine della pausa":warm?step.cue:card?(p.cIntervals[p.cIdx+1]?"Poi · "+p.cIntervals[p.cIdx+1].l+" · "+p.cIntervals[p.cIdx+1].z:p.cardio.cue):
+      if(force){
+        el("coachCopy").classList.toggle("chooseMove",choose);
+        for(const id of ["mode","lapLabel"])el(id).classList.toggle("changePhase",mode==="REST_EX"&&!pause);
+        const sheet=choose&&mode==="REST_EX";
+        el("nextChoice").hidden=!sheet;
+        const picker=id=>`<select id="${id}" aria-label="Cambia variante del prossimo esercizio" onchange="appActions.liveVariant(this.value)">${ex.variants.map(v=>`<option value="${v.id}" ${v.id===s.variant.id?"selected":""}>${escapeText(moveName(v))}</option>`).join("")}</select>`;
+        el("nextChoice").innerHTML=sheet?'<label for="sheetVariant">Prossimo esercizio · Tocca per cambiare</label>'+picker("sheetVariant"):"";
+        if(choose)el("cue").innerHTML=picker("coachVariant");
+      }
+      if(!choose) el("cue").textContent=p.simple&&working&&!pause?"":pause?"Ripresa automatica alla fine della pausa":warm?step.cue:card?(p.cIntervals[p.cIdx+1]?"Poi · "+p.cIntervals[p.cIdx+1].l+" · "+p.cIntervals[p.cIdx+1].z:p.cardio.cue):
         mode==="SIDE"?"Passa al lato sinistro":mode==="REST_EX"?"Preparazione fra "+left+" s":mode==="REST_SET"?"Prossima serie fra "+left+" s":s.variant.cue;
       el("pause").innerHTML=icon(pause?"play":"pause")+(pause?"Riprendi":"Pausa");
       el("next").disabled=pause;
@@ -5026,7 +5055,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       const active=!!listener;silent();attempts=0;
       if(active)status("Microfono spento.");else listen(false);
     };
-    el("result").oninput=()=>{
+    el("result").oninput=event=>{
+      if(event.target.id==="sheetVariant")return;
       silent();draft();status("");
       if(state.rpeGuard && PLAN.flatMap(d=>d.exercises).find(e=>e.id===entry.id)?.spinal && entry.rows.some(r=>Number(r.rpe)>=9.5))status("Sforzo elevato · RPE ≥ 9,5");
     };
@@ -5356,7 +5386,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     /* =========================================================================
        7. EXPOSE ACTIONS
     ========================================================================= */
-    const release=38;
+    const release=39;
     let available=0,deferred=0,checking=false,releaseStatus="";
     function showRelease(){
       el("updateNotice").hidden=p.active||available<=release||available===deferred;
@@ -5426,7 +5456,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         if(!ex.variants.some(v=>v.id===id))return;
         state.variants[ex.id]=id;save();
         if(p.phase==="READY")prepare();
-        else{render();speakIT("Prossimo esercizio. "+moveName(spec(ex).variant))}
+        else{
+          render();
+          // Keep the previous exercise’s dictation active while editing its results.
+          if(!entry)speakIT("Prossimo esercizio. "+moveName(spec(ex).variant));
+        }
       },
       play(){startWorkout(state.day,state.week)},
       pause60:togglePause,skip:advance,tempo:setTempo,microphone:enableMic,
